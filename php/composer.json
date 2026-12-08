@@ -1,0 +1,60 @@
+{
+    "name": "formyl/formyl",
+    "description": "The client of formyl's public API, generated from its OpenAPI spec, with Formyl\\Client::fromEnv(), which makes it from FORMYL_API_KEY and FORMYL_API_URL.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://formyl.ai",
+    "authors": [
+        {
+            "name": "Formyl, LLC",
+            "email": "support@formyl.ai",
+            "homepage": "https://formyl.ai"
+        }
+    ],
+    "support": {
+        "email": "support@formyl.ai",
+        "source": "https://github.com/FormylAI/formyl-sdks/tree/main/php"
+    },
+    "require": {
+        "php": "^8.3",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.9 || ^8.0",
+        "guzzlehttp/psr7": "^2.7 || ^3.0",
+        "psr/http-client": "^1.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "2.4.0",
+        "phpunit/phpunit": "11.5.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Formyl\\": ["src/", "generated/lib/"]
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Formyl\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": [
+            "@phpstan",
+            "@phpunit"
+        ],
+        "phpstan": "phpstan analyse --no-progress --memory-limit=1G",
+        "phpunit": "phpunit",
+        "post-update-cmd": "@php tools/trim-lock.php"
+    },
+    "scripts-descriptions": {
+        "test": "phpstan on the hand-written code (phpstan.neon leaves generated/ out), then the SDK's tests",
+        "phpstan": "phpstan on the hand-written code (all but generated/ and vendor/), at its strictest level",
+        "phpunit": "The SDK's tests (phpunit.xml)"
+    }
+}

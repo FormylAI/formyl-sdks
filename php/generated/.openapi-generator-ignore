@@ -1,0 +1,20 @@
+# Generated files left out of sdks/php/generated (sdks/generate.sh gives this file to openapi-generator).
+# The package is sdks/php/composer.json, which autoloads generated/lib beside the hand-written src (Formyl\Client): the
+# generator's own composer.json and phpunit.xml.dist aren't used, nor its test/ (a stub per operation and model; the
+# SDK's tests are sdks/php/tests) and its .php-cs-fixer.dist.php. Its CI files, git helper and .gitignore aren't
+# formyl's.
+composer.json
+phpunit.xml.dist
+.php-cs-fixer.dist.php
+.travis.yml
+git_push.sh
+.gitignore
+test/**
+# The model classes of the scalar oneOfs that generator.yaml's typeMappings make `mixed` (ScoreValue and the two
+# verdict values): no model refers to them, and each would be a class with no properties.
+lib/Model/ScoreValue.php
+lib/Model/SubmitVerdictRequestValue.php
+lib/Model/ReviewVerdictValue.php
+docs/Model/ScoreValue.md
+docs/Model/SubmitVerdictRequestValue.md
+docs/Model/ReviewVerdictValue.md

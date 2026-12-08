@@ -1,0 +1,21 @@
+# Generated files left out of sdks/java/generated (sdks/generate.sh gives this file to openapi-generator).
+# The SDK's build is sdks/java/pom.xml, which compiles generated/src/main/java beside the hand-written src/main/java:
+# the generator's own pom.xml (with a signing profile), Gradle and sbt builds, and Android manifest aren't used. Its
+# tests (every operation a stub) are left out too: the SDK's tests are src/test/java. Its CI, git helpers, .gitignore
+# and copy of the spec (api/openapi.yaml; the spec is formyl's own repository's) aren't formyl's. Its README is kept, as
+# an index that docs/ links back to (templates/libraries/native/README.mustache).
+pom.xml
+build.gradle
+build.sbt
+settings.gradle
+gradle.properties
+gradlew
+gradlew.bat
+gradle/**
+src/main/AndroidManifest.xml
+src/test/**
+api/**
+.github/**
+.travis.yml
+.gitignore
+git_push.sh

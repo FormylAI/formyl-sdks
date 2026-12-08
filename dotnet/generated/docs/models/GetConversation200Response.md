@@ -1,0 +1,11 @@
+# Formyl.Model.GetConversation200Response
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Conversation** | [**ConversationSummary**](ConversationSummary.md) |  | 
+**Traces** | [**List&lt;TraceSummary&gt;**](TraceSummary.md) |  | 
+
+[[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
+

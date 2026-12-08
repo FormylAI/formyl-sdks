@@ -1,0 +1,11 @@
+# Formyl::PairCounts
+
+## Properties
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **pairs** | **Integer** | Pairs to judge, each trial t of a case where both runs&#39; outputs are &#x60;ok&#x60;. |  |
+| **judged** | **Integer** | Pairs with an outcome. |  |
+| **errored** | **Integer** | Pairs whose judgements are all in, none giving an outcome (each an error). |  |
+| **not_judged** | **Integer** | Cases that give no pair, counted and never judged (in one run only, or with no trial &#x60;ok&#x60; in both). |  |
+

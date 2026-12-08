@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The SDK: the NuGet package Formyl (namespace Formyl). It compiles the generated client (../../generated/src/Formyl,
+    written by sdks/generate.sh, never edited by hand) beside the hand-written FormylClient and FormylClientBuilder.
+    Warnings are errors, with .NET's recommended analyzers; the generated files turn their own warnings off
+    (templates/partial_header.mustache), so only the hand-written code is linted. No publishing configuration: the SDK
+    isn't on NuGet yet.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Formyl</AssemblyName>
+    <RootNamespace>Formyl</RootNamespace>
+    <PackageId>Formyl</PackageId>
+    <!-- VERSION's, and FormylClient.Version's (tests/Formyl.Tests checks they are one). -->
+    <Version>0.1.0</Version>
+    <Product>formyl</Product>
+    <Description>formyl's public API client for .NET</Description>
+    <Authors>Formyl, LLC</Authors>
+    <Company>Formyl, LLC</Company>
+    <Copyright>Copyright (c) 2026 Formyl, LLC</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://formyl.ai</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/FormylAI/formyl-sdks</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>formyl</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- packages.lock.json pins every package, with its hash; CI restores in locked mode. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../generated/src/Formyl/**/*.cs" LinkBase="generated" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The generated client's one dependency (ILogger; FormylClient gives it NullLogger). -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Formyl.Tests" />
+  </ItemGroup>
+
+</Project>

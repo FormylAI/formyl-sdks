@@ -1,0 +1,13 @@
+# ScoreRef
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**id** | **string** |  |
+**output_id** | **string** |  |
+**case_key** | **string** |  |
+**trial** | **int** |  |
+**scorer_id** | **string** |  |
+
+[[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

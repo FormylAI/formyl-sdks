@@ -1,0 +1,12 @@
+# phpstan on the hand-written code only: every PHP file of the package but the generated client and the installed
+# packages, so the constructor (src), its tests, tools/ and the conformance program when it is there (formyl's public
+# repository has no conformance/). The generated client (generated/) is never analysed, only read for its classes'
+# signatures, so a new phpstan release can't fail on it; its own code is openapi-generator's, committed as written.
+parameters:
+    level: max
+    paths:
+        - .
+    excludePaths:
+        analyse:
+            - generated
+            - vendor

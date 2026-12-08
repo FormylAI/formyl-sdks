@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+# `bundle exec rake`: rubocop on the hand-written code (.rubocop.yml leaves generated/ out), then the specs.
+require "rspec/core/rake_task"
+require "rubocop/rake_task"
+
+RSpec::Core::RakeTask.new(:spec)
+RuboCop::RakeTask.new(:rubocop)
+
+task default: %i[rubocop spec]

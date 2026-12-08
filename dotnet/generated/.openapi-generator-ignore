@@ -1,0 +1,20 @@
+# Generated files left out of sdks/dotnet/generated (sdks/generate.sh gives this file to openapi-generator).
+# The SDK's build is sdks/dotnet/src/Formyl/Formyl.csproj, which compiles generated/src/Formyl beside the hand-written
+# FormylClient: the generator's own project (which references Microsoft.Extensions.Hosting, Http and Polly), its
+# solution and its test project (every operation a stub) aren't used; the SDK's tests are tests/Formyl.Tests.
+# The generic host's dependency-injection extras (HostConfiguration, ApiFactory and the IHostBuilder, IServiceCollection
+# and IHttpClientBuilder extensions) aren't either: FormylClient makes the client without a host, and with them the SDK
+# would depend on Microsoft.Extensions.Hosting and Polly. src/Formyl/README.md teaches that host; README.md (the index,
+# templates/libraries/generichost/README.solution.mustache) teaches FormylClient. Its CI, git helpers, .gitignore and
+# copy of the spec (api/openapi.yaml; the spec is formyl's own repository's) aren't formyl's.
+Formyl.sln
+src/Formyl/Formyl.csproj
+src/Formyl/README.md
+src/Formyl/Client/HostConfiguration.cs
+src/Formyl/Client/ApiFactory.cs
+src/Formyl/Extensions/**
+src/Formyl.Test/**
+api/**
+appveyor.yml
+.gitignore
+docs/scripts/**

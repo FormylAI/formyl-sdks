@@ -1,0 +1,249 @@
+# CandidateComparison
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Run** | [**RunRef**](RunRef.md) |  | 
+**Unfinished** | **bool** | The candidate or the baseline is unfinished, so this compares only the cases both have. | 
+**Cases** | [**CandidateComparisonCases**](CandidateComparisonCases.md) |  | 
+**AgentErrors** | [**CandidateComparisonAgentErrors**](CandidateComparisonAgentErrors.md) |  | 
+**Scorers** | [**[]ScorerComparison**](ScorerComparison.md) | Each of either run&#39;s scorers, by name (then ID). | 
+**Pairwise** | Pointer to [**[]PairwiseComparison**](PairwiseComparison.md) | 1.18.0. Each pairwise scorer of the project (value type &#x60;preference&#x60;), by name (then ID), with its pairing of the baseline and this candidate. Every 1.18.0 api answers it, empty when the project has none; absent from an older api, which a client reads as none. | [optional] 
+**Metrics** | [**[]MetricComparison**](MetricComparison.md) | The built-in &#x60;agent_error_rate&#x60;, then each numeric metric of either run&#39;s outputs, by name. | 
+**Breakdown** | [**NullableBreakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. | 
+**BreakdownReason** | Pointer to **NullableString** | 1.9.0, always answered: null with a breakdown; else why there is none. &#x60;no_traces&#x60;: no matched case has a traced output in both runs (yet). &#x60;unavailable&#x60;: query did not answer, or not within 20 seconds. &#x60;slow&#x60;: the traces were still being read 5 seconds after the runs were. &#x60;too_large&#x60;: the breakdown would take the comparison past its size or case verdicts. &#x60;busy&#x60;: the comparison pool is full. | [optional] 
+
+## Methods
+
+### NewCandidateComparison
+
+`func NewCandidateComparison(run RunRef, unfinished bool, cases CandidateComparisonCases, agentErrors CandidateComparisonAgentErrors, scorers []ScorerComparison, metrics []MetricComparison, breakdown NullableBreakdown, ) *CandidateComparison`
+
+NewCandidateComparison instantiates a new CandidateComparison object
+This constructor will assign default values to properties that have it defined,
+and makes sure properties required by API are set, but the set of arguments
+will change when the set of required properties is changed
+
+### NewCandidateComparisonWithDefaults
+
+`func NewCandidateComparisonWithDefaults() *CandidateComparison`
+
+NewCandidateComparisonWithDefaults instantiates a new CandidateComparison object
+This constructor will only assign default values to properties that have it defined,
+but it doesn't guarantee that properties required by API are set
+
+### GetRun
+
+`func (o *CandidateComparison) GetRun() RunRef`
+
+GetRun returns the Run field if non-nil, zero value otherwise.
+
+### GetRunOk
+
+`func (o *CandidateComparison) GetRunOk() (*RunRef, bool)`
+
+GetRunOk returns a tuple with the Run field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRun
+
+`func (o *CandidateComparison) SetRun(v RunRef)`
+
+SetRun sets Run field to given value.
+
+
+### GetUnfinished
+
+`func (o *CandidateComparison) GetUnfinished() bool`
+
+GetUnfinished returns the Unfinished field if non-nil, zero value otherwise.
+
+### GetUnfinishedOk
+
+`func (o *CandidateComparison) GetUnfinishedOk() (*bool, bool)`
+
+GetUnfinishedOk returns a tuple with the Unfinished field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUnfinished
+
+`func (o *CandidateComparison) SetUnfinished(v bool)`
+
+SetUnfinished sets Unfinished field to given value.
+
+
+### GetCases
+
+`func (o *CandidateComparison) GetCases() CandidateComparisonCases`
+
+GetCases returns the Cases field if non-nil, zero value otherwise.
+
+### GetCasesOk
+
+`func (o *CandidateComparison) GetCasesOk() (*CandidateComparisonCases, bool)`
+
+GetCasesOk returns a tuple with the Cases field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCases
+
+`func (o *CandidateComparison) SetCases(v CandidateComparisonCases)`
+
+SetCases sets Cases field to given value.
+
+
+### GetAgentErrors
+
+`func (o *CandidateComparison) GetAgentErrors() CandidateComparisonAgentErrors`
+
+GetAgentErrors returns the AgentErrors field if non-nil, zero value otherwise.
+
+### GetAgentErrorsOk
+
+`func (o *CandidateComparison) GetAgentErrorsOk() (*CandidateComparisonAgentErrors, bool)`
+
+GetAgentErrorsOk returns a tuple with the AgentErrors field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAgentErrors
+
+`func (o *CandidateComparison) SetAgentErrors(v CandidateComparisonAgentErrors)`
+
+SetAgentErrors sets AgentErrors field to given value.
+
+
+### GetScorers
+
+`func (o *CandidateComparison) GetScorers() []ScorerComparison`
+
+GetScorers returns the Scorers field if non-nil, zero value otherwise.
+
+### GetScorersOk
+
+`func (o *CandidateComparison) GetScorersOk() (*[]ScorerComparison, bool)`
+
+GetScorersOk returns a tuple with the Scorers field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetScorers
+
+`func (o *CandidateComparison) SetScorers(v []ScorerComparison)`
+
+SetScorers sets Scorers field to given value.
+
+
+### GetPairwise
+
+`func (o *CandidateComparison) GetPairwise() []PairwiseComparison`
+
+GetPairwise returns the Pairwise field if non-nil, zero value otherwise.
+
+### GetPairwiseOk
+
+`func (o *CandidateComparison) GetPairwiseOk() (*[]PairwiseComparison, bool)`
+
+GetPairwiseOk returns a tuple with the Pairwise field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPairwise
+
+`func (o *CandidateComparison) SetPairwise(v []PairwiseComparison)`
+
+SetPairwise sets Pairwise field to given value.
+
+### HasPairwise
+
+`func (o *CandidateComparison) HasPairwise() bool`
+
+HasPairwise returns a boolean if a field has been set.
+
+### GetMetrics
+
+`func (o *CandidateComparison) GetMetrics() []MetricComparison`
+
+GetMetrics returns the Metrics field if non-nil, zero value otherwise.
+
+### GetMetricsOk
+
+`func (o *CandidateComparison) GetMetricsOk() (*[]MetricComparison, bool)`
+
+GetMetricsOk returns a tuple with the Metrics field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMetrics
+
+`func (o *CandidateComparison) SetMetrics(v []MetricComparison)`
+
+SetMetrics sets Metrics field to given value.
+
+
+### GetBreakdown
+
+`func (o *CandidateComparison) GetBreakdown() Breakdown`
+
+GetBreakdown returns the Breakdown field if non-nil, zero value otherwise.
+
+### GetBreakdownOk
+
+`func (o *CandidateComparison) GetBreakdownOk() (*Breakdown, bool)`
+
+GetBreakdownOk returns a tuple with the Breakdown field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBreakdown
+
+`func (o *CandidateComparison) SetBreakdown(v Breakdown)`
+
+SetBreakdown sets Breakdown field to given value.
+
+
+### SetBreakdownNil
+
+`func (o *CandidateComparison) SetBreakdownNil(b bool)`
+
+ SetBreakdownNil sets the value for Breakdown to be an explicit nil
+
+### UnsetBreakdown
+`func (o *CandidateComparison) UnsetBreakdown()`
+
+UnsetBreakdown ensures that no value is present for Breakdown, not even an explicit nil
+### GetBreakdownReason
+
+`func (o *CandidateComparison) GetBreakdownReason() string`
+
+GetBreakdownReason returns the BreakdownReason field if non-nil, zero value otherwise.
+
+### GetBreakdownReasonOk
+
+`func (o *CandidateComparison) GetBreakdownReasonOk() (*string, bool)`
+
+GetBreakdownReasonOk returns a tuple with the BreakdownReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBreakdownReason
+
+`func (o *CandidateComparison) SetBreakdownReason(v string)`
+
+SetBreakdownReason sets BreakdownReason field to given value.
+
+### HasBreakdownReason
+
+`func (o *CandidateComparison) HasBreakdownReason() bool`
+
+HasBreakdownReason returns a boolean if a field has been set.
+
+### SetBreakdownReasonNil
+
+`func (o *CandidateComparison) SetBreakdownReasonNil(b bool)`
+
+ SetBreakdownReasonNil sets the value for BreakdownReason to be an explicit nil
+
+### UnsetBreakdownReason
+`func (o *CandidateComparison) UnsetBreakdownReason()`
+
+UnsetBreakdownReason ensures that no value is present for BreakdownReason, not even an explicit nil
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

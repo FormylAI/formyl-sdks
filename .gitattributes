@@ -1,0 +1,8 @@
+# The generated clients, written by openapi-generator from formyl's API spec: GitHub collapses them in diffs and leaves
+# them out of the repository's language statistics.
+go/formylapi/** linguist-generated=true
+rust/generated/** linguist-generated=true
+java/generated/** linguist-generated=true
+dotnet/generated/** linguist-generated=true
+ruby/generated/** linguist-generated=true
+php/generated/** linguist-generated=true

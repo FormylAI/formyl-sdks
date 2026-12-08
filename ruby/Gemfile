@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+# The gem's own dependencies (formyl.gemspec) and its tests' and linter's, locked in Gemfile.lock: CI installs them
+# with the lock frozen.
+source "https://rubygems.org"
+
+gemspec
+
+group :development do
+  gem "rake", "~> 13.4"
+  gem "rspec", "~> 3.13"
+  gem "rubocop", "~> 1.93"
+end

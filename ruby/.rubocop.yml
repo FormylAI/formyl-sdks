@@ -1,0 +1,33 @@
+# rubocop on the hand-written code only: lib/, spec/, conformance/, the gemspec, Gemfile and Rakefile. The generated
+# client (generated/) is left out whole, so no rubocop release can fail CI on code no one edits; vendor/ is where a
+# local `bundle install --path` puts gems.
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "generated/**/*"
+    - "vendor/**/*"
+    - ".bundle/**/*"
+    - "pkg/**/*"
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+# Specs describe behaviour in long examples; the limits fit application code, not them.
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "formyl.gemspec"
+Metrics/MethodLength:
+  Max: 25
+Metrics/AbcSize:
+  Max: 30
+Layout/LineLength:
+  Max: 120
+
+# The gem isn't published to a package site (no push, no signing), so there is no MFA setting to require.
+Gemspec/RequireMFA:
+  Enabled: false

@@ -1,0 +1,38 @@
+[package]
+name = "formyl"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "formyl's public API client: every operation of formyl's API, called from Rust."
+license = "MIT"
+authors = ["Formyl, LLC <support@formyl.ai>"]
+homepage = "https://formyl.ai"
+repository = "https://github.com/FormylAI/formyl-sdks"
+documentation = "https://formyl.ai/docs"
+readme = "README.md"
+keywords = ["formyl", "llm", "evaluation", "tracing", "api"]
+categories = ["api-bindings", "development-tools"]
+# The conformance program is formyl's own check, not part of the crate.
+exclude = ["conformance/"]
+
+# The generated client's needs (sdks/rust/generated, written by sdks/generate.sh), as the generator's own Cargo.toml
+# gives them, less what the generated code doesn't use; and `url`, which the constructor (src/client.rs) reads the
+# base URL with.
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "query", "form"] }
+serde = { version = "1.0.200", features = ["derive"] }
+serde_json = "1.0"
+serde_with = { version = "3.8", default-features = false, features = ["std", "macros"] }
+url = "2.5"
+uuid = { version = "1.8", features = ["serde"] }
+
+[dev-dependencies]
+tokio = { version = "1.38", features = ["macros", "rt-multi-thread", "net", "io-util"] }
+
+# TLS for https: rustls by default (no system library needed), or the platform's (OpenSSL on Linux) instead.
+[features]
+default = ["rustls"]
+rustls = ["reqwest/rustls"]
+native-tls = ["reqwest/native-tls"]

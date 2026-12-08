@@ -1,0 +1,16 @@
+# Formyl::CandidateComparison
+
+## Properties
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run** | [**RunRef**](RunRef.md) |  |  |
+| **unfinished** | **Boolean** | The candidate or the baseline is unfinished, so this compares only the cases both have. |  |
+| **cases** | [**CandidateComparisonCases**](CandidateComparisonCases.md) |  |  |
+| **agent_errors** | [**CandidateComparisonAgentErrors**](CandidateComparisonAgentErrors.md) |  |  |
+| **scorers** | [**Array&lt;ScorerComparison&gt;**](ScorerComparison.md) | Each of either run&#39;s scorers, by name (then ID). |  |
+| **pairwise** | [**Array&lt;PairwiseComparison&gt;**](PairwiseComparison.md) | 1.18.0. Each pairwise scorer of the project (value type &#x60;preference&#x60;), by name (then ID), with its pairing of the baseline and this candidate. Every 1.18.0 api answers it, empty when the project has none; absent from an older api, which a client reads as none. | [optional] |
+| **metrics** | [**Array&lt;MetricComparison&gt;**](MetricComparison.md) | The built-in &#x60;agent_error_rate&#x60;, then each numeric metric of either run&#39;s outputs, by name. |  |
+| **breakdown** | [**Breakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. |  |
+| **breakdown_reason** | [**CandidateComparisonBreakdownReason**](CandidateComparisonBreakdownReason.md) |  | [optional] |
+

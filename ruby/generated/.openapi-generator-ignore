@@ -1,0 +1,14 @@
+# Generated files left out of sdks/ruby/generated (sdks/generate.sh gives this file to openapi-generator).
+# The gem is sdks/ruby/formyl.gemspec, which loads generated/lib beside the hand-written lib (Formyl.client): the
+# generator's own gemspec, Gemfile and Rakefile aren't used, nor its spec/ (a stub per operation and model; the SDK's
+# tests are sdks/ruby/spec) and its .rspec and .rubocop.yml. Its CI files, git helper and .gitignore aren't formyl's.
+formyl.gemspec
+Gemfile
+Rakefile
+.rspec
+.rubocop.yml
+.travis.yml
+.gitlab-ci.yml
+git_push.sh
+.gitignore
+spec/**

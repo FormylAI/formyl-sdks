@@ -1,0 +1,9 @@
+# Generated files left out of sdks/rust/generated (sdks/generate.sh gives this file to openapi-generator).
+# The crate is sdks/rust/Cargo.toml, whose src/lib.rs mounts the generated apis and models modules: the generator's own
+# Cargo.toml (a second package named formyl, with its own licence and TLS default) and lib.rs aren't used. Its README is
+# kept, as an index that docs/ links back to (templates/README.mustache). Its CI and git helpers aren't formyl's.
+Cargo.toml
+src/lib.rs
+.gitignore
+.travis.yml
+git_push.sh

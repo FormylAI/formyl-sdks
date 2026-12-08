@@ -1,0 +1,19 @@
+# CandidateComparison
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**run** | [**models::RunRef**](RunRef.md) |  | 
+**unfinished** | **bool** | The candidate or the baseline is unfinished, so this compares only the cases both have. | 
+**cases** | [**models::CandidateComparisonCases**](CandidateComparisonCases.md) |  | 
+**agent_errors** | [**models::CandidateComparisonAgentErrors**](CandidateComparisonAgentErrors.md) |  | 
+**scorers** | [**Vec<models::ScorerComparison>**](ScorerComparison.md) | Each of either run's scorers, by name (then ID). | 
+**pairwise** | Option<[**Vec<models::PairwiseComparison>**](PairwiseComparison.md)> | 1.18.0. Each pairwise scorer of the project (value type `preference`), by name (then ID), with its pairing of the baseline and this candidate. Every 1.18.0 api answers it, empty when the project has none; absent from an older api, which a client reads as none. | [optional]
+**metrics** | [**Vec<models::MetricComparison>**](MetricComparison.md) | The built-in `agent_error_rate`, then each numeric metric of either run's outputs, by name. | 
+**breakdown** | Option<[**models::Breakdown**](Breakdown.md)> | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can't be given, `breakdownReason` saying why. | 
+**breakdown_reason** | Option<**BreakdownReason**> | 1.9.0, always answered: null with a breakdown; else why there is none. `no_traces`: no matched case has a traced output in both runs (yet). `unavailable`: query did not answer, or not within 20 seconds. `slow`: the traces were still being read 5 seconds after the runs were. `too_large`: the breakdown would take the comparison past its size or case verdicts. `busy`: the comparison pool is full. (enum: no_traces, unavailable, slow, too_large, busy, ) | [optional]
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

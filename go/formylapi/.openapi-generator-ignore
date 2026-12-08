@@ -1,0 +1,6 @@
+# Generated files left out of sdks/go/formylapi (sdks/generate.sh gives this file to openapi-generator).
+# The generator's own tests (testify, every operation skipped) and its CI and git helpers: the SDK's tests are
+# client_test.go beside the generated package, and its CI is formyl's.
+test/**
+.travis.yml
+git_push.sh

@@ -1,0 +1,18 @@
+# Formyl.Model.CandidateComparison
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Run** | [**RunRef**](RunRef.md) |  | 
+**Unfinished** | **bool** | The candidate or the baseline is unfinished, so this compares only the cases both have. | 
+**Cases** | [**CandidateComparisonCases**](CandidateComparisonCases.md) |  | 
+**AgentErrors** | [**CandidateComparisonAgentErrors**](CandidateComparisonAgentErrors.md) |  | 
+**Scorers** | [**List&lt;ScorerComparison&gt;**](ScorerComparison.md) | Each of either run&#39;s scorers, by name (then ID). | 
+**Metrics** | [**List&lt;MetricComparison&gt;**](MetricComparison.md) | The built-in &#x60;agent_error_rate&#x60;, then each numeric metric of either run&#39;s outputs, by name. | 
+**Pairwise** | [**List&lt;PairwiseComparison&gt;**](PairwiseComparison.md) | 1.18.0. Each pairwise scorer of the project (value type &#x60;preference&#x60;), by name (then ID), with its pairing of the baseline and this candidate. Every 1.18.0 api answers it, empty when the project has none; absent from an older api, which a client reads as none. | [optional] 
+**Breakdown** | [**Breakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. | 
+**BreakdownReason** | **string** | 1.9.0, always answered: null with a breakdown; else why there is none. &#x60;no_traces&#x60;: no matched case has a traced output in both runs (yet). &#x60;unavailable&#x60;: query did not answer, or not within 20 seconds. &#x60;slow&#x60;: the traces were still being read 5 seconds after the runs were. &#x60;too_large&#x60;: the breakdown would take the comparison past its size or case verdicts. &#x60;busy&#x60;: the comparison pool is full. | [optional] 
+
+[[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
+

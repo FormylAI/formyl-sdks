@@ -1,0 +1,186 @@
+# Verdict
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Kind** | **string** |  | 
+**Mean** | **NullableFloat64** | The mean difference; null with no cases. | 
+**Low** | **NullableFloat64** | The 95% interval&#39;s low end; null with no cases. | 
+**High** | **NullableFloat64** | The 95% interval&#39;s high end; null with no cases. | 
+**N** | **int64** | The cases compared, unchanged ones included. | 
+**SignTest** | [**VerdictSignTest**](VerdictSignTest.md) |  | 
+
+## Methods
+
+### NewVerdict
+
+`func NewVerdict(kind string, mean NullableFloat64, low NullableFloat64, high NullableFloat64, n int64, signTest VerdictSignTest, ) *Verdict`
+
+NewVerdict instantiates a new Verdict object
+This constructor will assign default values to properties that have it defined,
+and makes sure properties required by API are set, but the set of arguments
+will change when the set of required properties is changed
+
+### NewVerdictWithDefaults
+
+`func NewVerdictWithDefaults() *Verdict`
+
+NewVerdictWithDefaults instantiates a new Verdict object
+This constructor will only assign default values to properties that have it defined,
+but it doesn't guarantee that properties required by API are set
+
+### GetKind
+
+`func (o *Verdict) GetKind() string`
+
+GetKind returns the Kind field if non-nil, zero value otherwise.
+
+### GetKindOk
+
+`func (o *Verdict) GetKindOk() (*string, bool)`
+
+GetKindOk returns a tuple with the Kind field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetKind
+
+`func (o *Verdict) SetKind(v string)`
+
+SetKind sets Kind field to given value.
+
+
+### GetMean
+
+`func (o *Verdict) GetMean() float64`
+
+GetMean returns the Mean field if non-nil, zero value otherwise.
+
+### GetMeanOk
+
+`func (o *Verdict) GetMeanOk() (*float64, bool)`
+
+GetMeanOk returns a tuple with the Mean field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMean
+
+`func (o *Verdict) SetMean(v float64)`
+
+SetMean sets Mean field to given value.
+
+
+### SetMeanNil
+
+`func (o *Verdict) SetMeanNil(b bool)`
+
+ SetMeanNil sets the value for Mean to be an explicit nil
+
+### UnsetMean
+`func (o *Verdict) UnsetMean()`
+
+UnsetMean ensures that no value is present for Mean, not even an explicit nil
+### GetLow
+
+`func (o *Verdict) GetLow() float64`
+
+GetLow returns the Low field if non-nil, zero value otherwise.
+
+### GetLowOk
+
+`func (o *Verdict) GetLowOk() (*float64, bool)`
+
+GetLowOk returns a tuple with the Low field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLow
+
+`func (o *Verdict) SetLow(v float64)`
+
+SetLow sets Low field to given value.
+
+
+### SetLowNil
+
+`func (o *Verdict) SetLowNil(b bool)`
+
+ SetLowNil sets the value for Low to be an explicit nil
+
+### UnsetLow
+`func (o *Verdict) UnsetLow()`
+
+UnsetLow ensures that no value is present for Low, not even an explicit nil
+### GetHigh
+
+`func (o *Verdict) GetHigh() float64`
+
+GetHigh returns the High field if non-nil, zero value otherwise.
+
+### GetHighOk
+
+`func (o *Verdict) GetHighOk() (*float64, bool)`
+
+GetHighOk returns a tuple with the High field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHigh
+
+`func (o *Verdict) SetHigh(v float64)`
+
+SetHigh sets High field to given value.
+
+
+### SetHighNil
+
+`func (o *Verdict) SetHighNil(b bool)`
+
+ SetHighNil sets the value for High to be an explicit nil
+
+### UnsetHigh
+`func (o *Verdict) UnsetHigh()`
+
+UnsetHigh ensures that no value is present for High, not even an explicit nil
+### GetN
+
+`func (o *Verdict) GetN() int64`
+
+GetN returns the N field if non-nil, zero value otherwise.
+
+### GetNOk
+
+`func (o *Verdict) GetNOk() (*int64, bool)`
+
+GetNOk returns a tuple with the N field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetN
+
+`func (o *Verdict) SetN(v int64)`
+
+SetN sets N field to given value.
+
+
+### GetSignTest
+
+`func (o *Verdict) GetSignTest() VerdictSignTest`
+
+GetSignTest returns the SignTest field if non-nil, zero value otherwise.
+
+### GetSignTestOk
+
+`func (o *Verdict) GetSignTestOk() (*VerdictSignTest, bool)`
+
+GetSignTestOk returns a tuple with the SignTest field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSignTest
+
+`func (o *Verdict) SetSignTest(v VerdictSignTest)`
+
+SetSignTest sets SignTest field to given value.
+
+
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

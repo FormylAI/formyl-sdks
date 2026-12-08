@@ -1,0 +1,5178 @@
+# Formyl.Api.DefaultApi
+
+All URIs are relative to *https://api.formyl.ai*
+
+| Method | HTTP request | Description |
+|--------|--------------|-------------|
+| [**AddCases**](DefaultApi.md#addcases) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases | Add cases to a draft version, all or none |
+| [**AddCasesFromTraces**](DefaultApi.md#addcasesfromtraces) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases/from-traces | Make cases of a draft version from traces |
+| [**ArchiveReviewQueue**](DefaultApi.md#archivereviewqueue) | **POST** /v1/review-queues/{queueId}/archive | Archive a review queue |
+| [**ArchiveScorer**](DefaultApi.md#archivescorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
+| [**CheckProviderKey**](DefaultApi.md#checkproviderkey) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
+| [**CompleteOutputs**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
+| [**CreateApiKey**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**CreateDataset**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
+| [**CreateDatasetVersion**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
+| [**CreateOutputs**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
+| [**CreatePairing**](DefaultApi.md#createpairing) | **POST** /v1/pairings | The pairing of two runs by a pairwise judge, made if there is none, and judged |
+| [**CreatePlaygroundEvaluation**](DefaultApi.md#createplaygroundevaluation) | **POST** /v1/playground/evaluations | Evaluate a prompt version over a dataset, its outputs generated with the team&#39;s own key |
+| [**CreateProject**](DefaultApi.md#createproject) | **POST** /v1/projects | Make a project |
+| [**CreatePromptVersion**](DefaultApi.md#createpromptversion) | **POST** /v1/prompts/{name}/versions | Make a prompt&#39;s next version, and the prompt with its first |
+| [**CreateProviderKey**](DefaultApi.md#createproviderkey) | **POST** /v1/provider-keys | Save a model key for the workspace&#39;s judges |
+| [**CreateReviewQueue**](DefaultApi.md#createreviewqueue) | **POST** /v1/review-queues | A human scorer&#39;s review queue over a run, or over two runs side by side, made if there is none |
+| [**CreateRun**](DefaultApi.md#createrun) | **POST** /v1/runs | Start a run of a dataset version; the version is frozen |
+| [**CreateScorer**](DefaultApi.md#createscorer) | **POST** /v1/scorers | The scorer of a definition, made if the project has none |
+| [**DeleteCase**](DefaultApi.md#deletecase) | **DELETE** /v1/datasets/{datasetId}/versions/{version}/cases/{key} | Delete a case from a draft version |
+| [**DeleteDataset**](DefaultApi.md#deletedataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases |
+| [**DeletePrice**](DefaultApi.md#deleteprice) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model |
+| [**DeleteProject**](DefaultApi.md#deleteproject) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it |
+| [**DeletePrompt**](DefaultApi.md#deleteprompt) | **DELETE** /v1/prompts/{name} | Delete a prompt, its versions, labels and their record |
+| [**DeleteProviderKey**](DefaultApi.md#deleteproviderkey) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key |
+| [**DeleteRun**](DefaultApi.md#deleterun) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores |
+| [**DeleteTrace**](DefaultApi.md#deletetrace) | **DELETE** /v1/traces/{traceId} | Delete one trace |
+| [**DeleteWorkspace**](DefaultApi.md#deleteworkspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only) |
+| [**FinishRun**](DefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
+| [**GetCaseComparison**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
+| [**GetComparison**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
+| [**GetConversation**](DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
+| [**GetDataset**](DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
+| [**GetDeletion**](DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
+| [**GetEmailChoices**](DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
+| [**GetMe**](DefaultApi.md#getme) | **GET** /v1/me | The caller&#39;s workspace and role |
+| [**GetOverview**](DefaultApi.md#getoverview) | **GET** /v1/overview | Cost and latency over the window |
+| [**GetPairing**](DefaultApi.md#getpairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost |
+| [**GetProject**](DefaultApi.md#getproject) | **GET** /v1/projects/{projectId} | One project |
+| [**GetPrompt**](DefaultApi.md#getprompt) | **GET** /v1/prompts/{name} | Fetch a prompt&#39;s version by label or number, as an agent does |
+| [**GetPromptRecord**](DefaultApi.md#getpromptrecord) | **GET** /v1/prompts/{name}/record | A prompt&#39;s record, its labels and their last 50 moves |
+| [**GetPromptVersion**](DefaultApi.md#getpromptversion) | **GET** /v1/prompts/{name}/versions/{version} | One version of a prompt |
+| [**GetReviewQueue**](DefaultApi.md#getreviewqueue) | **GET** /v1/review-queues/{queueId} | One review queue, with its counts |
+| [**GetRun**](DefaultApi.md#getrun) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
+| [**GetSetup**](DefaultApi.md#getsetup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
+| [**GetTrace**](DefaultApi.md#gettrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**ListApiKeys**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
+| [**ListCases**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**ListConversations**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
+| [**ListDatasets**](DefaultApi.md#listdatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
+| [**ListOutputs**](DefaultApi.md#listoutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
+| [**ListPairings**](DefaultApi.md#listpairings) | **GET** /v1/pairings | The project&#39;s pairings, newest first |
+| [**ListPricedModels**](DefaultApi.md#listpricedmodels) | **GET** /v1/prices/models | The models a call to a provider can be priced by now, built-in and the workspace&#39;s own |
+| [**ListPrices**](DefaultApi.md#listprices) | **GET** /v1/prices | The models a project used lately, each with the price that applies and its source |
+| [**ListProjects**](DefaultApi.md#listprojects) | **GET** /v1/projects | The workspace&#39;s projects |
+| [**ListPromptVersions**](DefaultApi.md#listpromptversions) | **GET** /v1/prompts/{name}/versions | A prompt&#39;s versions, newest first |
+| [**ListPrompts**](DefaultApi.md#listprompts) | **GET** /v1/prompts | The project&#39;s prompts by name, each with its newest version and its labels |
+| [**ListProviderKeys**](DefaultApi.md#listproviderkeys) | **GET** /v1/provider-keys | The workspace&#39;s provider keys, never the keys themselves |
+| [**ListRepricings**](DefaultApi.md#listrepricings) | **GET** /v1/prices/repricings | The workspace&#39;s repricings of its stored spans, pending ones first |
+| [**ListReviewQueues**](DefaultApi.md#listreviewqueues) | **GET** /v1/review-queues | The project&#39;s review queues, newest first |
+| [**ListRuns**](DefaultApi.md#listruns) | **GET** /v1/runs | The project&#39;s runs, newest first |
+| [**ListScorers**](DefaultApi.md#listscorers) | **GET** /v1/scorers | The project&#39;s scorers, oldest first |
+| [**ListScores**](DefaultApi.md#listscores) | **GET** /v1/runs/{runId}/scores | The run&#39;s scores, by case key, trial, scorer and judge trial |
+| [**NextReviewItem**](DefaultApi.md#nextreviewitem) | **POST** /v1/review-queues/{queueId}/next | The next item to review, claimed for 15 minutes |
+| [**RemovePromptLabel**](DefaultApi.md#removepromptlabel) | **DELETE** /v1/prompts/{name}/labels/{label} | Remove a label |
+| [**ReportBuiltinPrice**](DefaultApi.md#reportbuiltinprice) | **POST** /v1/prices/reports | Tell formyl a built-in price is wrong, or missing |
+| [**RevokeApiKey**](DefaultApi.md#revokeapikey) | **DELETE** /v1/api-keys/{keyId} | Revoke a key |
+| [**SearchTraces**](DefaultApi.md#searchtraces) | **GET** /v1/traces | Search the project&#39;s traces, newest first |
+| [**SetEmailChoice**](DefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
+| [**SetPrice**](DefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
+| [**SetPromptLabel**](DefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
+| [**SkipReviewItem**](DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
+| [**SubmitVerdict**](DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
+| [**UnarchiveScorer**](DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
+| [**UploadScores**](DefaultApi.md#uploadscores) | **POST** /v1/runs/{runId}/scores | Upload scores of completed outputs, all or none |
+
+<a id="addcases"></a>
+# **AddCases**
+> Task&lt;IAddCasesApiResponse&gt; AddCasesAsync(Guid datasetId, long version, AddCasesRequest addCasesRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Add cases to a draft version, all or none
+
+Needs the `write` scope. Up to 2,000 cases a request, each at most 256 KiB (the JSON text of its `input`, and of its `expected` and `metadata` when given), and up to 50,000 in a version; the request body is at most 32 MiB. Over any limit the request is refused whole with 413 naming the limit. A key is unique in its version: a key the version holds, or one sent twice, refuses the request with 409 `duplicate_key` naming the keys (so a request retried after a lost answer names all of its keys). A frozen version (one a run has used) is 409 `version_frozen`: make a new version from it.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class AddCasesExample
+{
+    public static async Task RunAsync(Guid datasetId, long version, AddCasesRequest addCasesRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IAddCasesApiResponse response = await formyl.AddCasesAsync(datasetId, version, addCasesRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+| **version** | **long** | The version&#39;s number. |  |
+| **addCasesRequest** | [**AddCasesRequest**](../models/AddCasesRequest.md) |  |  |
+
+### Return type
+
+[**AddCases201Response**](../models/AddCases201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The cases were added. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The version is frozen (&#x60;version_frozen&#x60;), or holds a key sent, or a key was sent twice (&#x60;duplicate_key&#x60;, with the keys). |  -  |
+| **413** | Over a limit, named in &#x60;error&#x60; and &#x60;limit&#x60;: &#x60;case_too_large&#x60; (bytes a case, with the keys over it), &#x60;too_many_cases_in_request&#x60; (2,000), &#x60;too_many_cases_in_version&#x60; (50,000) or &#x60;request_too_large&#x60; (bytes a request body). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="addcasesfromtraces"></a>
+# **AddCasesFromTraces**
+> Task&lt;IAddCasesFromTracesApiResponse&gt; AddCasesFromTracesAsync(Guid datasetId, long version, AddCasesFromTracesRequest addCasesFromTracesRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Make cases of a draft version from traces
+
+Needs the `read` and `write` scopes. Each trace of the project named (the dataset's own when `project` is left out) in the caller's workspace becomes a case: its input is the trace's root input (what its root span records, as its dialect reads it: GenAI's `gen_ai.input.messages`, the AI SDK's `ai.prompt`, OpenInference's `input.value`, OpenLLMetry's entity input), `expected` null, `metadata` empty, `source` `trace` and `traceId` the trace's. Up to 500 trace IDs a request (413 `too_many_traces`); a trace ID sent twice is one. Each case's key is its trace ID, or with `keyFrom: \"metadata.<k>\"` the trace's metadata value of key `k`: the trace's summary metadata (its root span's string attributes and any span's `formyl.metadata.<k>` attribute), which keeps only values of at most 256 bytes, so only those can key a case. Traces no case is made of are answered in `skipped`, with the reason (below), and the rest are made: never an empty case, a case of part of an input, or one keyed by something else. A trace is one case of a version: a trace that already has one is skipped (`already_in_version`), so the same request again adds nothing and refuses nothing. A trace not found in the project (another project's or workspace's, deleted, unknown, or not arrived yet) refuses the request whole with 404 `trace_not_found` naming the trace IDs. The cases follow `addCases`' rules, all or none: a case over 256 KiB is 413 `case_too_large` naming its key (a string input near 256 KiB can pass it once JSON-encoded, its quotes and escapes counted), the inputs together over 32 MiB are 413 `request_too_large`, a key the version holds (from another case) or that two traces share is 409 `duplicate_key` naming the keys and the traces, over 50,000 cases in the version is 413 `too_many_cases_in_version`, and a frozen version is 409 `version_frozen`. 503 `unavailable` with Retry-After when the traces could not be read, including while a deploy still runs a query from before eval-traces 1.1.0 (it can't say an input was cut, nor read metadata), or when reading the traces takes over 45 seconds altogether; nothing was added, and sending the same request again is safe (the traces made into cases meanwhile, if any, are skipped `already_in_version`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class AddCasesFromTracesExample
+{
+    public static async Task RunAsync(Guid datasetId, long version, AddCasesFromTracesRequest addCasesFromTracesRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IAddCasesFromTracesApiResponse response = await formyl.AddCasesFromTracesAsync(datasetId, version, addCasesFromTracesRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+| **version** | **long** | The version&#39;s number. |  |
+| **addCasesFromTracesRequest** | [**AddCasesFromTracesRequest**](../models/AddCasesFromTracesRequest.md) |  |  |
+
+### Return type
+
+[**AddCasesFromTraces201Response**](../models/AddCasesFromTraces201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The cases were added (&#x60;added&#x60; may be 0 when every trace was skipped). |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such dataset or version (&#x60;not_found&#x60;), no such project (&#x60;unknown_project&#x60;), or a trace not found in the project (&#x60;trace_not_found&#x60;, with &#x60;traceIds&#x60;, those not found). |  -  |
+| **409** | The version is frozen (&#x60;version_frozen&#x60;), or holds a key (another case&#39;s), or two traces share one (&#x60;duplicate_key&#x60;, with the keys and the traces made into them). |  -  |
+| **413** | Over a limit, named in &#x60;error&#x60; and &#x60;limit&#x60;: &#x60;too_many_traces&#x60; (500), &#x60;case_too_large&#x60; (bytes a case, with the keys over it), &#x60;request_too_large&#x60; (bytes of the inputs together) or &#x60;too_many_cases_in_version&#x60; (50,000). |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="archivereviewqueue"></a>
+# **ArchiveReviewQueue**
+> Task&lt;IArchiveReviewQueueApiResponse&gt; ArchiveReviewQueueAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+
+Archive a review queue
+
+Needs the `write` scope (1.20.0). An archived queue gives out no item and takes no verdict (409 `queue_archived`); its verdicts stay. Another queue of the same scorer and run (or runs) can then be made, its items the outputs (or pairs) with no verdict yet. Archiving an archived queue changes nothing.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ArchiveReviewQueueExample
+{
+    public static async Task RunAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IArchiveReviewQueueApiResponse response = await formyl.ArchiveReviewQueueAsync(queueId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **queueId** | **Guid** |  |  |
+
+### Return type
+
+[**ReviewQueue**](../models/ReviewQueue.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The queue, archived. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="archivescorer"></a>
+# **ArchiveScorer**
+> Task&lt;IArchiveScorerApiResponse&gt; ArchiveScorerAsync(Guid scorerId, System.Threading.CancellationToken cancellationToken = default)
+
+Archive a scorer, so new runs can't use it
+
+Owners only: a signed-in owner, or an `admin` key that an owner made (403 `owner_required`; a key without `admin` is 403 `forbidden_scope`, a key limited to another project 403 `forbidden_project`). An archived scorer is left out of listScorers unless `archived=true`, and createRun refuses it (422 `scorer_archived`). Scorers are never deleted: the runs made before keep it, with their scores, their check scoring and their comparisons. Idempotent: archiving an archived scorer answers it as it is, `archivedAt` the first time (1.14.0).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ArchiveScorerExample
+{
+    public static async Task RunAsync(Guid scorerId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IArchiveScorerApiResponse response = await formyl.ArchiveScorerAsync(scorerId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **scorerId** | **Guid** |  |  |
+
+### Return type
+
+[**Scorer**](../models/Scorer.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The scorer, archived. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="checkproviderkey"></a>
+# **CheckProviderKey**
+> Task&lt;ICheckProviderKeyApiResponse&gt; CheckProviderKeyAsync(Guid providerKeyId, System.Threading.CancellationToken cancellationToken = default)
+
+Whether the provider takes the key
+
+Needs the `read` scope; any member. formyl lists the provider's models with the key (Anthropic's, OpenAI's or the endpoint's `/models`, Google's `v1beta/models`), from its own servers, within 10 seconds, and answers `ok` true when the provider answers 200. Otherwise `ok` is false with `reason`: `provider_refused` (the provider's 4xx, such as 401 for a wrong or revoked key, with its `status`), `provider_unavailable` (a 429, a 5xx with its `status`, a timeout, no connection, or a lookup that failed for the provider's own host or failed for now) or `endpoint_refused` (an endpoint at an address formyl doesn't call, a redirect, or an OpenAI-compatible endpoint's host with no address). The provider's answer itself is never passed on. 404 for a key the workspace hasn't got.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CheckProviderKeyExample
+{
+    public static async Task RunAsync(Guid providerKeyId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICheckProviderKeyApiResponse response = await formyl.CheckProviderKeyAsync(providerKeyId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **providerKeyId** | **Guid** |  |  |
+
+### Return type
+
+[**ProviderKeyCheck**](../models/ProviderKeyCheck.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Whether the provider took the key. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="completeoutputs"></a>
+# **CompleteOutputs**
+> Task&lt;ICompleteOutputsApiResponse&gt; CompleteOutputsAsync(Guid runId, string idempotencyKey, CompleteOutputsRequest completeOutputsRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Complete outputs, reserved or not, all or none
+
+Needs the `write` scope and an `Idempotency-Key`, which is kept, for its run, on each output it completes. An output is completed once. A request naming an output already completed with the same values answers as if it had completed it, and changes nothing: so a request sent again after a lost answer (under the same key or a new one) answers the same. With other values it is 409: `idempotency_key_reused` when this key completed it (the key was sent with another body), `output_complete` otherwise. Up to 2,000 outputs a request, each at most 256 KiB (the JSON text of its outcome, error and metrics), the body at most 32 MiB: over a limit, 413 naming it. Metrics are finite numbers: NaN and infinity (as Python's json writes them, bare, or a number too big) are 422 `metric_not_finite`, and in an outcome 422 `outcome_not_finite`. Outputs can be completed after the run is finished. Answers each output's ID, in the order sent.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CompleteOutputsExample
+{
+    public static async Task RunAsync(Guid runId, string idempotencyKey, CompleteOutputsRequest completeOutputsRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICompleteOutputsApiResponse response = await formyl.CompleteOutputsAsync(runId, idempotencyKey, completeOutputsRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
+| **completeOutputsRequest** | [**CompleteOutputsRequest**](../models/CompleteOutputsRequest.md) |  |  |
+
+### Return type
+
+[**CompleteOutputs200Response**](../models/CompleteOutputs200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Each output&#39;s ID. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a finish before its start, or an &#x60;error&#x60; with status &#x60;ok&#x60;), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | An output sent is completed already with other values: under this key (&#x60;idempotency_key_reused&#x60;) or another (&#x60;output_complete&#x60;). Nothing was completed. |  -  |
+| **413** | Over a limit, named in &#x60;error&#x60; and &#x60;limit&#x60;: &#x60;output_too_large&#x60; (bytes an output, with the outputs over it), &#x60;too_many_outputs_in_request&#x60; (2,000) or &#x60;request_too_large&#x60; (bytes a request body). |  -  |
+| **422** | A metric that is not a finite number (&#x60;metric_not_finite&#x60;, naming the outputs and metrics), a number in an outcome that is not (&#x60;outcome_not_finite&#x60;), a case key the run&#39;s version doesn&#39;t hold (&#x60;unknown_case&#x60;), a trial past the run&#39;s (&#x60;trial_out_of_range&#x60;), or an output sent twice (&#x60;duplicate_output&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createapikey"></a>
+# **CreateApiKey**
+> Task&lt;ICreateApiKeyApiResponse&gt; CreateApiKeyAsync(CreateApiKeyRequest createApiKeyRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Make an API key; the secret is shown once
+
+Needs the `admin` scope (a session has it). 1.34.0: a CLI sign-in makes keys of one project only (400 `project_required` without `projectId`) and never an `admin` one (403 `session_required`); the key records the sign-in (`createdBySignIn`) and is revoked with it unless the person keeps it.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateApiKeyExample
+{
+    public static async Task RunAsync(CreateApiKeyRequest createApiKeyRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateApiKeyApiResponse response = await formyl.CreateApiKeyAsync(createApiKeyRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createApiKeyRequest** | [**CreateApiKeyRequest**](../models/CreateApiKeyRequest.md) |  |  |
+
+### Return type
+
+[**CreateApiKey201Response**](../models/CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The key and its secret, with &#x60;Cache-Control: no-store&#x60; (1.33.0). |  * Cache-Control -  <br>  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createdataset"></a>
+# **CreateDataset**
+> Task&lt;ICreateDatasetApiResponse&gt; CreateDatasetAsync(CreateDatasetRequest createDatasetRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Make a dataset, with version 1, an empty draft
+
+Needs the `write` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateDatasetExample
+{
+    public static async Task RunAsync(CreateDatasetRequest createDatasetRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateDatasetApiResponse response = await formyl.CreateDatasetAsync(createDatasetRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createDatasetRequest** | [**CreateDatasetRequest**](../models/CreateDatasetRequest.md) |  |  |
+
+### Return type
+
+[**Dataset**](../models/Dataset.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The dataset. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **409** | The project has a dataset of that name. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createdatasetversion"></a>
+# **CreateDatasetVersion**
+> Task&lt;ICreateDatasetVersionApiResponse&gt; CreateDatasetVersionAsync(Guid datasetId, Option<CreateDatasetVersionRequest> createDatasetVersionRequest = default, System.Threading.CancellationToken cancellationToken = default)
+
+Make the dataset's next version, a draft, empty or a copy of another version's cases
+
+Needs the `write` scope. Versions are numbered 1, 2, … in the order they are made.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateDatasetVersionExample
+{
+    public static async Task RunAsync(Guid datasetId, Option<CreateDatasetVersionRequest> createDatasetVersionRequest = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateDatasetVersionApiResponse response = await formyl.CreateDatasetVersionAsync(datasetId, createDatasetVersionRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+| **createDatasetVersionRequest** | [**CreateDatasetVersionRequest**](../models/CreateDatasetVersionRequest.md) |  | [optional]  |
+
+### Return type
+
+[**DatasetVersion**](../models/DatasetVersion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The new version. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such dataset in this workspace, or no version &#x60;from&#x60;. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createoutputs"></a>
+# **CreateOutputs**
+> Task&lt;ICreateOutputsApiResponse&gt; CreateOutputsAsync(Guid runId, CreateOutputsRequest createOutputsRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Reserve outputs before running them, so each has an ID
+
+Needs the `write` scope. Up to 2,000 (case key, trial) pairs a request (413 `too_many_outputs_in_request`). A pair reserved (or completed) already answers its ID, so reserving again is safe; a pair sent twice is answered once. Trials are numbered from 1 to the run's `trials`. Answers in the order sent.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateOutputsExample
+{
+    public static async Task RunAsync(Guid runId, CreateOutputsRequest createOutputsRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateOutputsApiResponse response = await formyl.CreateOutputsAsync(runId, createOutputsRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **createOutputsRequest** | [**CreateOutputsRequest**](../models/CreateOutputsRequest.md) |  |  |
+
+### Return type
+
+[**CompleteOutputs200Response**](../models/CompleteOutputs200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Each output&#39;s ID. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **413** | Over 2,000 outputs (&#x60;too_many_outputs_in_request&#x60;), or a body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
+| **422** | A case key the run&#39;s dataset version doesn&#39;t hold (&#x60;unknown_case&#x60;, with &#x60;keys&#x60;), or a trial past the run&#39;s (&#x60;trial_out_of_range&#x60;, with &#x60;trials&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createpairing"></a>
+# **CreatePairing**
+> Task&lt;ICreatePairingApiResponse&gt; CreatePairingAsync(CreatePairingRequest createPairingRequest, System.Threading.CancellationToken cancellationToken = default)
+
+The pairing of two runs by a pairwise judge, made if there is none, and judged
+
+Needs the `write` scope (1.19.0). `baseline` and `candidate` are two runs of one dataset version (so of one project) and `scorer` a pairwise judge of that project (a `judge` of value type `preference`). formyl judges the pairing on the team's own provider key: each pair (trial t of a case in both runs, both outputs `ok`; trial t from 1 to the smaller run's trials) in both orders, the baseline's output in A and then the candidate's, once per judge trial. A case in one run only, or with no trial `ok` in both, is counted (`notJudged`) and not judged. A run still running is judged for the outputs it has now, and the rest when it is finished (`finishRun`); outputs completed on a finished run are judged as they are completed. The same `scorer`, `baseline` and `candidate` again answer the pairing made, 200 with `made: false`, whatever has changed since. At most 10 pairings in a workspace are `judging` at once (422 `limit_pairings`, with `limit`). Each judgement's tokens and cost are stored with it and summed in the pairing's `judgeCost`. Its verdict and win rate are in each comparison of the two runs (`getComparison`'s `pairwise`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreatePairingExample
+{
+    public static async Task RunAsync(CreatePairingRequest createPairingRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreatePairingApiResponse response = await formyl.CreatePairingAsync(createPairingRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createPairingRequest** | [**CreatePairingRequest**](../models/CreatePairingRequest.md) |  |  |
+
+### Return type
+
+[**PairingMade**](../models/PairingMade.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The pairing made before (&#x60;made&#x60; false). |  -  |
+| **201** | The pairing, made now; its pairs are being judged. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs are one (&#x60;same_run&#x60;) or of different dataset versions (&#x60;dataset_versions_differ&#x60;); the scorer is not one of the runs&#39; project&#39;s (&#x60;unknown_scorer&#x60;), not a pairwise judge (&#x60;not_pairwise_scorer&#x60;; a person&#39;s pairing is made by its review queue), or archived (&#x60;scorer_archived&#x60;); or 10 pairings of the workspace are judging already (&#x60;limit_pairings&#x60;, with &#x60;limit&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createplaygroundevaluation"></a>
+# **CreatePlaygroundEvaluation**
+> Task&lt;ICreatePlaygroundEvaluationApiResponse&gt; CreatePlaygroundEvaluationAsync(CreatePlaygroundEvaluationRequest createPlaygroundEvaluationRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Evaluate a prompt version over a dataset, its outputs generated with the team's own key
+
+1.27.0. Needs the `write` scope; any member or key. Makes a run (`source` `playground`) of the dataset's version, `trials` times a case, scored by `scorers`, and one output per case and trial, which formyl generates: the prompt version `promptVersion` rendered with the case's input (each `{{name}}` replaced once by the input's field of that name; an input that is not an object gives no fields), sent to the version's model with its settings (`maxTokens` 1,024 when it gives none) on the workspace's provider key `providerKeyId`, from formyl's servers. The run answers `promptVersionId`, and `metadata` `{ provider, model, settings, prompt }` (`prompt` `{ name, version }`, the version's prompt and number, 1.28.0). An output is completed `ok` with the answer's text as its `outcome` and its tokens, time and cost in `metrics` (`input_tokens`, `cached_input_tokens`, `output_tokens`, `latency_ms`, and `cost_micros` when priced; a count the provider didn't report is left out), or `error` with why: a variable its case's input lacks (`missing_variable: <name>`), a request over 400,000 characters (`input_too_large`), the provider's refusal or failure (`provider_refused`, `provider_unavailable`, `provider_timeout`, `endpoint_refused`), the key deleted (`provider_key_missing`), or nothing heard for 30 minutes (`generate_lost`). Other outputs go on. Once every output is completed, the run is `finished` and its `ok` outputs are scored by its scorers (`failed`, with nothing to score, when no output was generated `ok`). `finishRun` on the run stops it: its outputs not yet generated are completed as `error` `cancelled`, and the rest are kept and scored. The name is the prompt's and version's (`<prompt> v<n>`) unless given. With `userMessage`, the test setup's user turn, each case's call is the version followed by the template as the last `user` message (a `text` version going as the `system` message), both filled from the case's input; a variable missing from either is the output's `missing_variable`, and 400,000 characters bound the two together. The run's `metadata` records the template as `userMessage`. The version is never changed by it. With `parseAnswer` `json` (1.28.0, \"Answer is JSON\"), each `ok` output's `outcome` is the answer read as JSON: its JSON value when the text, trimmed and one surrounding code fence stripped, parses, else that text. The run's `metadata` records it as `parseAnswer`.  Refused, nothing made: a malformed body (400); `project` as datasets name theirs (400 `project_required`, 404 `unknown_project`, 403 `forbidden_project`); a key the workspace hasn't got (404 `unknown_provider_key`); no such dataset or version (404 `unknown_dataset`, `unknown_version`; 422 `empty_version`); a prompt version not of the project (422 `unknown_prompt_version`); the scorers as `createRun` refuses them (422 `unknown_scorer`, `pairwise_scorer`, `scorer_archived`, `duplicate_scorer_name`, `too_many_scorers`); a version for another provider than the key's (422 `provider_mismatch`, with the version's `provider`); `temperature` with `topP` on an Anthropic key (422 `settings_conflict`, with `fields`); over 5 trials (422 `too_many_trials`, with `limit`); over 2,000 outputs, cases × trials (422 `limit_playground_outputs`, with `limit`); and 2 of the workspace's playground runs still generating (429 `limit_playground_runs`, with `limit`). A run counts until it finishes (by its last output, or by `finishRun`, which cancels its outputs not yet generated) or is deleted.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreatePlaygroundEvaluationExample
+{
+    public static async Task RunAsync(CreatePlaygroundEvaluationRequest createPlaygroundEvaluationRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreatePlaygroundEvaluationApiResponse response = await formyl.CreatePlaygroundEvaluationAsync(createPlaygroundEvaluationRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createPlaygroundEvaluationRequest** | [**CreatePlaygroundEvaluationRequest**](../models/CreatePlaygroundEvaluationRequest.md) |  |  |
+
+### Return type
+
+[**Run**](../models/Run.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The run, &#x60;running&#x60;, its outputs made and being generated. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such project (&#x60;unknown_project&#x60;), provider key (&#x60;unknown_provider_key&#x60;), dataset (&#x60;unknown_dataset&#x60;) or version (&#x60;unknown_version&#x60;). |  -  |
+| **413** | The user message is over 100 KiB (&#x60;user_message_too_large&#x60;), with &#x60;limit&#x60; in bytes. |  -  |
+| **422** | As the description says, with &#x60;limit&#x60;, &#x60;scorers&#x60;, &#x60;names&#x60;, &#x60;provider&#x60; or &#x60;fields&#x60;. |  -  |
+| **429** | The workspace has 2 playground runs generating (&#x60;limit_playground_runs&#x60;), with &#x60;limit&#x60;. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createproject"></a>
+# **CreateProject**
+> Task&lt;ICreateProjectApiResponse&gt; CreateProjectAsync(CreateProjectRequest createProjectRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Make a project
+
+Needs the `write` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateProjectExample
+{
+    public static async Task RunAsync(CreateProjectRequest createProjectRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateProjectApiResponse response = await formyl.CreateProjectAsync(createProjectRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createProjectRequest** | [**CreateProjectRequest**](../models/CreateProjectRequest.md) |  |  |
+
+### Return type
+
+[**Project**](../models/Project.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The project. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **409** | The slug is taken in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createpromptversion"></a>
+# **CreatePromptVersion**
+> Task&lt;ICreatePromptVersionApiResponse&gt; CreatePromptVersionAsync(string name, NewPromptVersion newPromptVersion, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+Make a prompt's next version, and the prompt with its first
+
+Needs the `write` scope; any member or key. A version is never changed: a changed prompt is a new version, numbered 1, 2, … per prompt. The prompt is made with its first version if the project has none of that name (422 `invalid_name` for a name breaking `^[a-z0-9][a-z0-9._-]{0,99}$`). A version with the same content and model as the prompt's newest (the note aside, the model's settings in any order) is not made again: the answer is that version, 200 with `made` false. `variables` are found in the content: each `{{name}}` (spaces or tabs allowed inside the braces; a name matches `^[A-Za-z_][A-Za-z0-9_]{0,63}$`, and anything else between braces is text), each once, in the order they first appear. Limits: content (`text`, or the messages' contents together) 100 KiB as UTF-8 (413 `content_too_large`), the body 1 MiB (413 `request_too_large`); 100 messages, 50 variables, a 2,000-character note, 1,000 versions a prompt and 500 prompts a project (422 `limit_messages`, `limit_variables`, `limit_note`, `limit_versions`, `limit_prompts`), each with `limit`. Model settings out of range are 422 `invalid_model`, naming the setting in `field`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreatePromptVersionExample
+{
+    public static async Task RunAsync(string name, NewPromptVersion newPromptVersion, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreatePromptVersionApiResponse response = await formyl.CreatePromptVersionAsync(name, newPromptVersion, project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **newPromptVersion** | [**NewPromptVersion**](../models/NewPromptVersion.md) |  |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**PromptVersionMade**](../models/PromptVersionMade.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The newest version, which has this content and model already (&#x60;made&#x60; false). |  -  |
+| **201** | The version made (&#x60;made&#x60; true). |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **413** | The content or the body is over its limit (&#x60;content_too_large&#x60;, &#x60;request_too_large&#x60;). |  -  |
+| **422** | The name breaks the pattern (&#x60;invalid_name&#x60;), a model setting is out of range (&#x60;invalid_model&#x60;, with &#x60;field&#x60;), or a count is over its limit (&#x60;limit_messages&#x60;, &#x60;limit_variables&#x60;, &#x60;limit_note&#x60;, &#x60;limit_versions&#x60;, &#x60;limit_prompts&#x60;, with &#x60;limit&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createproviderkey"></a>
+# **CreateProviderKey**
+> Task&lt;ICreateProviderKeyApiResponse&gt; CreateProviderKeyAsync(NewProviderKey newProviderKey, System.Threading.CancellationToken cancellationToken = default)
+
+Save a model key for the workspace's judges
+
+Owners only: a signed-in owner, or an `admin` key of the whole workspace that an owner made (403 `owner_required`; a key without `admin` is 403 `forbidden_scope`, a key limited to a project 403 `forbidden_project`, as provider keys are the workspace's). A model key is pasted in the console: a CLI sign-in is 403 `session_required` (1.34.0). The key is encrypted under the workspace's own data key (AES-256-GCM; the data key made and kept encrypted by KMS) and never answered again: the answer, and every list, has its last four characters only. `openai_compatible` needs `baseUrl`, an HTTPS endpoint (its `/models` and `/chat/completions` are called under it) at a public address, checked when saved (422 `base_url_required` without one; 422 `endpoint_refused` with `reason` `not_https`, `blocked_address`, `unresolvable` or `invalid_url`); every other provider refuses one (422 `base_url_not_allowed`). A name is unique in the workspace (409 `name_taken`). At most 20 keys a workspace (422 `limit_provider_keys`, with `limit`). While formyl can't reach its key service the answer is 503 `unavailable` and nothing is saved.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateProviderKeyExample
+{
+    public static async Task RunAsync(NewProviderKey newProviderKey, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateProviderKeyApiResponse response = await formyl.CreateProviderKeyAsync(newProviderKey, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **newProviderKey** | [**NewProviderKey**](../models/NewProviderKey.md) |  |  |
+
+### Return type
+
+[**ProviderKey**](../models/ProviderKey.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The key, as saved, without the key. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **409** | The workspace has a key of that name (&#x60;name_taken&#x60;). |  -  |
+| **422** | The key can&#39;t be saved: &#x60;base_url_required&#x60;, &#x60;base_url_not_allowed&#x60;, &#x60;endpoint_refused&#x60; (with &#x60;reason&#x60;) or &#x60;limit_provider_keys&#x60; (with &#x60;limit&#x60;). |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createreviewqueue"></a>
+# **CreateReviewQueue**
+> Task&lt;ICreateReviewQueueApiResponse&gt; CreateReviewQueueAsync(CreateReviewQueueRequest createReviewQueueRequest, System.Threading.CancellationToken cancellationToken = default)
+
+A human scorer's review queue over a run, or over two runs side by side, made if there is none
+
+Needs the `write` scope (1.20.0). `scorer` is a `human` scorer of the runs' project. With `run`, its value type is `number`, `boolean` or `label`: the queue has one item per output of the run completed `ok` that the scorer has no score of yet, and the scorer joins the run's scorers, so its verdicts are in the run's comparisons as its own scorer. With `baseline` and `candidate` (two runs of one dataset version), its value type is `preference`: the queue makes the scorer's pairing of the two runs (or finds it) and has one item per pair (trial t of a case in both runs, both outputs `ok`) the pairing has no verdict of yet; its verdicts are in the comparison's `pairwise` entry of that scorer. Items are given out in a random order fixed now. `reviewers` names the members (Clerk user IDs, each signed in to the workspace before) who get its emails; left out, every member does (any member may review any queue). The same `scorer` and `run` (or `baseline` and `candidate`) again answer the live queue, 200 with `made: false`, whatever else is sent. At most 50,000 items (422 `limit_queue_items`) and 20 reviewers (422 `limit_reviewers`). Its items are fixed now, so its runs must be finished or failed (422 `run_running`). A run's scorers have one name each, as `createRun` keeps them: a human scorer whose name another of the run's scorers has is refused (422 `duplicate_scorer_name`, with `names`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateReviewQueueExample
+{
+    public static async Task RunAsync(CreateReviewQueueRequest createReviewQueueRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateReviewQueueApiResponse response = await formyl.CreateReviewQueueAsync(createReviewQueueRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createReviewQueueRequest** | [**CreateReviewQueueRequest**](../models/CreateReviewQueueRequest.md) |  |  |
+
+### Return type
+
+[**ReviewQueueMade**](../models/ReviewQueueMade.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The live queue made before (&#x60;made&#x60; false). |  -  |
+| **201** | The queue, made now with its items. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The scorer is not one of the runs&#39; project&#39;s (&#x60;unknown_scorer&#x60;), not a person&#39;s (&#x60;not_human_scorer&#x60;), a pairwise one for a run (&#x60;pairwise_scorer&#x60;) or not a pairwise one for two runs (&#x60;not_pairwise_scorer&#x60;), or archived (&#x60;scorer_archived&#x60;); the two runs are one (&#x60;same_run&#x60;) or of different dataset versions (&#x60;dataset_versions_differ&#x60;); a run is still running (&#x60;run_running&#x60;); the run has another scorer of the scorer&#39;s name (&#x60;duplicate_scorer_name&#x60;, with &#x60;names&#x60;); a reviewer is no member the workspace knows (&#x60;unknown_reviewers&#x60;, naming them); or a limit is passed (&#x60;limit_queue_items&#x60;, &#x60;limit_reviewers&#x60;, with &#x60;limit&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createrun"></a>
+# **CreateRun**
+> Task&lt;ICreateRunApiResponse&gt; CreateRunAsync(CreateRunRequest createRunRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Start a run of a dataset version; the version is frozen
+
+Needs the `write` scope. The version is frozen when its first run is made: its cases never change after (addCases and deleteCase answer 409 `version_frozen`; make a new version from it). An empty version can't be run (422 `empty_version`), as freezing it would leave it empty for good. A run is `running` until `finishRun`; a run cut off partway stays `running` with the outputs it has.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateRunExample
+{
+    public static async Task RunAsync(CreateRunRequest createRunRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateRunApiResponse response = await formyl.CreateRunAsync(createRunRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createRunRequest** | [**CreateRunRequest**](../models/CreateRunRequest.md) |  |  |
+
+### Return type
+
+[**Run**](../models/Run.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The run, &#x60;running&#x60;. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no such project (&#x60;unknown_project&#x60;), the project no such dataset (&#x60;unknown_dataset&#x60;), or the dataset no such version (&#x60;unknown_version&#x60;). |  -  |
+| **413** | The metadata is over 64 KiB. |  -  |
+| **422** | Over 100 trials (&#x60;too_many_trials&#x60;) or 100 scorers (&#x60;too_many_scorers&#x60;), with &#x60;limit&#x60;; a scorer that is not the project&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60;); an archived scorer (&#x60;scorer_archived&#x60;, with &#x60;scorers&#x60;, 1.14.0); a pairwise scorer (&#x60;pairwise_scorer&#x60;, with &#x60;scorers&#x60;, 1.19.0); two scorers of one name (&#x60;duplicate_scorer_name&#x60;, with &#x60;names&#x60;); an empty version (&#x60;empty_version&#x60;); or a prompt version that is not one of the project&#39;s (&#x60;unknown_prompt_version&#x60;, 1.24.0). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createscorer"></a>
+# **CreateScorer**
+> Task&lt;ICreateScorerApiResponse&gt; CreateScorerAsync(CreateScorerRequest createScorerRequest, System.Threading.CancellationToken cancellationToken = default)
+
+The scorer of a definition, made if the project has none
+
+Needs the `write` scope. A scorer's identity is its definition: its name, kind, value type and config. The same definition (its keys in any order) answers the scorer already made, 200; a changed one is a new scorer, 201. `configHash` is the SHA-256 of the definition's canonical JSON (keys sorted at every depth, no whitespace). An archived scorer's definition answers that scorer, still archived (`archivedAt` set; 1.14.0): unarchive it to use it again. Value type `preference` (1.19.0) makes a pairwise scorer, judging two runs side by side in a pairing (`createPairing`), never one run's outputs: only a `judge` or a `human` scorer takes it (422 `value_type`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateScorerExample
+{
+    public static async Task RunAsync(CreateScorerRequest createScorerRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateScorerApiResponse response = await formyl.CreateScorerAsync(createScorerRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createScorerRequest** | [**CreateScorerRequest**](../models/CreateScorerRequest.md) |  |  |
+
+### Return type
+
+[**Scorer**](../models/Scorer.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The project&#39;s scorer of this definition, made before (archived when &#x60;archivedAt&#x60; is set). |  -  |
+| **201** | The scorer, made now. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **413** | The config is over 64 KiB. |  -  |
+| **422** | A &#x60;check&#x60; scorer&#39;s config is not a built-in check with its params (&#x60;invalid_check&#x60;, 1.7.0); a &#x60;judge&#x60; scorer&#39;s config is not a judge&#39;s for its value type (&#x60;invalid_judge&#x60;, 1.17.0; a pairwise judge&#39;s for &#x60;preference&#x60;, 1.19.0) or names a provider key the workspace hasn&#39;t got (&#x60;no_provider_key&#x60;, 1.17.0); value type &#x60;preference&#x60; for a kind other than &#x60;judge&#x60; or &#x60;human&#x60; (&#x60;value_type&#x60;, 1.19.0). &#x60;problems&#x60; names the fields, never echoing a value. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deletecase"></a>
+# **DeleteCase**
+> Task&lt;IDeleteCaseApiResponse&gt; DeleteCaseAsync(Guid datasetId, long version, string key, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a case from a draft version
+
+Needs the `write` scope. A frozen version is 409 `version_frozen`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteCaseExample
+{
+    public static async Task RunAsync(Guid datasetId, long version, string key, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteCaseApiResponse response = await formyl.DeleteCaseAsync(datasetId, version, key, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+| **version** | **long** | The version&#39;s number. |  |
+| **key** | **string** | The case&#39;s key, percent-encoded. |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The version is frozen. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deletedataset"></a>
+# **DeleteDataset**
+> Task&lt;IDeleteDatasetApiResponse&gt; DeleteDatasetAsync(Guid datasetId, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a dataset and its cases
+
+Needs the `write` scope. The dataset is gone from every read at once, its name is free, and its cases, name and description are deleted. Refused with 409 `dataset_in_use` while a run that is not deleted uses one of its versions. Deleting it again is 404.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteDatasetExample
+{
+    public static async Task RunAsync(Guid datasetId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteDatasetApiResponse response = await formyl.DeleteDatasetAsync(datasetId, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | A run uses the dataset. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleteprice"></a>
+# **DeletePrice**
+> Task&lt;IDeletePriceApiResponse&gt; DeletePriceAsync(string provider, string model, System.Threading.CancellationToken cancellationToken = default)
+
+Stop using the workspace's own price for a model
+
+Owners only, as setPrice. Every version of the workspace's price for (provider, model) stops applying: the model's calls are priced by the built-in table, or not at all, from about 5 minutes on, and (1.13.0) the spans its versions priced are repriced the same way in the background (listRepricings). 404 when the workspace has no price for it.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeletePriceExample
+{
+    public static async Task RunAsync(string provider, string model, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeletePriceApiResponse response = await formyl.DeletePriceAsync(provider, model, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **provider** | **string** |  |  |
+| **model** | **string** |  |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleteproject"></a>
+# **DeleteProject**
+> Task&lt;IDeleteProjectApiResponse&gt; DeleteProjectAsync(Guid projectId, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a project and everything in it
+
+Needs the `write` scope. Answers at once with `deleting`; the deletion is complete when every step is. The project is hidden and its slug free at once, and its keys stop working. Deleting it again answers the same deletion. A CLI sign-in may not, nor may a key one made: 403 `session_required` (1.34.0).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteProjectExample
+{
+    public static async Task RunAsync(Guid projectId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteProjectApiResponse response = await formyl.DeleteProjectAsync(projectId, cancellationToken);
+        if (response.TryAccepted(out var result202))
+        {
+            Console.WriteLine(result202);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** |  |  |
+
+### Return type
+
+[**Deletion**](../models/Deletion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **202** | The deletion has started. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **501** | Not built yet. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleteprompt"></a>
+# **DeletePrompt**
+> Task&lt;IDeletePromptApiResponse&gt; DeletePromptAsync(string name, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a prompt, its versions, labels and their record
+
+Needs the `write` scope. The prompt is gone from every read at once and its name is free (a version made under it again starts a new prompt, from version 1); its versions, labels and label moves are deleted, so the record of who moved its labels goes with it. Deleting it again is 404 `unknown_prompt`. Refused with 409 `prompt_in_use` (1.24.0) while a run that is not deleted names one of its versions (`promptVersionId`): delete those runs first. Spans are not checked: a span's `promptVersionId` is a plain ID kept with the trace, which may outlive the version (the trace view then shows the ID alone).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeletePromptExample
+{
+    public static async Task RunAsync(string name, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeletePromptApiResponse response = await formyl.DeletePromptAsync(name, project, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+| **409** | A run names one of the prompt&#39;s versions (1.24.0). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleteproviderkey"></a>
+# **DeleteProviderKey**
+> Task&lt;IDeleteProviderKeyApiResponse&gt; DeleteProviderKeyAsync(Guid providerKeyId, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a provider key
+
+Owners only, as createProviderKey; never a CLI sign-in (403 `session_required`, 1.34.0). The key is deleted at once; judges that name it score `provider_key_missing` from their next job on. 404 for a key the workspace hasn't got.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteProviderKeyExample
+{
+    public static async Task RunAsync(Guid providerKeyId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteProviderKeyApiResponse response = await formyl.DeleteProviderKeyAsync(providerKeyId, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **providerKeyId** | **Guid** |  |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleterun"></a>
+# **DeleteRun**
+> Task&lt;IDeleteRunApiResponse&gt; DeleteRunAsync(Guid runId, System.Threading.CancellationToken cancellationToken = default)
+
+Delete a run, its outputs and their scores
+
+Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteRunExample
+{
+    public static async Task RunAsync(Guid runId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteRunApiResponse response = await formyl.DeleteRunAsync(runId, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deletetrace"></a>
+# **DeleteTrace**
+> Task&lt;IDeleteTraceApiResponse&gt; DeleteTraceAsync(string traceId, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+Delete one trace
+
+Needs the `write` scope. The trace is hidden from reads at once; it is `complete` once its files are rewritten without it (see `Deletion`). Deleting it again answers the same deletion.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteTraceExample
+{
+    public static async Task RunAsync(string traceId, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteTraceApiResponse response = await formyl.DeleteTraceAsync(traceId, project, cancellationToken);
+        if (response.TryAccepted(out var result202))
+        {
+            Console.WriteLine(result202);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **traceId** | **string** |  |  |
+| **project** | **string** | The project&#39;s slug or id, for a caller whose key is not limited to one. | [optional]  |
+
+### Return type
+
+[**Deletion**](../models/Deletion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **202** | The deletion has started. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The session has no active organization. |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **501** | Not built yet. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="deleteworkspace"></a>
+# **DeleteWorkspace**
+> Task&lt;IDeleteWorkspaceApiResponse&gt; DeleteWorkspaceAsync(System.Threading.CancellationToken cancellationToken = default)
+
+Delete the workspace and everything in it (an owner only)
+
+An owner's session only: a member, and any API key whatever its scopes, is refused with 403 `owner_required`. From then on the workspace answers 403 `workspace_deleting` to everything but `getMe` and `getDeletion`, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the `clerk` step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no `clerk` step.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class DeleteWorkspaceExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IDeleteWorkspaceApiResponse response = await formyl.DeleteWorkspaceAsync(cancellationToken);
+        if (response.TryAccepted(out var result202))
+        {
+            Console.WriteLine(result202);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**Deletion**](../models/Deletion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **202** | The deletion has started. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not an owner (&#x60;owner_required&#x60;), or has no workspace. |  -  |
+| **501** | Not built yet. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="finishrun"></a>
+# **FinishRun**
+> Task&lt;IFinishRunApiResponse&gt; FinishRunAsync(Guid runId, FinishRunRequest finishRunRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Finish a run, finished or failed
+
+Needs the `write` scope. Sets the run's status and `finishedAt`. Sent again with the same status it changes nothing; a failed run that was resumed can be finished again. Outputs can still be completed after.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class FinishRunExample
+{
+    public static async Task RunAsync(Guid runId, FinishRunRequest finishRunRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IFinishRunApiResponse response = await formyl.FinishRunAsync(runId, finishRunRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **finishRunRequest** | [**FinishRunRequest**](../models/FinishRunRequest.md) |  |  |
+
+### Return type
+
+[**Run**](../models/Run.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The run. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getcasecomparison"></a>
+# **GetCaseComparison**
+> Task&lt;IGetCaseComparisonApiResponse&gt; GetCaseComparisonAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+One scorer's cases in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. For a scorer both runs are scored by (`scorer`, its ID or name; 422 `unknown_scorer` when neither run has it, `scorer_not_compared` when only one has), each case of either run: its score in each run (the mean of its usable trials; null for a label scorer or with none usable), each completed trial's status, outcome, the agent's error and the scorer's scores (value, reason, error), and `change`, candidate minus baseline (null unless both runs have a score). `order=change` (the default) lists the cases that changed most first (by size, then drops before rises, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. 422 `dataset_versions_differ` as for `getComparison`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetCaseComparisonExample
+{
+    public static async Task RunAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetCaseComparisonApiResponse response = await formyl.GetCaseComparisonAsync(baseline, candidate, scorer, order, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **baseline** | **Guid** |  |  |
+| **candidate** | **Guid** |  |  |
+| **scorer** | **string** | A scorer both runs are scored by, by ID or name. |  |
+| **order** | **string** |  | [optional] [default to change] |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**CaseComparisonPage**](../models/CaseComparisonPage.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;) or only one&#39;s (&#x60;scorer_not_compared&#x60;), with &#x60;scorers&#x60; as sent; or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values (each run&#39;s completed outputs, and this scorer&#39;s scores of them). |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getcomparison"></a>
+# **GetComparison**
+> Task&lt;IGetComparisonApiResponse&gt; GetComparisonAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, System.Threading.CancellationToken cancellationToken = default)
+
+Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
+
+Needs the `read` scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 `dataset_versions_differ`), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don't change (each bootstrap is seeded `<baseline run ID>:<candidate run ID>:<scorer ID or metric name>`).  **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (`onlyBaseline`, `onlyCandidate`) and never compared. A run that is not `finished`, or lacks a completed output of some case and trial of its version, is `unfinished`: it is compared over the cases it has, and flagged.  **Per scorer** (each of either run's scorers, by name; with `scorer=`, those only): a number or yes/no scorer (yes as 1, no as 0) both runs are scored by gets a `verdict` over its matched cases, each case's score the mean of its usable trials, the differences candidate minus baseline; a label scorer gets `labels`, each label's count in each run, and no verdict; a scorer of one run only is listed with `presentIn` naming that run and `verdict` null (not compared, never a difference). Every verdict is judged on its own: `better` or `worse` when the 95% paired-bootstrap interval of the mean difference (10,000 resamples) excludes zero and the sign test over the cases that changed agrees at 5%; `within_noise` otherwise; `too_few` below 10 matched cases. The interval and the counts always come with it.  **Counted, never silent:** `missing` and `errored` count trials of the matched cases, both runs together: a trial completed `ok` with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output `error`) is neither, and is counted in the candidate's `agentErrors`. A case with no usable trial in one run or the other is left out of that scorer's verdict (its `n` counts the cases compared).  **Metrics:** first the built-in `agent_error_rate` (`builtIn` true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is `worse` even where its scorers leave the failed outputs out; the name is reserved, and an output metric called `agent_error_rate` is ignored. Then each numeric metric of the runs' outputs completed `ok` (none with `metrics=none`), judged the same way. A metric's `direction` comes from the whole words of its name (`/` read as `per`; split at anything not a letter or digit and at camelCase, `TTFTms` as ttft, ms): with `per`, lower-is-better when a word before it is `cost`, `duration`, `latency`, `ms` or `ttft` (`costPerToken`, `ms_per_token`), else higher-is-better (`tokens_per_second`, `tokens/s`); else a word `throughput`, `rps` or `qps` is higher-is-better; else a word `cost`, `duration`, `latency`, `ms`, `ttft`, `tokens` or `token` makes it lower-is-better (`total_cost`, `inputTokenCount`; not `items`); else higher-is-better. A number scorer is always higher-is-better.  **Pairwise** (1.18.0): each candidate's `pairwise` lists every pairwise scorer of the project (value type `preference`; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison's). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are `ok`; a judge judges each pair in both orders (once with the baseline's output first, once with the candidate's), once per judge trial, and a person once. A pair's outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case's is the mean of its pairs', so each case counts once whatever its trials. `verdict` is over those per-case outcomes, judged as a scorer's (seeded `<baseline>:<candidate>:<scorer ID>`), and `winRate` is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. `counts`: the pairs (`pairs`), those with an outcome (`judged`), those whose judgements are all in with none giving one (`errored`), and the cases that give no pair (`notJudged`: in one run only, or with no trial `ok` in both). `state` is `not_judged` while there is no pairing (`pairingId`, `verdict` and `winRate` null; `counts` the pairs a pairing would judge), `judging` while a pair waits for a judgement or either run is still running, and `judged` after. Each preference read counts as a trial value.  **Breakdown** (1.9.0): cost and time from the traces linked to the runs' outputs completed `ok`, over the matched cases both runs traced (`cases`), with the same paired treatment as a metric, every one lower-is-better: `costPerCase` (a case's traced trials' mean cost, in millionths of a dollar; a trace with an unpriced call is left out of cost, counted in `unpriced`), `durationPerCase` (their mean duration, first start to last end, in µs), and per model both runs called its calls' `cost` and `duration` per traced trial, per tool both called its `duration` per traced trial, with each run's totals; the 20 models and 20 tools with the most calls, the rest counted in `omitted`. Each verdict is seeded `<baseline>:<candidate>:trace:costPerCase`, `…:model:[\"<provider>\",\"<model>\"]:cost`, `…:tool:\"<tool>\":duration` and the like (the names as JSON, so no two share a seed). `breakdown` is null, and `breakdownReason` says why, when no matched case is traced in both runs (`no_traces`: links are resolved when a run finishes and 5 minutes and an hour after), when query did not answer, or not within 20 seconds (`unavailable`), when it was still reading more than 5 seconds after the runs' own reads were done (`slow`), when it would take the comparison past its limits (`too_large`), or while the pool is full (`busy`). A comparison is never refused or failed for its breakdown, nor held up more than 5 seconds by it.  **Speed,** measured on api's half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 `busy`). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict's time grows with its matched cases, one per scorer and metric per candidate.  **Limits,** each 422 naming it in `limit` (with `size`, what was asked, and `narrowWith`, the ways to ask for less): 5 candidates (`too_many_candidates`); 2,200,000 trial values read (each run's completed outputs, its scores, a judge's every one, and its metric values; `comparison_too_large`, `unit` `trial_values`); 400,000 case verdicts (matched cases summed over every verdict; `comparison_too_large`, `unit` `case_verdicts`); 50 metrics, `agent_error_rate` included (`too_many_metrics`). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (`scorer=`), or leave out the outputs' metrics (`metrics=none`); each shrinks what is read. While other comparisons fill the pool the answer is 503 `busy` with Retry-After.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetComparisonExample
+{
+    public static async Task RunAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetComparisonApiResponse response = await formyl.GetComparisonAsync(baseline, candidate, scorer, metrics, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **baseline** | **Guid** | The baseline run. |  |
+| **candidate** | [**List&lt;Guid&gt;**](../models/Guid.md) | The candidate runs, each compared with the baseline (&#x60;candidate&#x3D;&lt;id&gt;&amp;candidate&#x3D;&lt;id&gt;&#x60;). |  |
+| **scorer** | [**List&lt;string&gt;**](../models/string.md) | Only these scorers (each an ID or a name of one of the runs&#39; scorers, or, 1.18.0, of a pairwise scorer of the project; else 422 &#x60;unknown_scorer&#x60;), and only their scores (and pairings) are read. All of them when left out. | [optional]  |
+| **metrics** | **string** | &#x60;none&#x60; leaves out the outputs&#39; metrics, and doesn&#39;t read them; the built-in &#x60;agent_error_rate&#x60; stays. | [optional] [default to all] |
+
+### Return type
+
+[**Comparison**](../models/Comparison.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The comparison, a candidate at a time, in the order asked. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, with the candidates that differ); a &#x60;scorer&#x60; is none of the runs&#39; (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60;); or the comparison is over a limit (&#x60;too_many_candidates&#x60;, &#x60;comparison_too_large&#x60;, &#x60;too_many_metrics&#x60;), named in &#x60;limit&#x60;, with &#x60;narrowWith&#x60;. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getconversation"></a>
+# **GetConversation**
+> Task&lt;IGetConversationApiResponse&gt; GetConversationAsync(string conversationId, Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, System.Threading.CancellationToken cancellationToken = default)
+
+One conversation and its traces, oldest first
+
+Needs the `read` scope. Looked for over the last 30 days unless a window is given; at most 1,000 traces are listed.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetConversationExample
+{
+    public static async Task RunAsync(string conversationId, Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetConversationApiResponse response = await formyl.GetConversationAsync(conversationId, project, from, to, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **conversationId** | **string** |  |  |
+| **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **from** | **DateTimeOffset** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional]  |
+| **to** | **DateTimeOffset** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional]  |
+
+### Return type
+
+[**GetConversation200Response**](../models/GetConversation200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The conversation. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getdataset"></a>
+# **GetDataset**
+> Task&lt;IGetDatasetApiResponse&gt; GetDatasetAsync(Guid datasetId, System.Threading.CancellationToken cancellationToken = default)
+
+One dataset and its versions
+
+Needs the `read` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetDatasetExample
+{
+    public static async Task RunAsync(Guid datasetId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetDatasetApiResponse response = await formyl.GetDatasetAsync(datasetId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+
+### Return type
+
+[**Dataset**](../models/Dataset.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The dataset. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getdeletion"></a>
+# **GetDeletion**
+> Task&lt;IGetDeletionApiResponse&gt; GetDeletionAsync(Guid deletionId, System.Threading.CancellationToken cancellationToken = default)
+
+The status of a deletion
+
+Needs no particular scope: any key or session of the workspace. It answers while the workspace is being deleted, too.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetDeletionExample
+{
+    public static async Task RunAsync(Guid deletionId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetDeletionApiResponse response = await formyl.GetDeletionAsync(deletionId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **deletionId** | **Guid** |  |  |
+
+### Return type
+
+[**Deletion**](../models/Deletion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The deletion. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The session has no active organization. |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **501** | Not built yet. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getemailchoices"></a>
+# **GetEmailChoices**
+> Task&lt;IGetEmailChoicesApiResponse&gt; GetEmailChoicesAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The caller's email choices in the workspace
+
+Needs the `read` scope and a person: the member signed in (403 `person_required` for a key; a key has no choices). Each kind of email formyl sends (1.21.0: `review`, review items waiting for the member) and whether it is on: on until the member turns it off here or with an email's unsubscribe link. `suppressed` says whether the member's address (their primary one in Clerk, read now) can't be reached: it bounced, was complained of, or Resend refuses it; then no email goes to it, whatever the choices. It is null when formyl can't tell now.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetEmailChoicesExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetEmailChoicesApiResponse response = await formyl.GetEmailChoicesAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**EmailChoices**](../models/EmailChoices.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The choices. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getme"></a>
+# **GetMe**
+> Task&lt;IGetMeApiResponse&gt; GetMeAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The caller's workspace and role
+
+Needs no particular scope: any key or session of the workspace, or a CLI sign-in with the workspace's header (1.34.0: it answers the sign-in in `signIn`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetMeExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetMeApiResponse response = await formyl.GetMeAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**Me**](../models/Me.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The workspace and the caller&#39;s role in it. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The session has no active organization (&#x60;no_workspace&#x60;); or (1.34.0) a CLI sign-in&#39;s person isn&#39;t a member of the workspace its header names, or it doesn&#39;t exist (&#x60;not_member&#x60;, one body for both). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getoverview"></a>
+# **GetOverview**
+> Task&lt;IGetOverviewApiResponse&gt; GetOverviewAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<string> bucket = default, System.Threading.CancellationToken cancellationToken = default)
+
+Cost and latency over the window
+
+Needs the `read` scope. A trace counts in the bucket of its start (UTC). A model call with no known price is unpriced: spend and cost sum the priced calls only, and are null where every call they cover is unpriced, never 0. Ingest's refusals and cuts are counted over the whole UTC days the window touches.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetOverviewExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<string> bucket = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetOverviewApiResponse response = await formyl.GetOverviewAsync(project, from, to, bucket, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **from** | **DateTimeOffset** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional]  |
+| **to** | **DateTimeOffset** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional]  |
+| **bucket** | **string** |  | [optional] [default to hour] |
+
+### Return type
+
+[**Overview**](../models/Overview.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The overview. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getpairing"></a>
+# **GetPairing**
+> Task&lt;IGetPairingApiResponse&gt; GetPairingAsync(Guid pairingId, System.Threading.CancellationToken cancellationToken = default)
+
+One pairing, with its counts, status and judge cost
+
+Needs the `read` scope (1.19.0). Its counts and status are derived now (`Pairing`): `done` once every pair has all its judgements and neither run is running. A pair whose jobs formyl gave up sending keeps it `judging` until they are sent again.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetPairingExample
+{
+    public static async Task RunAsync(Guid pairingId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetPairingApiResponse response = await formyl.GetPairingAsync(pairingId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **pairingId** | **Guid** |  |  |
+
+### Return type
+
+[**Pairing**](../models/Pairing.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The pairing. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getproject"></a>
+# **GetProject**
+> Task&lt;IGetProjectApiResponse&gt; GetProjectAsync(Guid projectId, System.Threading.CancellationToken cancellationToken = default)
+
+One project
+
+Needs the `read` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetProjectExample
+{
+    public static async Task RunAsync(Guid projectId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetProjectApiResponse response = await formyl.GetProjectAsync(projectId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** |  |  |
+
+### Return type
+
+[**Project**](../models/Project.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The project. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getprompt"></a>
+# **GetPrompt**
+> Task&lt;IGetPromptApiResponse&gt; GetPromptAsync(string name, Option<string> label = default, Option<long> version = default, Option<string> xFormylProject = default, Option<string> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default)
+
+Fetch a prompt's version by label or number, as an agent does
+
+1.23.0. Needs the `read` scope, and an API key or (1.34.0) a CLI sign-in with its `x-formyl-workspace`: a session is 401 `api_key_required` (a person reads a prompt's record with getPromptRecord). The project is `x-formyl-project` (its slug), or the key's own project (400 `project_required` for a workspace key without it); a `project` query parameter is not read. By `label` (default `production`; `latest` is always the newest version) or by `version`, never both (400 `bad_request`); any other query parameter (a cache-buster) is ignored. The answer's strong `ETag` is the version's ID, quoted, so a label's ETag changes exactly when the label moves; `If-None-Match` with it answers 304 with no body. `Cache-Control: no-cache`, so no shared cache serves a label after it moves. A prompt deleted, or a workspace being deleted, is 404 `unknown_prompt`. 503 when the prompts service could read neither its cache nor S3 (`store_unavailable`) or could not verify the key (`unavailable`): ask again after `Retry-After`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetPromptExample
+{
+    public static async Task RunAsync(string name, Option<string> label = default, Option<long> version = default, Option<string> xFormylProject = default, Option<string> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetPromptApiResponse response = await formyl.GetPromptAsync(name, label, version, xFormylProject, ifNoneMatch, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **label** | **string** | The label to fetch (default &#x60;production&#x60;), or &#x60;latest&#x60;, the newest version. | [optional]  |
+| **version** | **long** | The version to fetch, by its number, in place of a label. | [optional]  |
+| **xFormylProject** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **ifNoneMatch** | **string** | An ETag this fetch answered before; 304 when it is still the current one. | [optional]  |
+
+### Return type
+
+[**PromptFetched**](../models/PromptFetched.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The version. |  * ETag - The version&#39;s ID, quoted (a strong ETag). <br>  * Cache-Control - &#x60;no-cache&#x60;. <br>  |
+| **304** | The ETag in &#x60;If-None-Match&#x60; is still the current one; no body. |  * ETag - The version&#39;s ID, quoted (a strong ETag). <br>  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No key, or a bad or revoked one (&#x60;unauthorized&#x60;), or a Clerk session (&#x60;api_key_required&#x60;). |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+| **503** | The prompts service could read neither its cache nor S3 (&#x60;store_unavailable&#x60;), or could not verify the key (&#x60;unavailable&#x60;). |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getpromptrecord"></a>
+# **GetPromptRecord**
+> Task&lt;IGetPromptRecordApiResponse&gt; GetPromptRecordAsync(string name, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+A prompt's record, its labels and their last 50 moves
+
+Needs the `read` scope. The prompt's summary (its newest version and its labels, each with when the prompts service took its current pointer, `publishedAt`, null until then) and its last 50 label moves, newest first: who moved which label from which version to which (`fromVersion` null when the label was set, `toVersion` null when it was removed). This is the console's view of a prompt; agents fetch a prompt's content from the prompts service.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetPromptRecordExample
+{
+    public static async Task RunAsync(string name, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetPromptRecordApiResponse response = await formyl.GetPromptRecordAsync(name, project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**PromptRecord**](../models/PromptRecord.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The record. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getpromptversion"></a>
+# **GetPromptVersion**
+> Task&lt;IGetPromptVersionApiResponse&gt; GetPromptVersionAsync(string name, long version, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+One version of a prompt
+
+Needs the `read` scope. 404 `unknown_version` for a number the prompt hasn't got.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetPromptVersionExample
+{
+    public static async Task RunAsync(string name, long version, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetPromptVersionApiResponse response = await formyl.GetPromptVersionAsync(name, version, project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **version** | **long** | The version&#39;s number; anything but an integer of at least 1 is 400 &#x60;bad_request&#x60;. |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**PromptVersion**](../models/PromptVersion.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The version. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getreviewqueue"></a>
+# **GetReviewQueue**
+> Task&lt;IGetReviewQueueApiResponse&gt; GetReviewQueueAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+
+One review queue, with its counts
+
+Needs the `read` scope (1.20.0).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetReviewQueueExample
+{
+    public static async Task RunAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetReviewQueueApiResponse response = await formyl.GetReviewQueueAsync(queueId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **queueId** | **Guid** |  |  |
+
+### Return type
+
+[**ReviewQueue**](../models/ReviewQueue.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The queue. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getrun"></a>
+# **GetRun**
+> Task&lt;IGetRunApiResponse&gt; GetRunAsync(Guid runId, System.Threading.CancellationToken cancellationToken = default)
+
+One run, with how many outputs it has
+
+Needs the `read` scope. Since 1.17.0 it also answers the run's `judgeCost`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetRunExample
+{
+    public static async Task RunAsync(Guid runId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetRunApiResponse response = await formyl.GetRunAsync(runId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+
+### Return type
+
+[**RunDetail**](../models/RunDetail.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The run. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getsetup"></a>
+# **GetSetup**
+> Task&lt;IGetSetupApiResponse&gt; GetSetupAsync(System.Threading.CancellationToken cancellationToken = default)
+
+How far the workspace's setup has got
+
+Needs the `read` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetSetupExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetSetupApiResponse response = await formyl.GetSetupAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**GetSetup200Response**](../models/GetSetup200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Each setup step, with when it happened or null. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="gettrace"></a>
+# **GetTrace**
+> Task&lt;IGetTraceApiResponse&gt; GetTraceAsync(string traceId, Option<string> project = default, Option<long> startUs = default, System.Threading.CancellationToken cancellationToken = default)
+
+One trace, its summary and its spans as a tree
+
+Needs the `read` scope. A trace another workspace or project holds answers exactly as one nobody holds: 404 not_found.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetTraceExample
+{
+    public static async Task RunAsync(string traceId, Option<string> project = default, Option<long> startUs = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetTraceApiResponse response = await formyl.GetTraceAsync(traceId, project, startUs, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **traceId** | **string** |  |  |
+| **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **startUs** | **long** | The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. | [optional]  |
+
+### Return type
+
+[**GetTrace200Response**](../models/GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The trace. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listapikeys"></a>
+# **ListApiKeys**
+> Task&lt;IListApiKeysApiResponse&gt; ListApiKeysAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's API keys, never their secrets
+
+Needs the `admin` scope (a session has it).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListApiKeysExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListApiKeysApiResponse response = await formyl.ListApiKeysAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**ListApiKeys200Response**](../models/ListApiKeys200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The keys, newest first. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listcases"></a>
+# **ListCases**
+> Task&lt;IListCasesApiResponse&gt; ListCasesAsync(Guid datasetId, long version, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The version's cases, by key
+
+Needs the `read` scope. A page holds at most `limit` cases, and fewer when they are large (a page stops at about 8 MiB of cases, and always holds at least one); follow `nextCursor` until it is null.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListCasesExample
+{
+    public static async Task RunAsync(Guid datasetId, long version, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListCasesApiResponse response = await formyl.ListCasesAsync(datasetId, version, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **datasetId** | **Guid** |  |  |
+| **version** | **long** | The version&#39;s number. |  |
+| **limit** | **long** |  | [optional] [default to 100] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListCases200Response**](../models/ListCases200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listconversations"></a>
+# **ListConversations**
+> Task&lt;IListConversationsApiResponse&gt; ListConversationsAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's conversations in the window, latest activity first
+
+Needs the `read` scope. The window's traces grouped by their conversation ID; traces with none are left out.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListConversationsExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListConversationsApiResponse response = await formyl.ListConversationsAsync(project, from, to, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **from** | **DateTimeOffset** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional]  |
+| **to** | **DateTimeOffset** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional]  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListConversations200Response**](../models/ListConversations200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of conversations. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listdatasets"></a>
+# **ListDatasets**
+> Task&lt;IListDatasetsApiResponse&gt; ListDatasetsAsync(Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's datasets, oldest first, each with its versions
+
+Needs the `read` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListDatasetsExample
+{
+    public static async Task RunAsync(Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListDatasetsApiResponse response = await formyl.ListDatasetsAsync(project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**ListDatasets200Response**](../models/ListDatasets200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The datasets. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listoutputs"></a>
+# **ListOutputs**
+> Task&lt;IListOutputsApiResponse&gt; ListOutputsAsync(Guid runId, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The run's outputs, by case key and trial
+
+Needs the `read` scope. Reserved outputs not yet completed are listed with `status` null: with the version's cases and the run's trials, they tell a resumed run which (case, trial) pairs are left. A page holds at most `limit` outputs, and fewer when they are large (about 8 MiB; always at least one); follow `nextCursor` until it is null.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListOutputsExample
+{
+    public static async Task RunAsync(Guid runId, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListOutputsApiResponse response = await formyl.ListOutputsAsync(runId, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **limit** | **long** |  | [optional] [default to 100] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListOutputs200Response**](../models/ListOutputs200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of outputs. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listpairings"></a>
+# **ListPairings**
+> Task&lt;IListPairingsApiResponse&gt; ListPairingsAsync(Option<string> project = default, Option<Guid> baseline = default, Option<Guid> candidate = default, Option<Guid> scorer = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's pairings, newest first
+
+Needs the `read` scope (1.19.0). Each with its counts, status and judge cost, derived now, as `getPairing` answers it.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListPairingsExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<Guid> baseline = default, Option<Guid> candidate = default, Option<Guid> scorer = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListPairingsApiResponse response = await formyl.ListPairingsAsync(project, baseline, candidate, scorer, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **baseline** | **Guid** | Only the pairings of this baseline run. | [optional]  |
+| **candidate** | **Guid** | Only the pairings of this candidate run. | [optional]  |
+| **scorer** | **Guid** | Only the pairings of this pairwise scorer. | [optional]  |
+| **limit** | **long** |  | [optional] [default to 20] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListPairings200Response**](../models/ListPairings200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of pairings. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listpricedmodels"></a>
+# **ListPricedModels**
+> Task&lt;IListPricedModelsApiResponse&gt; ListPricedModelsAsync(string provider, System.Threading.CancellationToken cancellationToken = default)
+
+The models a call to a provider can be priced by now, built-in and the workspace's own
+
+Needs the `read` scope (1.31.0). The models of `provider` with a price that applies to a call starting now: formyl's built-in table's and the workspace's own (setPrice), by the provider names the prices rule matches a call's provider by (its name lowercased, then the table's vendor name for it, such as `google` for `gcp.gemini`). Each model once, `source` `workspace` where a call of it is priced by one of the workspace's own prices (it wins over the built-in one; an own price of another model naming it as an alias counts), else `builtin`, with the aliases of the version in force (at most 20); a price set only for a later date is listed once it applies. By model name, at most 1,200. The console's Playground lists them as its Model field's choices, so a model picked has a known price; a model not listed can still be called. A key limited to a project may read it, as listPrices (prices are the workspace's).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListPricedModelsExample
+{
+    public static async Task RunAsync(string provider, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListPricedModelsApiResponse response = await formyl.ListPricedModelsAsync(provider, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **provider** | **string** | As a model key names it (&#x60;openai&#x60;, &#x60;anthropic&#x60;, &#x60;google&#x60;, &#x60;openai_compatible&#x60;), or as a trace does (&#x60;vllm&#x60;). |  |
+
+### Return type
+
+[**PricedModelListing**](../models/PricedModelListing.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The models, by name. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listprices"></a>
+# **ListPrices**
+> Task&lt;IListPricesApiResponse&gt; ListPricesAsync(Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+The models a project used lately, each with the price that applies and its source
+
+Needs the `read` scope. Every model the project's calls used in the last 30 days (from its traces' summaries), with its calls and unpriced calls, the price a call of it would be priced by now and that price's source: `workspace` (the workspace's own, setPrice), `builtin` (formyl's table) or `none`. Also the workspace's own prices of models no call used (with `calls` 0), and for each the workspace's versions set for a later date (`upcoming`). Unpriced models first (`source` none), then by unpriced calls, by calls, then by provider and model; at most 1,000 (`truncated` past that). A price applies by the prices rule: the workspace's own before the built-in table, by the model as sent, an alias or the model without a trailing date suffix; with tiers, by the call's input tokens. While the trace reads can't be answered (during a deploy, say) the answer is 503 `unavailable`, never a list without the models used.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListPricesExample
+{
+    public static async Task RunAsync(Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListPricesApiResponse response = await formyl.ListPricesAsync(project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**PriceListing**](../models/PriceListing.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The models and their prices. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listprojects"></a>
+# **ListProjects**
+> Task&lt;IListProjectsApiResponse&gt; ListProjectsAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's projects
+
+Needs the `read` scope.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListProjectsExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListProjectsApiResponse response = await formyl.ListProjectsAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**ListProjects200Response**](../models/ListProjects200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The projects, oldest first. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listpromptversions"></a>
+# **ListPromptVersions**
+> Task&lt;IListPromptVersionsApiResponse&gt; ListPromptVersionsAsync(string name, Option<string> project = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+A prompt's versions, newest first
+
+Needs the `read` scope. A page at a time: at most `limit` (1 to 50, default 20); `nextCursor` is null on the last page.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListPromptVersionsExample
+{
+    public static async Task RunAsync(string name, Option<string> project = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListPromptVersionsApiResponse response = await formyl.ListPromptVersionsAsync(name, project, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **limit** | **long** |  | [optional] [default to 20] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListPromptVersions200Response**](../models/ListPromptVersions200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The versions. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listprompts"></a>
+# **ListPrompts**
+> Task&lt;IListPromptsApiResponse&gt; ListPromptsAsync(Option<string> project = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's prompts by name, each with its newest version and its labels
+
+Needs the `read` scope. The project's prompts (not those deleted), by name, a page at a time: at most `limit` (1 to 200, default 50); `nextCursor` is null on the last page.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListPromptsExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListPromptsApiResponse response = await formyl.ListPromptsAsync(project, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListPrompts200Response**](../models/ListPrompts200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The prompts. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listproviderkeys"></a>
+# **ListProviderKeys**
+> Task&lt;IListProviderKeysApiResponse&gt; ListProviderKeysAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's provider keys, never the keys themselves
+
+Needs the `read` scope; any member, and any key, a key limited to a project included (a project's judges pick a key of the workspace). The workspace's keys, oldest first, each with its name, provider, base URL, last four characters and when it was made and last used (by a judge, or from 1.25.0 the playground). A key itself is never answered after it is saved.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListProviderKeysExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListProviderKeysApiResponse response = await formyl.ListProviderKeysAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**ListProviderKeys200Response**](../models/ListProviderKeys200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The keys. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listrepricings"></a>
+# **ListRepricings**
+> Task&lt;IListRepricingsApiResponse&gt; ListRepricingsAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's repricings of its stored spans, pending ones first
+
+Needs the `read` scope. A price change (setPrice, deletePrice) or a change to formyl's built-in table reprices the workspace's stored spans of the model from `appliesFrom` on, within the retention, in the background: a compactor run every 15 minutes rewrites their cost and their traces' totals. Spans whose sender reported a cost are never repriced. Until a repricing is `complete` a trace may still show its old cost; it completes no sooner than about 40 minutes after it was made (spans priced by ingest's earlier price list are covered too). Pending repricings come first, oldest first, then those completed in the last 7 days, latest first; at most 200 (`truncated` past that). The workspace's own changes (`set_price`, `delete_price`, `seed`) are always listed; a `builtin` one (1.30.0) only once it is complete and changed some of its spans (`spansRepriced` over 0), since formyl writes one for every workspace that may have called the model and most change nothing. Each carries its price change (`change`, 1.30.0). A key limited to a project gets the repricings of the workspace's own prices (which are the workspace's, not a project's) but no `builtin` ones, which go only to workspaces that used the model, and `spansRepriced` null, a count over every project: either would tell it about other projects' calls.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListRepricingsExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListRepricingsApiResponse response = await formyl.ListRepricingsAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**RepricingListing**](../models/RepricingListing.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The repricings. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listreviewqueues"></a>
+# **ListReviewQueues**
+> Task&lt;IListReviewQueuesApiResponse&gt; ListReviewQueuesAsync(Option<string> project = default, Option<bool> archived = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's review queues, newest first
+
+Needs the `read` scope (1.20.0). Each with its counts now: items `pending` and `done`, and `mine`, those the caller gave the verdict of. Archived queues only with `archived=true`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListReviewQueuesExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<bool> archived = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListReviewQueuesApiResponse response = await formyl.ListReviewQueuesAsync(project, archived, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **archived** | **bool** | Include archived queues. | [optional] [default to false] |
+| **limit** | **long** |  | [optional] [default to 20] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListReviewQueues200Response**](../models/ListReviewQueues200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of queues. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listruns"></a>
+# **ListRuns**
+> Task&lt;IListRunsApiResponse&gt; ListRunsAsync(Option<string> project = default, Option<string> dataset = default, Option<long> version = default, Option<string> branch = default, Option<RunStatus> status = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's runs, newest first
+
+Needs the `read` scope. Deleted runs are not listed.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListRunsExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<string> dataset = default, Option<long> version = default, Option<string> branch = default, Option<RunStatus> status = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListRunsApiResponse response = await formyl.ListRunsAsync(project, dataset, version, branch, status, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **dataset** | **string** | Only the runs of this dataset, by name or id (404 &#x60;unknown_dataset&#x60; when the project has none). | [optional]  |
+| **version** | **long** | With &#x60;dataset&#x60;, only the runs of this version. | [optional]  |
+| **branch** | **string** | Only the runs of this git branch. | [optional]  |
+| **status** | **RunStatus** |  | [optional]  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListRuns200Response**](../models/ListRuns200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of runs. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no such project (&#x60;unknown_project&#x60;), or the project no such dataset (&#x60;unknown_dataset&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listscorers"></a>
+# **ListScorers**
+> Task&lt;IListScorersApiResponse&gt; ListScorersAsync(Option<string> project = default, Option<string> name = default, Option<bool> archived = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The project's scorers, oldest first
+
+Needs the `read` scope. Archived scorers are left out unless `archived=true` (1.14.0).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListScorersExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<string> name = default, Option<bool> archived = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListScorersApiResponse response = await formyl.ListScorersAsync(project, name, archived, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+| **name** | **string** | Only the scorers of this name (one name can have several definitions). | [optional]  |
+| **archived** | **bool** | With &#x60;true&#x60;, archived scorers are listed too (1.14.0). | [optional] [default to false] |
+| **limit** | **long** |  | [optional] [default to 100] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListScorers200Response**](../models/ListScorers200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of scorers. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listscores"></a>
+# **ListScores**
+> Task&lt;IListScoresApiResponse&gt; ListScoresAsync(Guid runId, Option<string> scorer = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The run's scores, by case key, trial, scorer and judge trial
+
+Needs the `read` scope. Every score of the run's outputs, whatever its source; with `scorer` (an ID or a name of one of the run's scorers, else 422 `unknown_scorer`), that scorer's only. Ordered by case key, trial, scorer ID and judge trial. A page holds at most `limit` scores, and fewer when their reasons are long (about 8 MiB; always at least one); follow `nextCursor` until it is null.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListScoresExample
+{
+    public static async Task RunAsync(Guid runId, Option<string> scorer = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListScoresApiResponse response = await formyl.ListScoresAsync(runId, scorer, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **scorer** | **string** | One of the run&#39;s scorers, by ID or name. | [optional]  |
+| **limit** | **long** |  | [optional] [default to 100] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListScores200Response**](../models/ListScores200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of scores. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **422** | &#x60;scorer&#x60; names none of the run&#39;s scorers (&#x60;unknown_scorer&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="nextreviewitem"></a>
+# **NextReviewItem**
+> Task&lt;INextReviewItemApiResponse&gt; NextReviewItemAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+
+The next item to review, claimed for 15 minutes
+
+Needs the `write` scope and a person (1.20.0): any member signed in, on the queue's `reviewers` or not; an API key is no person (403 `person_required`). Claims the next item for the caller for 15 minutes: the one they hold already, else the first nobody holds, in the queue's random order. Two reviewers asking at once get different items; a claim not answered in 15 minutes is given out again. The item is blind: the case's input and expected value, and the output (a run's queue) or the two outputs as `a` and `b` (a pairwise queue: which is the baseline is fixed per item, and never said). `item` is null once every item is done or held by another reviewer.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class NextReviewItemExample
+{
+    public static async Task RunAsync(Guid queueId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        INextReviewItemApiResponse response = await formyl.NextReviewItemAsync(queueId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **queueId** | **Guid** |  |  |
+
+### Return type
+
+[**ReviewNext**](../models/ReviewNext.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The item, and the queue&#39;s progress. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The queue is archived (&#x60;queue_archived&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="removepromptlabel"></a>
+# **RemovePromptLabel**
+> Task&lt;IRemovePromptLabelApiResponse&gt; RemovePromptLabelAsync(string name, string label, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+Remove a label
+
+Needs the `write` scope; any member or key. The removal is recorded as a move to no version. 404 `unknown_label` for a label the prompt hasn't got.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class RemovePromptLabelExample
+{
+    public static async Task RunAsync(string name, string label, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IRemovePromptLabelApiResponse response = await formyl.RemovePromptLabelAsync(name, label, project, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **label** | **string** | The label (&#x60;production&#x60;, &#x60;staging&#x60;, …); never &#x60;latest&#x60;. |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Removed. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="reportbuiltinprice"></a>
+# **ReportBuiltinPrice**
+> Task&lt;IReportBuiltinPriceApiResponse&gt; ReportBuiltinPriceAsync(ReportBuiltinPriceRequest reportBuiltinPriceRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Tell formyl a built-in price is wrong, or missing
+
+Needs the `write` scope. The report reaches formyl, which corrects the table; a corrected built-in price is used from its correction. Up to 100 reports a workspace a day (422 `too_many_reports`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ReportBuiltinPriceExample
+{
+    public static async Task RunAsync(ReportBuiltinPriceRequest reportBuiltinPriceRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IReportBuiltinPriceApiResponse response = await formyl.ReportBuiltinPriceAsync(reportBuiltinPriceRequest, cancellationToken);
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **reportBuiltinPriceRequest** | [**ReportBuiltinPriceRequest**](../models/ReportBuiltinPriceRequest.md) |  |  |
+
+### Return type
+
+[**ReportBuiltinPrice201Response**](../models/ReportBuiltinPrice201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The report, as kept. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **422** | The workspace sent 100 reports in the last day (&#x60;too_many_reports&#x60;, with &#x60;limit&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="revokeapikey"></a>
+# **RevokeApiKey**
+> Task&lt;IRevokeApiKeyApiResponse&gt; RevokeApiKeyAsync(Guid keyId, System.Threading.CancellationToken cancellationToken = default)
+
+Revoke a key
+
+A member may revoke keys they made; an owner may revoke any; both need the `admin` scope (a session has it). A key may revoke itself without `admin` (1.33.0: `formyl logout`). A CLI sign-in revokes only keys its person made, whatever their role (403 `forbidden`; 1.34.0). Revoking a key that is already revoked answers 200 with the key as it is (its `revokedAt` is the first revocation).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class RevokeApiKeyExample
+{
+    public static async Task RunAsync(Guid keyId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IRevokeApiKeyApiResponse response = await formyl.RevokeApiKeyAsync(keyId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **keyId** | **Guid** |  |  |
+
+### Return type
+
+[**ApiKey**](../models/ApiKey.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The revoked key. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="searchtraces"></a>
+# **SearchTraces**
+> Task&lt;ISearchTracesApiResponse&gt; SearchTracesAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<string> status = default, Option<string> model = default, Option<string> tool = default, Option<long> minCostMicros = default, Option<long> maxCostMicros = default, Option<double> minDurationMs = default, Option<double> maxDurationMs = default, Option<string> conversation = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+Search the project's traces, newest first
+
+Needs the `read` scope. A trace's time is its first span's start; a trace is in the window when that is. The filters apply to the trace's whole summary. Metadata filters are sent as `meta.<key>=<value>` (repeatable; every one must match the trace's metadata value for that key), which OpenAPI cannot list as a parameter. A page may hold fewer than `limit` traces; follow `nextCursor` until it is null. 
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SearchTracesExample
+{
+    public static async Task RunAsync(Option<string> project = default, Option<DateTimeOffset> from = default, Option<DateTimeOffset> to = default, Option<string> status = default, Option<string> model = default, Option<string> tool = default, Option<long> minCostMicros = default, Option<long> maxCostMicros = default, Option<double> minDurationMs = default, Option<double> maxDurationMs = default, Option<string> conversation = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISearchTracesApiResponse response = await formyl.SearchTracesAsync(project, from, to, status, model, tool, minCostMicros, maxCostMicros, minDurationMs, maxDurationMs, conversation, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional]  |
+| **from** | **DateTimeOffset** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional]  |
+| **to** | **DateTimeOffset** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional]  |
+| **status** | **string** | error is a trace with at least one span in error; ok one with none. | [optional]  |
+| **model** | **string** | A model the trace called. | [optional]  |
+| **tool** | **string** | A tool the trace called. | [optional]  |
+| **minCostMicros** | **long** |  | [optional]  |
+| **maxCostMicros** | **long** |  | [optional]  |
+| **minDurationMs** | **double** |  | [optional]  |
+| **maxDurationMs** | **double** |  | [optional]  |
+| **conversation** | **string** |  | [optional]  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**SearchTraces200Response**](../models/SearchTraces200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of traces. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="setemailchoice"></a>
+# **SetEmailChoice**
+> Task&lt;ISetEmailChoiceApiResponse&gt; SetEmailChoiceAsync(EmailKind kind, SetEmailChoiceRequest setEmailChoiceRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Turn a kind of email on or off for the caller
+
+Needs the `write` scope and a person, as `getEmailChoices`. For the caller in this workspace only: another workspace's choices, and other members', are their own. 404 for a kind formyl doesn't send.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SetEmailChoiceExample
+{
+    public static async Task RunAsync(EmailKind kind, SetEmailChoiceRequest setEmailChoiceRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISetEmailChoiceApiResponse response = await formyl.SetEmailChoiceAsync(kind, setEmailChoiceRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **kind** | **EmailKind** |  |  |
+| **setEmailChoiceRequest** | [**SetEmailChoiceRequest**](../models/SetEmailChoiceRequest.md) |  |  |
+
+### Return type
+
+[**EmailChoice**](../models/EmailChoice.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The choice, as it is now. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="setprice"></a>
+# **SetPrice**
+> Task&lt;ISetPriceApiResponse&gt; SetPriceAsync(PriceChange priceChange, System.Threading.CancellationToken cancellationToken = default)
+
+Set the workspace's own price for a model, from a date
+
+Owners only: a signed-in owner, or an `admin` key of the whole workspace that an owner made (403 `owner_required`; a key without `admin` is 403 `forbidden_scope`, a key limited to a project 403 `forbidden_project`, as prices are the workspace's). The price is the (provider, model)'s next version. It applies to the workspace's calls of the model (its exact name, an alias, or the name with a trailing date suffix removed; `provider` as the trace shows it, such as `openai` or `vllm`, or the vendor's name, such as `google` for any of Google's) that start at or after `effectiveFrom`, in place of the built-in table, until a version from a later date starts. Of the versions whose `effectiveFrom` a call's start has reached, the latest date applies, so a correction back-dated to an earlier date does not replace a version already set from a later one; to replace a version, a scheduled one included, set one with the same `effectiveFrom` (the highest version of a date applies). An alias applies through the version in force: an alias a later version leaves out stops applying from that version's date. Without `effectiveFrom`, it is now when a price applies to the model now (the workspace's own or a built-in one; a price set only for a later date does not), and the start of the workspace's retained data when none does. Ingest uses it for the spans it receives from about 5 minutes on, and (1.13.0) the spans already stored from `effectiveFrom` on, within the retention, are repriced in the background (listRepricings); reported costs never are. A workspace has prices for at most 1,000 models (422 `too_many_prices`) and keeps at most 5,000 versions that can still apply to a span it keeps (422 `too_many_price_versions`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SetPriceExample
+{
+    public static async Task RunAsync(PriceChange priceChange, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISetPriceApiResponse response = await formyl.SetPriceAsync(priceChange, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **priceChange** | [**PriceChange**](../models/PriceChange.md) |  |  |
+
+### Return type
+
+[**Price**](../models/Price.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The price, as set. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **422** | The workspace has prices for as many models as it may (&#x60;too_many_prices&#x60;), or as many versions that can still apply (&#x60;too_many_price_versions&#x60;), with &#x60;limit&#x60;. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="setpromptlabel"></a>
+# **SetPromptLabel**
+> Task&lt;ISetPromptLabelApiResponse&gt; SetPromptLabelAsync(string name, string label, SetPromptLabelRequest setPromptLabelRequest, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+
+Point a label at a version
+
+Needs the `write` scope; any member or key, `production` included (so CI can promote a prompt). The label is made, or moved, and the move is recorded with who made it (`getPromptRecord`); pointing it where it points already changes and records nothing. A label matches `^[a-z][a-z0-9_-]{0,31}$` (422 `invalid_label`) and is not `latest`, which is always the newest version (422 `reserved_label`). At most 20 labels a prompt (422 `limit_labels`, with `limit`). 404 `unknown_version` for a version the prompt hasn't got. The prompts service serves the move once it is published (`publishedAt`).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SetPromptLabelExample
+{
+    public static async Task RunAsync(string name, string label, SetPromptLabelRequest setPromptLabelRequest, Option<string> project = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISetPromptLabelApiResponse response = await formyl.SetPromptLabelAsync(name, label, setPromptLabelRequest, project, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **name** | **string** | The prompt&#39;s name, unique in its project. |  |
+| **label** | **string** | The label (&#x60;production&#x60;, &#x60;staging&#x60;, …); never &#x60;latest&#x60;. |  |
+| **setPromptLabelRequest** | [**SetPromptLabelRequest**](../models/SetPromptLabelRequest.md) |  |  |
+| **project** | **string** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional]  |
+
+### Return type
+
+[**PromptLabel**](../models/PromptLabel.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The label, as it is now. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
+| **422** | The label is malformed (&#x60;invalid_label&#x60;) or &#x60;latest&#x60; (&#x60;reserved_label&#x60;), or would be a 21st (&#x60;limit_labels&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="skipreviewitem"></a>
+# **SkipReviewItem**
+> Task&lt;ISkipReviewItemApiResponse&gt; SkipReviewItemAsync(Guid itemId, System.Threading.CancellationToken cancellationToken = default)
+
+Release the item and move it to the back of its queue
+
+Needs the `write` scope and a person, as `nextReviewItem` (1.20.0). The caller's claim is released and the item given out after every other pending one. Only its holder skips it, as a verdict.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SkipReviewItemExample
+{
+    public static async Task RunAsync(Guid itemId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISkipReviewItemApiResponse response = await formyl.SkipReviewItemAsync(itemId, cancellationToken);
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **itemId** | **Guid** |  |  |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Skipped. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | Another reviewer holds the item (&#x60;item_taken&#x60;), the caller doesn&#39;t (&#x60;item_not_claimed&#x60;), it has a verdict (&#x60;verdict_exists&#x60;), or its queue is archived (&#x60;queue_archived&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="submitverdict"></a>
+# **SubmitVerdict**
+> Task&lt;ISubmitVerdictApiResponse&gt; SubmitVerdictAsync(Guid itemId, SubmitVerdictRequest submitVerdictRequest, System.Threading.CancellationToken cancellationToken = default)
+
+The item's verdict, recorded once
+
+Needs the `write` scope and a person, as `nextReviewItem` (1.20.0). `value` is checked as an uploaded score's, by the scorer's value type (422 `value_type`; NaN and infinity 422 `value_not_finite`); a pairwise queue's is `A`, `B` or `tie`. A run's item's verdict is a score of the queue's scorer (`source` `human`), in `listScores` and the run's comparisons; a pair's is the candidate's win, loss or tie in the pairing, in the comparison's `pairwise` entry. Only the item's holder gives its verdict: the caller must have claimed it with `nextReviewItem` (409 `item_not_claimed`; a claim of theirs that lapsed with nobody taking the item since still counts), and another reviewer's live claim is 409 `item_taken`. The same verdict (value and reason) again from the same reviewer is 200 with `made: false` and changes nothing; any other on an item with a verdict is 409 `verdict_exists`: a verdict is never replaced.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class SubmitVerdictExample
+{
+    public static async Task RunAsync(Guid itemId, SubmitVerdictRequest submitVerdictRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ISubmitVerdictApiResponse response = await formyl.SubmitVerdictAsync(itemId, submitVerdictRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **itemId** | **Guid** |  |  |
+| **submitVerdictRequest** | [**SubmitVerdictRequest**](../models/SubmitVerdictRequest.md) |  |  |
+
+### Return type
+
+[**ReviewVerdict**](../models/ReviewVerdict.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The verdict, recorded now (&#x60;made&#x60;) or before. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | Another reviewer holds the item (&#x60;item_taken&#x60;), the caller doesn&#39;t (&#x60;item_not_claimed&#x60;), it has another verdict (&#x60;verdict_exists&#x60;), or its queue is archived (&#x60;queue_archived&#x60;). |  -  |
+| **413** | The reason is over 16 KiB (&#x60;reason_too_large&#x60;, with &#x60;limit&#x60;). |  -  |
+| **422** | The value is not one of the scorer&#39;s (&#x60;value_type&#x60;), or not finite (&#x60;value_not_finite&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="unarchivescorer"></a>
+# **UnarchiveScorer**
+> Task&lt;IUnarchiveScorerApiResponse&gt; UnarchiveScorerAsync(Guid scorerId, System.Threading.CancellationToken cancellationToken = default)
+
+Unarchive a scorer, so new runs can use it again
+
+Owners only, as archiveScorer. Idempotent: unarchiving a scorer that isn't archived answers it as it is (1.14.0).
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class UnarchiveScorerExample
+{
+    public static async Task RunAsync(Guid scorerId, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IUnarchiveScorerApiResponse response = await formyl.UnarchiveScorerAsync(scorerId, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **scorerId** | **Guid** |  |  |
+
+### Return type
+
+[**Scorer**](../models/Scorer.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The scorer, not archived (&#x60;archivedAt&#x60; null). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="uploadscores"></a>
+# **UploadScores**
+> Task&lt;IUploadScoresApiResponse&gt; UploadScoresAsync(Guid runId, string idempotencyKey, UploadScoresRequest uploadScoresRequest, System.Threading.CancellationToken cancellationToken = default)
+
+Upload scores of completed outputs, all or none
+
+Needs the `write` scope and an `Idempotency-Key`, which is kept, for its run, on each score it records. A score is one output (`caseKey`, `trial`) scored by one of the run's scorers (`scorer`: its ID or its name; a run's scorers have one name each), of kind `upload`: `check` and `judge` scores are formyl's own, and `human` scores are people's verdicts, written by review (422 `scorer_not_uploadable`). The value is a number, a boolean or a label (a string of 1 to 200 characters), as the scorer's `valueType` says; anything else, or none, is 422 `value_type`, and NaN or infinity (as Python's json writes them, bare, or a number too big) 422 `value_not_finite`. The output must be completed (409 `output_not_complete`). A score is recorded once: one already recorded with the same value and reason is answered as if recorded now and nothing changes (a replay after a lost answer, under the same key or a new one); with another value or reason it is 409, `idempotency_key_reused` when this key recorded it and `score_exists` otherwise. A score is never replaced: to correct a run's scores, make a new run, send its outcomes again with `completeOutputs` and upload the corrected scores. Up to 10,000 scores a request, a reason at most 16 KiB, the body at most 32 MiB: over a limit, 413 naming it. Scores can be uploaded after the run is finished. Answers each score's ID, in the order sent.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class UploadScoresExample
+{
+    public static async Task RunAsync(Guid runId, string idempotencyKey, UploadScoresRequest uploadScoresRequest, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IUploadScoresApiResponse response = await formyl.UploadScoresAsync(runId, idempotencyKey, uploadScoresRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
+| **uploadScoresRequest** | [**UploadScoresRequest**](../models/UploadScoresRequest.md) |  |  |
+
+### Return type
+
+[**UploadScores200Response**](../models/UploadScores200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Each score&#39;s ID, with its output&#39;s and scorer&#39;s. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | An output scored is not completed (&#x60;output_not_complete&#x60;, with &#x60;outputs&#x60;), or a score sent is recorded already with another value or reason: under this key (&#x60;idempotency_key_reused&#x60;) or another (&#x60;score_exists&#x60;), with &#x60;scores&#x60;. Nothing was recorded. |  -  |
+| **413** | Over a limit, named in &#x60;error&#x60; and &#x60;limit&#x60;: &#x60;reason_too_large&#x60; (bytes a reason, with the scores over it), &#x60;too_many_scores_in_request&#x60; (10,000) or &#x60;request_too_large&#x60; (bytes a request body). |  -  |
+| **422** | A scorer that is not the run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent) or takes no uploads (&#x60;scorer_not_uploadable&#x60;, with their names); a value not of its scorer&#39;s type (&#x60;value_type&#x60;, each with the &#x60;valueType&#x60;), NaN or infinite (&#x60;value_not_finite&#x60;), or a label over 200 characters (&#x60;label_too_long&#x60;); one score sent twice (&#x60;duplicate_score&#x60;); a case key the run&#39;s version doesn&#39;t hold (&#x60;unknown_case&#x60;), or a trial past the run&#39;s (&#x60;trial_out_of_range&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
