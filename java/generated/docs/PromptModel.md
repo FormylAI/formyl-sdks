@@ -14,6 +14,7 @@
 |**topP** | **BigDecimal** |  |  [optional] |
 |**maxTokens** | **Long** |  |  [optional] |
 |**stop** | **List&lt;String&gt;** |  |  [optional] |
+|**thinking** | **Thinking** |  |  [optional] |
 
 
 

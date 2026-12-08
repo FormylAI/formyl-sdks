@@ -10,5 +10,6 @@ Name | Type | Description | Notes
 **top_p** | **float** |  | [optional]
 **max_tokens** | **int** |  | [optional]
 **stop** | **string[]** |  | [optional]
+**thinking** | [**\Formyl\Model\Thinking**](Thinking.md) |  | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.34.0
+  version: 1.36.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -5278,7 +5278,10 @@ paths:
         \ every other provider refuses one (422 `base_url_not_allowed`). A name is\
         \ unique in the workspace (409 `name_taken`). At most 20 keys a workspace\
         \ (422 `limit_provider_keys`, with `limit`). While formyl can't reach its\
-        \ key service the answer is 503 `unavailable` and nothing is saved."
+        \ key service the answer is 503 `unavailable` and nothing is saved; when the\
+        \ endpoint's lookup fails for now (EAI_AGAIN: the resolver, not the host,\
+        \ failed), 503 `provider_unavailable` (1.36.0), as `checkProviderKey` answers\
+        \ it, and nothing is saved. Both carry Retry-After: send it again then."
       operationId: createProviderKey
       requestBody:
         content:
@@ -5356,11 +5359,12 @@ paths:
           content:
             application/json:
               example:
-                error: unavailable
+                error: provider_unavailable
               schema:
                 $ref: "#/components/schemas/Error"
-          description: A service the read needs did not answer; try again after Retry-After
-            seconds.
+          description: "Try again after Retry-After seconds; nothing was saved: formyl\
+            \ can't reach its key service (`unavailable`), or the endpoint's lookup\
+            \ failed for now (`provider_unavailable`, 1.36.0)."
           headers:
             Retry-After:
               description: Seconds to wait before trying again.
@@ -6615,7 +6619,7 @@ paths:
   /v1/playground/evaluations:
     post:
       description: |-
-        1.27.0. Needs the `write` scope; any member or key. Makes a run (`source` `playground`) of the dataset's version, `trials` times a case, scored by `scorers`, and one output per case and trial, which formyl generates: the prompt version `promptVersion` rendered with the case's input (each `{{name}}` replaced once by the input's field of that name; an input that is not an object gives no fields), sent to the version's model with its settings (`maxTokens` 1,024 when it gives none) on the workspace's provider key `providerKeyId`, from formyl's servers. The run answers `promptVersionId`, and `metadata` `{ provider, model, settings, prompt }` (`prompt` `{ name, version }`, the version's prompt and number, 1.28.0). An output is completed `ok` with the answer's text as its `outcome` and its tokens, time and cost in `metrics` (`input_tokens`, `cached_input_tokens`, `output_tokens`, `latency_ms`, and `cost_micros` when priced; a count the provider didn't report is left out), or `error` with why: a variable its case's input lacks (`missing_variable: <name>`), a request over 400,000 characters (`input_too_large`), the provider's refusal or failure (`provider_refused`, `provider_unavailable`, `provider_timeout`, `endpoint_refused`), the key deleted (`provider_key_missing`), or nothing heard for 30 minutes (`generate_lost`). Other outputs go on. Once every output is completed, the run is `finished` and its `ok` outputs are scored by its scorers (`failed`, with nothing to score, when no output was generated `ok`). `finishRun` on the run stops it: its outputs not yet generated are completed as `error` `cancelled`, and the rest are kept and scored. The name is the prompt's and version's (`<prompt> v<n>`) unless given. With `userMessage`, the test setup's user turn, each case's call is the version followed by the template as the last `user` message (a `text` version going as the `system` message), both filled from the case's input; a variable missing from either is the output's `missing_variable`, and 400,000 characters bound the two together. The run's `metadata` records the template as `userMessage`. The version is never changed by it. With `parseAnswer` `json` (1.28.0, "Answer is JSON"), each `ok` output's `outcome` is the answer read as JSON: its JSON value when the text, trimmed and one surrounding code fence stripped, parses, else that text. The run's `metadata` records it as `parseAnswer`.
+        1.27.0. Needs the `write` scope; any member or key. Makes a run (`source` `playground`) of the dataset's version, `trials` times a case, scored by `scorers`, and one output per case and trial, which formyl generates: the prompt version `promptVersion` rendered with the case's input (each `{{name}}` replaced once by the input's field of that name; an input that is not an object gives no fields), sent to the version's model with its settings (`maxTokens` 1,024 when it gives none) on the workspace's provider key `providerKeyId`, from formyl's servers. The run answers `promptVersionId`, and `metadata` `{ provider, model, settings, prompt }` (`prompt` `{ name, version }`, the version's prompt and number, 1.28.0). An output is completed `ok` with the answer's text as its `outcome` and its tokens, time and cost in `metrics` (`input_tokens`, `cached_input_tokens`, `output_tokens`, `latency_ms`, and `cost_micros` when priced; a count the provider didn't report is left out), or `error` with why: a variable its case's input lacks (`missing_variable: <name>`), a request over 400,000 characters (`input_too_large`), the provider's refusal or failure (`provider_refused`, `provider_unavailable`, `provider_timeout`, `endpoint_refused`), the key deleted (`provider_key_missing`), or nothing heard for 30 minutes (`generate_lost`). Other outputs go on. Once every output is completed, the run is `finished` and its `ok` outputs are scored by its scorers (`failed`, with nothing to score, when no output was generated `ok`). `finishRun` on the run stops it: its outputs not yet generated are completed as `error` `cancelled`, and the rest are kept and scored. The name is the prompt's and version's (`<prompt> v<n>`) unless given. With `userMessage`, the test setup's user turn, each case's call is the version followed by the template as the last `user` message (a `text` version going as the `system` message), both filled from the case's input; a variable missing from either is the output's `missing_variable`, and 400,000 characters bound the two together. The run's `metadata` records the template as `userMessage`, so it is at most 64 KiB here, as `createRun` bounds a run's `metadata`, where `streamPlayground`, which keeps nothing, takes 100 KiB. The version is never changed by it. With `parseAnswer` `json` (1.28.0, "Answer is JSON"), each `ok` output's `outcome` is the answer read as JSON: its JSON value when the text, trimmed and one surrounding code fence stripped, parses, else that text. The run's `metadata` records it as `parseAnswer`.
 
         Refused, nothing made: a malformed body (400); `project` as datasets name theirs (400 `project_required`, 404 `unknown_project`, 403 `forbidden_project`); a key the workspace hasn't got (404 `unknown_provider_key`); no such dataset or version (404 `unknown_dataset`, `unknown_version`; 422 `empty_version`); a prompt version not of the project (422 `unknown_prompt_version`); the scorers as `createRun` refuses them (422 `unknown_scorer`, `pairwise_scorer`, `scorer_archived`, `duplicate_scorer_name`, `too_many_scorers`); a version for another provider than the key's (422 `provider_mismatch`, with the version's `provider`); `temperature` with `topP` on an Anthropic key (422 `settings_conflict`, with `fields`); over 5 trials (422 `too_many_trials`, with `limit`); over 2,000 outputs, cases × trials (422 `limit_playground_outputs`, with `limit`); and 2 of the workspace's playground runs still generating (429 `limit_playground_runs`, with `limit`). A run counts until it finishes (by its last output, or by `finishRun`, which cancels its outputs not yet generated) or is deleted.
       operationId: createPlaygroundEvaluation
@@ -6687,10 +6691,10 @@ paths:
             application/json:
               example:
                 error: user_message_too_large
-                limit: 102400
+                limit: 65536
               schema:
                 $ref: "#/components/schemas/PlaygroundLimit"
-          description: "The user message is over 100 KiB (`user_message_too_large`),\
+          description: "The user message is over 64 KiB (`user_message_too_large`),\
             \ with `limit` in bytes."
         "422":
           content:
@@ -11372,6 +11376,7 @@ components:
         - stop
         - stop
         - stop
+        thinking: "off"
       properties:
         provider:
           $ref: "#/components/schemas/ProviderName"
@@ -11398,10 +11403,30 @@ components:
             type: string
           maxItems: 4
           type: array
+        thinking:
+          $ref: "#/components/schemas/Thinking"
       required:
       - model
       - provider
       type: object
+    Thinking:
+      description: "1.35.0. Whether the model thinks before it answers. `off`: what\
+        \ the Vercel AI SDK sends for `reasoning: 'none'` (Anthropic's thinking disabled,\
+        \ OpenAI's and an OpenAI-compatible server's `reasoning_effort` `none`, Gemini's\
+        \ thinking budget 0; a model that can't turn thinking off is sent its lowest,\
+        \ as the SDK sends it). `on`: the provider's own way to turn it on (Anthropic's\
+        \ adaptive thinking, OpenAI's `medium` effort, Gemini's dynamic thinking or\
+        \ its `high` level), with no budget. Absent: the provider's default. Either\
+        \ may be refused by a model that can't take it, answered as `provider_refused`:\
+        \ `on` by a model that doesn't think (Claude before 4.6, a GPT-4 model, Gemini\
+        \ 2.0) or with `temperature` or `topP` set on Anthropic and OpenAI's reasoning\
+        \ models; `off` by a model that doesn't think and takes no thinking field\
+        \ (`gpt-4o`, Gemini 2.0, Gemma), where leaving it out works. Thinking counts\
+        \ against `maxTokens`."
+      enum:
+      - "off"
+      - "on"
+      type: string
     PromptMessage:
       example:
         role: system
@@ -11481,6 +11506,7 @@ components:
           - stop
           - stop
           - stop
+          thinking: "off"
         note: note
         authorMemberId: authorMemberId
         authorKeyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -11584,6 +11610,7 @@ components:
           - stop
           - stop
           - stop
+          thinking: "off"
         note: note
         authorMemberId: authorMemberId
         authorKeyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -11622,6 +11649,7 @@ components:
           - stop
           - stop
           - stop
+          thinking: "off"
         createdAt: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
@@ -13773,6 +13801,7 @@ components:
             - stop
             - stop
             - stop
+            thinking: "off"
           note: note
           authorMemberId: authorMemberId
           authorKeyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -13805,6 +13834,7 @@ components:
             - stop
             - stop
             - stop
+            thinking: "off"
           note: note
           authorMemberId: authorMemberId
           authorKeyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -13878,8 +13908,9 @@ components:
         userMessage:
           description: "The test setup's user turn: a template filled from each case's\
             \ input and sent after the prompt version, as streamPlayground's `userMessage`.\
-            \ Recorded in the run's `metadata`. Empty is none; over 100 KiB is 413\
-            \ `user_message_too_large`."
+            \ Recorded in the run's `metadata`. Empty is none; over 64 KiB (65,536\
+            \ UTF-8 bytes, as `createRun` bounds a run's `metadata`) is 413 `user_message_too_large`,\
+            \ with `limit`."
           type: string
         parseAnswer:
           description: "1.28.0, \"Answer is JSON\": each `ok` output's answer is stored\

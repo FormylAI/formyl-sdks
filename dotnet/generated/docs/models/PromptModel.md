@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **TopP** | **double** |  | [optional] 
 **MaxTokens** | **long** |  | [optional] 
 **Stop** | **List&lt;string&gt;** |  | [optional] 
+**Thinking** | **Thinking** |  | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

@@ -182,6 +182,7 @@ docs/models/SubmitVerdict409Response.md
 docs/models/SubmitVerdict422Response.md
 docs/models/SubmitVerdictRequest.md
 docs/models/SubmitVerdictRequestValue.md
+docs/models/Thinking.md
 docs/models/ToolBreakdown.md
 docs/models/ToolTotals.md
 docs/models/TraceMetric.md
@@ -393,6 +394,7 @@ src/Formyl/Model/SubmitVerdict409Response.cs
 src/Formyl/Model/SubmitVerdict422Response.cs
 src/Formyl/Model/SubmitVerdictRequest.cs
 src/Formyl/Model/SubmitVerdictRequestValue.cs
+src/Formyl/Model/Thinking.cs
 src/Formyl/Model/ToolBreakdown.cs
 src/Formyl/Model/ToolTotals.cs
 src/Formyl/Model/TraceMetric.cs

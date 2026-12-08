@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **top_p** | Option<**f64**> |  | [optional]
 **max_tokens** | Option<**i64**> |  | [optional]
 **stop** | Option<**Vec<String>**> |  | [optional]
+**thinking** | Option<[**models::Thinking**](Thinking.md)> |  | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

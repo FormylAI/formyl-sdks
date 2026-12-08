@@ -182,6 +182,7 @@ docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
 docs/SubmitVerdictRequest.md
 docs/SubmitVerdictRequestValue.md
+docs/Thinking.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
 docs/TraceMetric.md
@@ -388,6 +389,7 @@ src/main/java/ai/formyl/model/SubmitVerdict409Response.java
 src/main/java/ai/formyl/model/SubmitVerdict422Response.java
 src/main/java/ai/formyl/model/SubmitVerdictRequest.java
 src/main/java/ai/formyl/model/SubmitVerdictRequestValue.java
+src/main/java/ai/formyl/model/Thinking.java
 src/main/java/ai/formyl/model/ToolBreakdown.java
 src/main/java/ai/formyl/model/ToolTotals.java
 src/main/java/ai/formyl/model/TraceMetric.java

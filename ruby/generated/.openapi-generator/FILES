@@ -233,6 +233,7 @@ docs/SubmitVerdict422Response.md
 docs/SubmitVerdict422ResponseError.md
 docs/SubmitVerdictRequest.md
 docs/SubmitVerdictRequestValue.md
+docs/Thinking.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
 docs/TraceMetric.md
@@ -488,6 +489,7 @@ lib/formyl/models/submit_verdict422_response.rb
 lib/formyl/models/submit_verdict422_response_error.rb
 lib/formyl/models/submit_verdict_request.rb
 lib/formyl/models/submit_verdict_request_value.rb
+lib/formyl/models/thinking.rb
 lib/formyl/models/tool_breakdown.rb
 lib/formyl/models/tool_totals.rb
 lib/formyl/models/trace_metric.rb

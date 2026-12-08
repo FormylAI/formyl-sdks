@@ -187,6 +187,7 @@ docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
 docs/SubmitVerdictRequest.md
 docs/SubmitVerdictRequestValue.md
+docs/Thinking.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
 docs/TraceMetric.md
@@ -380,6 +381,7 @@ model_submit_verdict_409_response.go
 model_submit_verdict_422_response.go
 model_submit_verdict_request.go
 model_submit_verdict_request_value.go
+model_thinking.go
 model_tool_breakdown.go
 model_tool_totals.go
 model_trace_metric.go

@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **TopP** | Pointer to **float64** |  | [optional] 
 **MaxTokens** | Pointer to **int64** |  | [optional] 
 **Stop** | Pointer to **[]string** |  | [optional] 
+**Thinking** | Pointer to [**Thinking**](Thinking.md) |  | [optional] 
 
 ## Methods
 
@@ -169,6 +170,31 @@ SetStop sets Stop field to given value.
 `func (o *PromptModel) HasStop() bool`
 
 HasStop returns a boolean if a field has been set.
+
+### GetThinking
+
+`func (o *PromptModel) GetThinking() Thinking`
+
+GetThinking returns the Thinking field if non-nil, zero value otherwise.
+
+### GetThinkingOk
+
+`func (o *PromptModel) GetThinkingOk() (*Thinking, bool)`
+
+GetThinkingOk returns a tuple with the Thinking field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetThinking
+
+`func (o *PromptModel) SetThinking(v Thinking)`
+
+SetThinking sets Thinking field to given value.
+
+### HasThinking
+
+`func (o *PromptModel) HasThinking() bool`
+
+HasThinking returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -362,6 +362,8 @@ pub mod submit_verdict_request;
 pub use self::submit_verdict_request::SubmitVerdictRequest;
 pub mod submit_verdict_request_value;
 pub use self::submit_verdict_request_value::SubmitVerdictRequestValue;
+pub mod thinking;
+pub use self::thinking::Thinking;
 pub mod tool_breakdown;
 pub use self::tool_breakdown::ToolBreakdown;
 pub mod tool_totals;

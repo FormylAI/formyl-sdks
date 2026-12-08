@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.34.0
+API version: 1.36.0
 Contact: support@formyl.ai
 */
 
@@ -27,6 +27,7 @@ type PromptModel struct {
 	TopP *float64 `json:"topP,omitempty"`
 	MaxTokens *int64 `json:"maxTokens,omitempty"`
 	Stop []string `json:"stop,omitempty"`
+	Thinking *Thinking `json:"thinking,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -227,6 +228,38 @@ func (o *PromptModel) SetStop(v []string) {
 	o.Stop = v
 }
 
+// GetThinking returns the Thinking field value if set, zero value otherwise.
+func (o *PromptModel) GetThinking() Thinking {
+	if o == nil || IsNil(o.Thinking) {
+		var ret Thinking
+		return ret
+	}
+	return *o.Thinking
+}
+
+// GetThinkingOk returns a tuple with the Thinking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PromptModel) GetThinkingOk() (*Thinking, bool) {
+	if o == nil || IsNil(o.Thinking) {
+		return nil, false
+	}
+	return o.Thinking, true
+}
+
+// HasThinking returns a boolean if a field has been set.
+func (o *PromptModel) HasThinking() bool {
+	if o != nil && !IsNil(o.Thinking) {
+		return true
+	}
+
+	return false
+}
+
+// SetThinking gets a reference to the given Thinking and assigns it to the Thinking field.
+func (o *PromptModel) SetThinking(v Thinking) {
+	o.Thinking = &v
+}
+
 func (o PromptModel) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -250,6 +283,9 @@ func (o PromptModel) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Stop) {
 		toSerialize["stop"] = o.Stop
+	}
+	if !IsNil(o.Thinking) {
+		toSerialize["thinking"] = o.Thinking
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -301,6 +337,7 @@ func (o *PromptModel) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "topP")
 		delete(additionalProperties, "maxTokens")
 		delete(additionalProperties, "stop")
+		delete(additionalProperties, "thinking")
 		o.AdditionalProperties = additionalProperties
 	}
 

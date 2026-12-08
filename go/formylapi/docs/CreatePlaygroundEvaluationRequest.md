@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **Trials** | Pointer to **int64** | How many times each case is generated. At most 5 (422 &#x60;too_many_trials&#x60;). | [optional] [default to 1]
 **Scorers** | Pointer to **[]string** | The project&#39;s scorers the run is scored by, as &#x60;createRun&#x60; takes them. | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
-**UserMessage** | Pointer to **string** | The test setup&#39;s user turn: a template filled from each case&#39;s input and sent after the prompt version, as streamPlayground&#39;s &#x60;userMessage&#x60;. Recorded in the run&#39;s &#x60;metadata&#x60;. Empty is none; over 100 KiB is 413 &#x60;user_message_too_large&#x60;. | [optional] 
+**UserMessage** | Pointer to **string** | The test setup&#39;s user turn: a template filled from each case&#39;s input and sent after the prompt version, as streamPlayground&#39;s &#x60;userMessage&#x60;. Recorded in the run&#39;s &#x60;metadata&#x60;. Empty is none; over 64 KiB (65,536 UTF-8 bytes, as &#x60;createRun&#x60; bounds a run&#39;s &#x60;metadata&#x60;) is 413 &#x60;user_message_too_large&#x60;, with &#x60;limit&#x60;. | [optional] 
 **ParseAnswer** | Pointer to **string** | 1.28.0, \&quot;Answer is JSON\&quot;: each &#x60;ok&#x60; output&#39;s answer is stored as its JSON value (the text trimmed and one surrounding code fence stripped), or as that text when it isn&#39;t JSON. Absent is text. Recorded in the run&#39;s &#x60;metadata&#x60;. | [optional] 
 
 ## Methods

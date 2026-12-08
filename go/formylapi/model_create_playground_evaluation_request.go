@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.34.0
+API version: 1.36.0
 Contact: support@formyl.ai
 */
 
@@ -36,7 +36,7 @@ type CreatePlaygroundEvaluationRequest struct {
 	// The project's scorers the run is scored by, as `createRun` takes them.
 	Scorers []string `json:"scorers,omitempty"`
 	Name *string `json:"name,omitempty"`
-	// The test setup's user turn: a template filled from each case's input and sent after the prompt version, as streamPlayground's `userMessage`. Recorded in the run's `metadata`. Empty is none; over 100 KiB is 413 `user_message_too_large`.
+	// The test setup's user turn: a template filled from each case's input and sent after the prompt version, as streamPlayground's `userMessage`. Recorded in the run's `metadata`. Empty is none; over 64 KiB (65,536 UTF-8 bytes, as `createRun` bounds a run's `metadata`) is 413 `user_message_too_large`, with `limit`.
 	UserMessage *string `json:"userMessage,omitempty"`
 	// 1.28.0, \"Answer is JSON\": each `ok` output's answer is stored as its JSON value (the text trimmed and one surrounding code fence stripped), or as that text when it isn't JSON. Absent is text. Recorded in the run's `metadata`.
 	ParseAnswer *string `json:"parseAnswer,omitempty"`

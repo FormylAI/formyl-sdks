@@ -179,6 +179,7 @@ docs/Model/SpanView.md
 docs/Model/SubmitVerdict409Response.md
 docs/Model/SubmitVerdict422Response.md
 docs/Model/SubmitVerdictRequest.md
+docs/Model/Thinking.md
 docs/Model/ToolBreakdown.md
 docs/Model/ToolTotals.md
 docs/Model/TraceMetric.md
@@ -375,6 +376,7 @@ lib/Model/SpanView.php
 lib/Model/SubmitVerdict409Response.php
 lib/Model/SubmitVerdict422Response.php
 lib/Model/SubmitVerdictRequest.php
+lib/Model/Thinking.php
 lib/Model/ToolBreakdown.php
 lib/Model/ToolTotals.php
 lib/Model/TraceMetric.php
