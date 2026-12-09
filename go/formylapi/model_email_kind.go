@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.36.0
+API version: 1.37.0
 Contact: support@formyl.ai
 */
 
@@ -22,13 +22,11 @@ type EmailKind string
 // List of EmailKind
 const (
 	EMAILKIND_REVIEW EmailKind = "review"
-	EMAILKIND_UNKNOWN_DEFAULT_OPEN_API EmailKind = "unknown_default_open_api"
 )
 
 // All allowed values of EmailKind enum
 var AllowedEmailKindEnumValues = []EmailKind{
 	"review",
-	"unknown_default_open_api",
 }
 
 func (v *EmailKind) UnmarshalJSON(src []byte) error {
@@ -45,7 +43,9 @@ func (v *EmailKind) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	*v = EMAILKIND_UNKNOWN_DEFAULT_OPEN_API
+	// formyl: a value this SDK doesn't know (a later API version's) is kept as it came, in the string-based type, as
+	// the TypeScript and Python SDKs keep theirs: IsValid() says false for it.
+	*v = enumTypeValue
 	return nil
 }
 

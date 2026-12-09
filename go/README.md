@@ -53,7 +53,9 @@ An error answer is a `*formylapi.GenericOpenAPIError`, whose `Model()` is the AP
 field is the code, such as `not_found`).
 
 Answers from a newer version of the API still decode: a field this SDK doesn't know is kept in the model's
-`AdditionalProperties`, and an enum value it doesn't list reads as that enum's `<ENUM>_UNKNOWN_DEFAULT_OPEN_API` value.
+`AdditionalProperties`, and an enum value it doesn't list is kept as it came (the enums are strings): compare it with the
+constants, or ask `IsValid()` whether this SDK lists it. (Before 0.1.0 was tagged, such a value read as
+`<ENUM>_UNKNOWN_DEFAULT_OPEN_API`; those constants are gone: use `!v.IsValid()`.)
 
 ## Tracing needs no SDK
 

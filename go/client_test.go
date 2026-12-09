@@ -326,8 +326,9 @@ func TestLargeIntegersDecode(t *testing.T) {
 }
 
 // The API's minor versions add optional fields and enum values; an SDK fetched before them must still read the
-// answers: an unknown field is kept in AdditionalProperties, and an enum value the SDK doesn't list is read as the
-// enum's UNKNOWN_DEFAULT_OPEN_API case (generator.yaml: disallowAdditionalPropertiesIfNotPresent, enumUnknownDefaultCase).
+// answers: an unknown field is kept in AdditionalProperties, and an enum value the SDK doesn't list is kept as it came,
+// in the string-based enum type (templates/model_enum.mustache), where IsValid() is false for it
+// (generator.yaml: disallowAdditionalPropertiesIfNotPresent).
 func TestAnswersFromALaterMinorVersionDecode(t *testing.T) {
 	run := `{"id":"01a24468-bca6-7d6e-9c1f-3a5b7c9d0e1f","projectId":"01a24468-bca6-7d6e-9c1f-3a5b7c9d0e20",` +
 		`"name":"nightly","dataset":{"id":"01a24468-bca6-7d6e-9c1f-3a5b7c9d0e21","name":"d","version":2},"trials":1,` +
@@ -342,15 +343,21 @@ func TestAnswersFromALaterMinorVersionDecode(t *testing.T) {
 		r.FinishedAt.Get() != nil || r.Trials != 1 {
 		t.Fatalf("the known fields: %+v", r)
 	}
-	if r.Status != formylapi.RUNSTATUS_UNKNOWN_DEFAULT_OPEN_API || r.Source != formylapi.RUNSOURCE_UNKNOWN_DEFAULT_OPEN_API {
+	if r.Status != formylapi.RunStatus("paused_in_a_later_minor") || r.Source != formylapi.RunSource("from_a_later_minor") {
 		t.Fatalf("the new enum values: status %q, source %q", r.Status, r.Source)
+	}
+	if r.Status.IsValid() || r.Source.IsValid() {
+		t.Fatalf("a value the SDK doesn't list must not be valid: status %q, source %q", r.Status, r.Source)
+	}
+	if !formylapi.RUNSTATUS_FINISHED.IsValid() {
+		t.Fatalf("a listed value is valid")
 	}
 	if _, kept := r.AdditionalProperties["addedInALaterMinor"]; !kept {
 		t.Fatalf("the new field isn't in AdditionalProperties: %v", r.AdditionalProperties)
 	}
 	var status formylapi.RunStatus
 	if err := json.Unmarshal([]byte(`"paused_in_a_later_minor"`), &status); err != nil ||
-		status != formylapi.RUNSTATUS_UNKNOWN_DEFAULT_OPEN_API {
+		string(status) != "paused_in_a_later_minor" {
 		t.Fatalf("a RunStatus this SDK doesn't list: %q, %v", status, err)
 	}
 	var me formylapi.Me

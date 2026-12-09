@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.36.0
+  version: 1.37.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -696,6 +696,7 @@ paths:
         name: minDurationMs
         required: false
         schema:
+          format: double
           minimum: 0
           type: number
         style: form
@@ -704,6 +705,7 @@ paths:
         name: maxDurationMs
         required: false
         schema:
+          format: double
           minimum: 0
           type: number
         style: form
@@ -7211,12 +7213,14 @@ components:
         outputPerMTok: 5962.133916683182
       properties:
         inputPerMTok:
+          format: double
           maximum: 10000
           minimum: 0
           type: number
         cachedInputPerMTok:
           description: "Cached input tokens. Without it, cached input is priced at\
             \ the input price."
+          format: double
           maximum: 10000
           minimum: 0
           nullable: true
@@ -7224,11 +7228,13 @@ components:
         cacheWritePerMTok:
           description: "Writing to the prompt cache. Kept, but not used yet (spans\
             \ carry no count of cache writes)."
+          format: double
           maximum: 10000
           minimum: 0
           nullable: true
           type: number
         outputPerMTok:
+          format: double
           maximum: 10000
           minimum: 0
           type: number
@@ -7312,14 +7318,18 @@ components:
           format: int64
           type: integer
         inputPerMTok:
+          format: double
           type: number
         cachedInputPerMTok:
+          format: double
           nullable: true
           type: number
         cacheWritePerMTok:
+          format: double
           nullable: true
           type: number
         outputPerMTok:
+          format: double
           type: number
       required:
       - aboveInputTokens
@@ -7364,15 +7374,19 @@ components:
             type: string
           type: array
         inputPerMTok:
+          format: double
           type: number
         cachedInputPerMTok:
           description: Cached input; a workspace price set without one shows its input
             price.
+          format: double
           type: number
         cacheWritePerMTok:
+          format: double
           nullable: true
           type: number
         outputPerMTok:
+          format: double
           type: number
         tiers:
           items:
@@ -8892,6 +8906,7 @@ components:
           type: string
         metrics:
           additionalProperties:
+            format: double
             type: number
           description: "Numbers by name (latency, cost, tokens…), each finite. `{}`\
             \ when left out."
@@ -8949,6 +8964,7 @@ components:
           type: string
         metrics:
           additionalProperties:
+            format: double
             type: number
           nullable: true
           type: object
@@ -9091,7 +9107,8 @@ components:
       description: "A score's value: a number for a `number` scorer, a boolean for\
         \ a `boolean` one, a label for a `label` one."
       oneOf:
-      - type: number
+      - format: double
+        type: number
       - type: boolean
       - maxLength: 200
         minLength: 1
@@ -9227,6 +9244,7 @@ components:
           type: string
         tokens:
           additionalProperties:
+            format: double
             type: number
           description: A judge's tokens; null otherwise.
           nullable: true
@@ -9906,10 +9924,12 @@ components:
           $ref: "#/components/schemas/Verdict"
         baseline:
           description: The baseline's mean over the cases compared.
+          format: double
           nullable: true
           type: number
         candidate:
           description: The candidate's mean over the cases compared.
+          format: double
           nullable: true
           type: number
         missing:
@@ -10114,16 +10134,19 @@ components:
     WinRate:
       properties:
         rate:
+          format: double
           maximum: 1
           minimum: 0
           type: number
         low:
           description: The 95% interval's low end.
+          format: double
           maximum: 1
           minimum: 0
           type: number
         high:
           description: The 95% interval's high end.
+          format: double
           maximum: 1
           minimum: 0
           type: number
@@ -10556,6 +10579,7 @@ components:
         judgeNoise:
           description: "Of the trials a judge scored more than once (both runs), the\
             \ share whose scores disagree; null when there were none."
+          format: double
           nullable: true
           type: number
         missing:
@@ -10638,14 +10662,17 @@ components:
           type: string
         mean:
           description: The mean difference; null with no cases.
+          format: double
           nullable: true
           type: number
         low:
           description: The 95% interval's low end; null with no cases.
+          format: double
           nullable: true
           type: number
         high:
           description: The 95% interval's high end; null with no cases.
+          format: double
           nullable: true
           type: number
         "n":
@@ -10710,6 +10737,7 @@ components:
         change:
           description: The candidate's score minus the baseline's; null unless both
             runs have one.
+          format: double
           nullable: true
           type: number
         baseline:
@@ -10737,6 +10765,7 @@ components:
         score:
           description: The mean of the case's usable trials (yes as 1); null for a
             label scorer or with none usable.
+          format: double
           nullable: true
           type: number
         trials:
@@ -10877,6 +10906,7 @@ components:
           format: int64
           type: integer
         durationMs:
+          format: double
           type: number
         status:
           description: error when any span is in error.
@@ -11385,10 +11415,12 @@ components:
           minLength: 1
           type: string
         temperature:
+          format: double
           maximum: 2
           minimum: 0
           type: number
         topP:
+          format: double
           maximum: 1
           minimum: 0
           type: number
@@ -13545,7 +13577,8 @@ components:
       description: "A number, a boolean or a label (1 to 200 characters) by the scorer's\
         \ value type, as an uploaded score's; for a pairwise queue `A`, `B` or `tie`."
       oneOf:
-      - type: number
+      - format: double
+        type: number
       - type: boolean
       - type: string
     submitVerdict_request:
@@ -14359,7 +14392,8 @@ components:
     ReviewVerdict_value:
       description: "The verdict as recorded, as it was sent."
       oneOf:
-      - type: number
+      - format: double
+        type: number
       - type: boolean
       - type: string
     Verdict_signTest:
@@ -14379,6 +14413,7 @@ components:
           minimum: 0
           type: integer
         p:
+          format: double
           maximum: 1
           minimum: 0
           type: number
@@ -14492,9 +14527,11 @@ components:
           minimum: 0
           type: integer
         p50DurationMs:
+          format: double
           nullable: true
           type: number
         p95DurationMs:
+          format: double
           nullable: true
           type: number
       required:
@@ -14531,9 +14568,11 @@ components:
           type: integer
         p50DurationMs:
           description: Of the traces' durations.
+          format: double
           nullable: true
           type: number
         p95DurationMs:
+          format: double
           nullable: true
           type: number
       required:
@@ -14571,6 +14610,7 @@ components:
           format: int64
           type: integer
         avgDurationMs:
+          format: double
           nullable: true
           type: number
       required:
@@ -14598,6 +14638,7 @@ components:
           format: int64
           type: integer
         avgDurationMs:
+          format: double
           nullable: true
           type: number
       required:
