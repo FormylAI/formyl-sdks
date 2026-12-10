@@ -1,4 +1,15 @@
 README.md
+docs/Acceptance.md
+docs/AcceptanceBy.md
+docs/AcceptanceByException.md
+docs/AcceptanceByLabel.md
+docs/AcceptanceFailure.md
+docs/AcceptanceFailureTarget.md
+docs/AcceptanceLimit.md
+docs/AcceptanceMetric.md
+docs/AcceptancePullRequest.md
+docs/AcceptanceScorer.md
+docs/AcceptanceWhy.md
 docs/AddCases201Response.md
 docs/AddCasesFromTraces201Response.md
 docs/AddCasesFromTraces201ResponseCasesInner.md
@@ -58,6 +69,7 @@ docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
 docs/GetTrace200Response.md
 docs/JudgeCost.md
+docs/ListAcceptances200Response.md
 docs/ListApiKeys200Response.md
 docs/ListCases200Response.md
 docs/ListConversations200Response.md
@@ -82,6 +94,8 @@ docs/ModelCase.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
+docs/NewAcceptance.md
+docs/NewAcceptanceBy.md
 docs/NewCase.md
 docs/NewPromptVersion.md
 docs/NewProviderKey.md
@@ -207,6 +221,17 @@ src/main/java/ai/formyl/client/RFC3339JavaTimeModule.java
 src/main/java/ai/formyl/client/ServerConfiguration.java
 src/main/java/ai/formyl/client/ServerVariable.java
 src/main/java/ai/formyl/model/AbstractOpenApiSchema.java
+src/main/java/ai/formyl/model/Acceptance.java
+src/main/java/ai/formyl/model/AcceptanceBy.java
+src/main/java/ai/formyl/model/AcceptanceByException.java
+src/main/java/ai/formyl/model/AcceptanceByLabel.java
+src/main/java/ai/formyl/model/AcceptanceFailure.java
+src/main/java/ai/formyl/model/AcceptanceFailureTarget.java
+src/main/java/ai/formyl/model/AcceptanceLimit.java
+src/main/java/ai/formyl/model/AcceptanceMetric.java
+src/main/java/ai/formyl/model/AcceptancePullRequest.java
+src/main/java/ai/formyl/model/AcceptanceScorer.java
+src/main/java/ai/formyl/model/AcceptanceWhy.java
 src/main/java/ai/formyl/model/AddCases201Response.java
 src/main/java/ai/formyl/model/AddCasesFromTraces201Response.java
 src/main/java/ai/formyl/model/AddCasesFromTraces201ResponseCasesInner.java
@@ -265,6 +290,7 @@ src/main/java/ai/formyl/model/GetSetup200Response.java
 src/main/java/ai/formyl/model/GetSetup200ResponseSteps.java
 src/main/java/ai/formyl/model/GetTrace200Response.java
 src/main/java/ai/formyl/model/JudgeCost.java
+src/main/java/ai/formyl/model/ListAcceptances200Response.java
 src/main/java/ai/formyl/model/ListApiKeys200Response.java
 src/main/java/ai/formyl/model/ListCases200Response.java
 src/main/java/ai/formyl/model/ListConversations200Response.java
@@ -289,6 +315,8 @@ src/main/java/ai/formyl/model/ModelCase.java
 src/main/java/ai/formyl/model/ModelPrice.java
 src/main/java/ai/formyl/model/ModelTotals.java
 src/main/java/ai/formyl/model/ModelUsage.java
+src/main/java/ai/formyl/model/NewAcceptance.java
+src/main/java/ai/formyl/model/NewAcceptanceBy.java
 src/main/java/ai/formyl/model/NewCase.java
 src/main/java/ai/formyl/model/NewPromptVersion.java
 src/main/java/ai/formyl/model/NewProviderKey.java

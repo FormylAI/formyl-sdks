@@ -10,6 +10,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**ArchiveScorer**](DefaultApi.md#archivescorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
 | [**CheckProviderKey**](DefaultApi.md#checkproviderkey) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**CompleteOutputs**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
+| [**CreateAcceptance**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**CreateApiKey**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**CreateDataset**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**CreateDatasetVersion**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
@@ -49,6 +50,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**GetRun**](DefaultApi.md#getrun) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**GetSetup**](DefaultApi.md#getsetup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**GetTrace**](DefaultApi.md#gettrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**ListAcceptances**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**ListApiKeys**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**ListCases**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**ListConversations**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -496,6 +498,84 @@ public static class CompleteOutputsExample
 | **409** | An output sent is completed already with other values: under this key (&#x60;idempotency_key_reused&#x60;) or another (&#x60;output_complete&#x60;). Nothing was completed. |  -  |
 | **413** | Over a limit, named in &#x60;error&#x60; and &#x60;limit&#x60;: &#x60;output_too_large&#x60; (bytes an output, with the outputs over it), &#x60;too_many_outputs_in_request&#x60; (2,000) or &#x60;request_too_large&#x60; (bytes a request body). |  -  |
 | **422** | A metric that is not a finite number (&#x60;metric_not_finite&#x60;, naming the outputs and metrics), a number in an outcome that is not (&#x60;outcome_not_finite&#x60;), a case key the run&#39;s version doesn&#39;t hold (&#x60;unknown_case&#x60;), a trial past the run&#39;s (&#x60;trial_out_of_range&#x60;), or an output sent twice (&#x60;duplicate_output&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createacceptance"></a>
+# **CreateAcceptance**
+> Task&lt;ICreateAcceptanceApiResponse&gt; CreateAcceptanceAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+
+Record that a result of the run passed without being proven, and why
+
+Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why` says how it passed: `accepted` (a person accepted it with the `formyl: accept` label; `by` is `label` with their login), `exception` (an exception in the policy file let it pass; `by` is `exception` with the file's path and the exception's line), `no_baseline` (there was no baseline to compare against) or `warn_mode` (the policy file's mode is `warn`); `by` is null for the last two, and any other `by` is 400 `bad_request`. `failures` says what failed and was let pass: at most 200, each `text` at most 1,000 characters (UTF-16 code units). A key's record names the key (`keyId`). The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 `too_many_acceptances`, while a repeat of a key already recorded still answers its record.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateAcceptanceExample
+{
+    public static async Task RunAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateAcceptanceApiResponse response = await formyl.CreateAcceptanceAsync(runId, idempotencyKey, newAcceptance, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        if (response.TryCreated(out var result201))
+        {
+            Console.WriteLine(result201);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
+| **newAcceptance** | [**NewAcceptance**](../models/NewAcceptance.md) |  |  |
+
+### Return type
+
+[**Acceptance**](../models/Acceptance.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Recorded already under this key; the record. |  -  |
+| **201** | Recorded. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a &#x60;by&#x60; that doesn&#39;t go with &#x60;why&#x60;, over 200 failures, or a &#x60;text&#x60; over 1,000 characters), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The run holds 100 acceptances already (&#x60;too_many_acceptances&#x60;, with &#x60;limit&#x60;). Nothing was recorded. |  -  |
+| **413** | A body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -1751,7 +1831,7 @@ void (empty response body)
 
 Delete a run, its outputs and their scores
 
-Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its acceptances (1.38.0), its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
 
 ### Example
 ```csharp
@@ -3171,6 +3251,76 @@ public static class GetTraceExample
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | No such thing in this workspace. |  -  |
 | **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listacceptances"></a>
+# **ListAcceptances**
+> Task&lt;IListAcceptancesApiResponse&gt; ListAcceptancesAsync(Guid runId, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The run's acceptances, newest first
+
+Needs the `read` scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most `limit` acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. A run holds at most 100.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListAcceptancesExample
+{
+    public static async Task RunAsync(Guid runId, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListAcceptancesApiResponse response = await formyl.ListAcceptancesAsync(runId, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ListAcceptances200Response**](../models/ListAcceptances200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s acceptances. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

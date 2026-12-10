@@ -10,6 +10,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**archive_scorer**](DefaultApi.md#archive_scorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
 | [**check_provider_key**](DefaultApi.md#check_provider_key) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**complete_outputs**](DefaultApi.md#complete_outputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
+| [**create_acceptance**](DefaultApi.md#create_acceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**create_api_key**](DefaultApi.md#create_api_key) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**create_dataset**](DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**create_dataset_version**](DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
@@ -49,6 +50,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_run**](DefaultApi.md#get_run) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**get_setup**](DefaultApi.md#get_setup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**get_trace**](DefaultApi.md#get_trace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**list_conversations**](DefaultApi.md#list_conversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -399,6 +401,63 @@ end
 ### Return type
 
 [**CompleteOutputs200Response**](CompleteOutputs200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## create_acceptance
+
+> <Acceptance> create_acceptance(run_id, idempotency_key, new_acceptance)
+
+Record that a result of the run passed without being proven, and why
+
+Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why` says how it passed: `accepted` (a person accepted it with the `formyl: accept` label; `by` is `label` with their login), `exception` (an exception in the policy file let it pass; `by` is `exception` with the file's path and the exception's line), `no_baseline` (there was no baseline to compare against) or `warn_mode` (the policy file's mode is `warn`); `by` is null for the last two, and any other `by` is 400 `bad_request`. `failures` says what failed and was let pass: at most 200, each `text` at most 1,000 characters (UTF-16 code units). A key's record names the key (`keyId`). The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 `too_many_acceptances`, while a repeat of a key already recorded still answers its record.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+idempotency_key = 'idempotency_key_example' # String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+new_acceptance = Formyl::NewAcceptance.new({why: Formyl::AcceptanceWhy::ACCEPTED, failures: [Formyl::AcceptanceFailure.new({target: Formyl::AcceptanceMetric.new({metric: 'metric_example'}), kind: Formyl::AcceptanceFailureKind::WORSE, text: 'text_example'})]}) # NewAcceptance | 
+
+begin
+  # Record that a result of the run passed without being proven, and why
+  result = client.create_acceptance(run_id, idempotency_key, new_acceptance)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "create_acceptance: #{e.code} #{e.response_body}"
+end
+```
+
+#### The create_acceptance_with_http_info variant
+
+`client.create_acceptance_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<Acceptance>, Integer, Hash)> create_acceptance_with_http_info(run_id, idempotency_key, new_acceptance)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run_id** | **String** |  |  |
+| **idempotency_key** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
+| **new_acceptance** | [**NewAcceptance**](NewAcceptance.md) |  |  |
+
+### Return type
+
+[**Acceptance**](Acceptance.md)
 
 ### Authorization
 
@@ -1381,7 +1440,7 @@ nil (empty response body)
 
 Delete a run, its outputs and their scores
 
-Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its acceptances (1.38.0), its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
 
 ### Examples
 
@@ -2502,6 +2561,62 @@ end
 ### Return type
 
 [**GetTrace200Response**](GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_acceptances
+
+> <ListAcceptances200Response> list_acceptances(run_id, opts)
+
+The run's acceptances, newest first
+
+Needs the `read` scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most `limit` acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. A run holds at most 100.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+opts = {} # Optional, by name: limit, cursor (see Parameters).
+
+begin
+  # The run's acceptances, newest first
+  result = client.list_acceptances(run_id, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_acceptances: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_acceptances_with_http_info variant
+
+`client.list_acceptances_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ListAcceptances200Response>, Integer, Hash)> list_acceptances_with_http_info(run_id, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run_id** | **String** |  |  |
+| **limit** | **Integer** |  | [optional][default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**ListAcceptances200Response**](ListAcceptances200Response.md)
 
 ### Authorization
 

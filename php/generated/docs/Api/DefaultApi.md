@@ -13,6 +13,7 @@
 | [**archiveScorer()**](DefaultApi.md#archivescorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
 | [**checkProviderKey()**](DefaultApi.md#checkproviderkey) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**completeOutputs()**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
+| [**createAcceptance()**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey()**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**createDataset()**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion()**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
@@ -52,6 +53,7 @@
 | [**getRun()**](DefaultApi.md#getrun) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**getSetup()**](DefaultApi.md#getsetup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**getTrace()**](DefaultApi.md#gettrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**listAcceptances()**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys()**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases()**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**listConversations()**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -387,6 +389,61 @@ try {
 ### Return type
 
 [**\Formyl\Model\CompleteOutputs200Response**](../Model/CompleteOutputs200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `createAcceptance()`
+
+> `createAcceptance($run_id, $idempotency_key, $new_acceptance): \Formyl\Model\Acceptance`
+
+Record that a result of the run passed without being proven, and why
+
+Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why` says how it passed: `accepted` (a person accepted it with the `formyl: accept` label; `by` is `label` with their login), `exception` (an exception in the policy file let it pass; `by` is `exception` with the file's path and the exception's line), `no_baseline` (there was no baseline to compare against) or `warn_mode` (the policy file's mode is `warn`); `by` is null for the last two, and any other `by` is 400 `bad_request`. `failures` says what failed and was let pass: at most 200, each `text` at most 1,000 characters (UTF-16 code units). A key's record names the key (`keyId`). The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 `too_many_acceptances`, while a repeat of a key already recorded still answers its record.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$run_id = 'run_id_example'; // string
+$idempotency_key = 'idempotency_key_example'; // string | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+$new_acceptance = new \Formyl\Model\NewAcceptance(); // \Formyl\Model\NewAcceptance
+
+try {
+    $result = $client->createAcceptance($run_id, $idempotency_key, $new_acceptance);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'createAcceptance: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->createAcceptanceWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createAcceptanceAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **run_id** | **string**|  | |
+| **idempotency_key** | **string**| Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
+| **new_acceptance** | [**\Formyl\Model\NewAcceptance**](../Model/NewAcceptance.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\Acceptance**](../Model/Acceptance.md)
 
 ### Authorization
 
@@ -1336,7 +1393,7 @@ void (empty response body)
 
 Delete a run, its outputs and their scores
 
-Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+Needs the `write` scope. The run is gone from every read at once, and its outputs, their scores, its acceptances (1.38.0), its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
 
 ### Example
 
@@ -2412,6 +2469,60 @@ try {
 ### Return type
 
 [**\Formyl\Model\GetTrace200Response**](../Model/GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `listAcceptances()`
+
+> `listAcceptances($run_id, $limit, $cursor): \Formyl\Model\ListAcceptances200Response`
+
+The run's acceptances, newest first
+
+Needs the `read` scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most `limit` acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. A run holds at most 100.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$run_id = 'run_id_example'; // string
+// Optional, by name: limit, cursor (see Parameters).
+
+try {
+    $result = $client->listAcceptances($run_id);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'listAcceptances: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->listAcceptancesWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->listAcceptancesAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **run_id** | **string**|  | |
+| **limit** | **int**|  | [optional] [default to 50] |
+| **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\ListAcceptances200Response**](../Model/ListAcceptances200Response.md)
 
 ### Authorization
 

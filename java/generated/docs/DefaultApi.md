@@ -16,6 +16,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**checkProviderKeyWithHttpInfo**](DefaultApi.md#checkProviderKeyWithHttpInfo) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**completeOutputs**](DefaultApi.md#completeOutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**completeOutputsWithHttpInfo**](DefaultApi.md#completeOutputsWithHttpInfo) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
+| [**createAcceptance**](DefaultApi.md#createAcceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
+| [**createAcceptanceWithHttpInfo**](DefaultApi.md#createAcceptanceWithHttpInfo) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey**](DefaultApi.md#createApiKey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**createApiKeyWithHttpInfo**](DefaultApi.md#createApiKeyWithHttpInfo) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**createDataset**](DefaultApi.md#createDataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
@@ -94,6 +96,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**getSetupWithHttpInfo**](DefaultApi.md#getSetupWithHttpInfo) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**getTrace**](DefaultApi.md#getTrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
 | [**getTraceWithHttpInfo**](DefaultApi.md#getTraceWithHttpInfo) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**listAcceptances**](DefaultApi.md#listAcceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
+| [**listAcceptancesWithHttpInfo**](DefaultApi.md#listAcceptancesWithHttpInfo) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys**](DefaultApi.md#listApiKeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listApiKeysWithHttpInfo**](DefaultApi.md#listApiKeysWithHttpInfo) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases**](DefaultApi.md#listCases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
@@ -1034,6 +1038,160 @@ ApiResponse<[**CompleteOutputs200Response**](CompleteOutputs200Response.md)>
 | **runId** | **UUID** |  | |
 | **idempotencyKey** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
 | **completeOutputsRequest** | [**CompleteOutputsRequest**](CompleteOutputsRequest.md) |  | |
+
+
+
+## createAcceptance
+
+> Acceptance createAcceptance(createAcceptanceRequest)
+
+Record that a result of the run passed without being proven, and why
+
+Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+        NewAcceptance newAcceptance = new NewAcceptance(); // NewAcceptance | 
+        try {
+            Acceptance result = formyl.createAcceptance(runId, idempotencyKey, newAcceptance);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createAcceptance");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createAcceptanceRequest | [**APIcreateAcceptanceRequest**](DefaultApi.md#APIcreateAcceptanceRequest)|-|-|
+
+### Return type
+
+[**Acceptance**](Acceptance.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Recorded already under this key; the record. |  -  |
+| **201** | Recorded. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a &#x60;by&#x60; that doesn&#39;t go with &#x60;why&#x60;, over 200 failures, or a &#x60;text&#x60; over 1,000 characters), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The run holds 100 acceptances already (&#x60;too_many_acceptances&#x60;, with &#x60;limit&#x60;). Nothing was recorded. |  -  |
+| **413** | A body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
+
+## createAcceptanceWithHttpInfo
+
+> ApiResponse<Acceptance> createAcceptanceWithHttpInfo(createAcceptanceRequest)
+
+Record that a result of the run passed without being proven, and why
+
+Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+        NewAcceptance newAcceptance = new NewAcceptance(); // NewAcceptance | 
+        try {
+            ApiResponse<Acceptance> response = formyl.createAcceptanceWithHttpInfo(runId, idempotencyKey, newAcceptance);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createAcceptance");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createAcceptanceRequest | [**APIcreateAcceptanceRequest**](DefaultApi.md#APIcreateAcceptanceRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**Acceptance**](Acceptance.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Recorded already under this key; the record. |  -  |
+| **201** | Recorded. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a &#x60;by&#x60; that doesn&#39;t go with &#x60;why&#x60;, over 200 failures, or a &#x60;text&#x60; over 1,000 characters), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+| **409** | The run holds 100 acceptances already (&#x60;too_many_acceptances&#x60;, with &#x60;limit&#x60;). Nothing was recorded. |  -  |
+| **413** | A body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
+
+
+<a id="APIcreateAcceptanceRequest"></a>
+## APIcreateAcceptanceRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **idempotencyKey** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
+| **newAcceptance** | [**NewAcceptance**](NewAcceptance.md) |  | |
 
 
 
@@ -3651,7 +3809,7 @@ ApiResponse<Void>
 
 Delete a run, its outputs and their scores
 
-Needs the &#x60;write&#x60; scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+Needs the &#x60;write&#x60; scope. The run is gone from every read at once, and its outputs, their scores, its acceptances (1.38.0), its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
 
 ### Example
 
@@ -3713,7 +3871,7 @@ null (empty response body)
 
 Delete a run, its outputs and their scores
 
-Needs the &#x60;write&#x60; scope. The run is gone from every read at once, and its outputs, their scores, its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
+Needs the &#x60;write&#x60; scope. The run is gone from every read at once, and its outputs, their scores, its acceptances (1.38.0), its name, metadata and git are deleted. Deleting it again is 404. Its dataset can be deleted once no run that is not deleted uses it.
 
 ### Example
 
@@ -6627,6 +6785,154 @@ ApiResponse<[**GetTrace200Response**](GetTrace200Response.md)>
 | **traceId** | **String** |  | |
 | **project** | **String** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
 | **startUs** | **Long** | The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. | [optional] |
+
+
+
+## listAcceptances
+
+> ListAcceptances200Response listAcceptances(listAcceptancesRequest)
+
+The run&#39;s acceptances, newest first
+
+Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ListAcceptances200Response result = formyl.listAcceptances(runId, limit, cursor);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listAcceptances");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listAcceptancesRequest | [**APIlistAcceptancesRequest**](DefaultApi.md#APIlistAcceptancesRequest)|-|-|
+
+### Return type
+
+[**ListAcceptances200Response**](ListAcceptances200Response.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s acceptances. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+## listAcceptancesWithHttpInfo
+
+> ApiResponse<ListAcceptances200Response> listAcceptancesWithHttpInfo(listAcceptancesRequest)
+
+The run&#39;s acceptances, newest first
+
+Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ApiResponse<ListAcceptances200Response> response = formyl.listAcceptancesWithHttpInfo(runId, limit, cursor);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listAcceptances");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listAcceptancesRequest | [**APIlistAcceptancesRequest**](DefaultApi.md#APIlistAcceptancesRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**ListAcceptances200Response**](ListAcceptances200Response.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s acceptances. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+
+<a id="APIlistAcceptancesRequest"></a>
+## APIlistAcceptancesRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **limit** | **Long** |  | [optional] [default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
 
 
 

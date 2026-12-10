@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**ArchiveScorer**](DefaultAPI.md#ArchiveScorer) | **Post** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it
 [**CheckProviderKey**](DefaultAPI.md#CheckProviderKey) | **Post** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key
 [**CompleteOutputs**](DefaultAPI.md#CompleteOutputs) | **Put** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
+[**CreateAcceptance**](DefaultAPI.md#CreateAcceptance) | **Post** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 [**CreateApiKey**](DefaultAPI.md#CreateApiKey) | **Post** /v1/api-keys | Make an API key; the secret is shown once
 [**CreateDataset**](DefaultAPI.md#CreateDataset) | **Post** /v1/datasets | Make a dataset, with version 1, an empty draft
 [**CreateDatasetVersion**](DefaultAPI.md#CreateDatasetVersion) | **Post** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
@@ -49,6 +50,7 @@ Method | HTTP request | Description
 [**GetRun**](DefaultAPI.md#GetRun) | **Get** /v1/runs/{runId} | One run, with how many outputs it has
 [**GetSetup**](DefaultAPI.md#GetSetup) | **Get** /v1/setup | How far the workspace&#39;s setup has got
 [**GetTrace**](DefaultAPI.md#GetTrace) | **Get** /v1/traces/{traceId} | One trace, its summary and its spans as a tree
+[**ListAcceptances**](DefaultAPI.md#ListAcceptances) | **Get** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 [**ListApiKeys**](DefaultAPI.md#ListApiKeys) | **Get** /v1/api-keys | The workspace&#39;s API keys, never their secrets
 [**ListCases**](DefaultAPI.md#ListCases) | **Get** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
 [**ListConversations**](DefaultAPI.md#ListConversations) | **Get** /v1/conversations | The project&#39;s conversations in the window, latest activity first
@@ -501,6 +503,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CompleteOutputs200Response**](CompleteOutputs200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateAcceptance
+
+> Acceptance CreateAcceptance(ctx, runId).IdempotencyKey(idempotencyKey).NewAcceptance(newAcceptance).Execute()
+
+Record that a result of the run passed without being proven, and why
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	idempotencyKey := "idempotencyKey_example" // string | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+	newAcceptance := *openapiclient.NewNewAcceptance(openapiclient.AcceptanceWhy("accepted"), []openapiclient.AcceptanceFailure{*openapiclient.NewAcceptanceFailure("TODO", "Kind_example", "Text_example")}) // NewAcceptance | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.CreateAcceptance(context.Background(), runId).IdempotencyKey(idempotencyKey).NewAcceptance(newAcceptance).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateAcceptance``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateAcceptance`: Acceptance
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateAcceptance`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateAcceptanceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | 
+ **newAcceptance** | [**NewAcceptance**](NewAcceptance.md) |  | 
+
+### Return type
+
+[**Acceptance**](Acceptance.md)
 
 ### Authorization
 
@@ -3202,6 +3278,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**GetTrace200Response**](GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListAcceptances
+
+> ListAcceptances200Response ListAcceptances(ctx, runId).Limit(limit).Cursor(cursor).Execute()
+
+The run's acceptances, newest first
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	limit := int64(789) // int64 |  (optional) (default to 50)
+	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListAcceptances(context.Background(), runId).Limit(limit).Cursor(cursor).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListAcceptances``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListAcceptances`: ListAcceptances200Response
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListAcceptances`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListAcceptancesRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **limit** | **int64** |  | [default to 50]
+ **cursor** | **string** | The previous page&#39;s nextCursor. | 
+
+### Return type
+
+[**ListAcceptances200Response**](ListAcceptances200Response.md)
 
 ### Authorization
 

@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.37.0
+  version: 1.38.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -2746,9 +2746,9 @@ paths:
   /v1/runs/{runId}:
     delete:
       description: "Needs the `write` scope. The run is gone from every read at once,\
-        \ and its outputs, their scores, its name, metadata and git are deleted. Deleting\
-        \ it again is 404. Its dataset can be deleted once no run that is not deleted\
-        \ uses it."
+        \ and its outputs, their scores, its acceptances (1.38.0), its name, metadata\
+        \ and git are deleted. Deleting it again is 404. Its dataset can be deleted\
+        \ once no run that is not deleted uses it."
       operationId: deleteRun
       parameters:
       - explode: false
@@ -3539,6 +3539,224 @@ paths:
             \ key the run's version doesn't hold (`unknown_case`), or a trial past\
             \ the run's (`trial_out_of_range`)."
       summary: "Upload scores of completed outputs, all or none"
+  /v1/runs/{runId}/acceptances:
+    get:
+      description: "Needs the `read` scope. 1.38.0. Each result of the run that passed\
+        \ without being proven, and why, newest first. A page holds at most `limit`\
+        \ acceptances (default 50, at most 100), and fewer when their failures are\
+        \ large (about 8 MiB; always at least one); follow `nextCursor` until it is\
+        \ null. A run holds at most 100."
+      operationId: listAcceptances
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          format: int64
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: The previous page's nextCursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listAcceptances_200_response"
+          description: A page of the run's acceptances.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
+            \ names no workspace (`workspace_required`), or a key it makes names no\
+            \ project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
+            \ take a signed-in owner or an `admin` key an owner made); or the caller\
+            \ is an API key where the operation is a person's (`person_required`:\
+            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: "The run's acceptances, newest first"
+    post:
+      description: "Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why`\
+        \ says how it passed: `accepted` (a person accepted it with the `formyl: accept`\
+        \ label; `by` is `label` with their login), `exception` (an exception in the\
+        \ policy file let it pass; `by` is `exception` with the file's path and the\
+        \ exception's line), `no_baseline` (there was no baseline to compare against)\
+        \ or `warn_mode` (the policy file's mode is `warn`); `by` is null for the\
+        \ last two, and any other `by` is 400 `bad_request`. `failures` says what\
+        \ failed and was let pass: at most 200, each `text` at most 1,000 characters\
+        \ (UTF-16 code units). A key's record names the key (`keyId`). The first request\
+        \ with an `Idempotency-Key` records it, 201; one sent again with the same\
+        \ key on the same run answers that record, 200, and records nothing, whatever\
+        \ its body. A run holds at most 100 acceptances: past that, a new one is 409\
+        \ `too_many_acceptances`, while a repeat of a key already recorded still answers\
+        \ its record."
+      operationId: createAcceptance
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "Chosen by the client for each request it may send again (a UUID\
+          \ will do), printable ASCII. Keys are kept per run."
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          maxLength: 255
+          minLength: 1
+          pattern: "^[\\x21-\\x7e]+$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAcceptance"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Acceptance"
+          description: Recorded already under this key; the record.
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Acceptance"
+          description: Recorded.
+        "400":
+          content:
+            application/json:
+              example:
+                error: idempotency_key_required
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`: also a `by` that\
+            \ doesn't go with `why`, over 200 failures, or a `text` over 1,000 characters),\
+            \ or it has no `Idempotency-Key` (`idempotency_key_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
+            \ take a signed-in owner or an `admin` key an owner made); or the caller\
+            \ is an API key where the operation is a person's (`person_required`:\
+            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+        "409":
+          content:
+            application/json:
+              example:
+                error: too_many_acceptances
+                limit: 100
+              schema:
+                $ref: "#/components/schemas/AcceptanceLimit"
+          description: "The run holds 100 acceptances already (`too_many_acceptances`,\
+            \ with `limit`). Nothing was recorded."
+        "413":
+          content:
+            application/json:
+              example:
+                error: request_too_large
+                limit: 4194304
+              schema:
+                $ref: "#/components/schemas/RunLimit"
+          description: A body over 4 MiB (`request_too_large`).
+      summary: "Record that a result of the run passed without being proven, and why"
   /v1/comparisons:
     get:
       description: |-
@@ -8988,6 +9206,274 @@ components:
       - traceId
       - trial
       type: object
+    Acceptance:
+      description: "1.38.0. A result of the run that passed without being proven,\
+        \ and why: what `createAcceptance` recorded."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        why: accepted
+        by:
+          kind: label
+          login: login
+        pullRequest: {}
+        baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        failures:
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        createdAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        runId:
+          format: uuid
+          type: string
+        why:
+          $ref: "#/components/schemas/AcceptanceWhy"
+        by:
+          $ref: "#/components/schemas/Acceptance_by"
+        pullRequest:
+          allOf:
+          - $ref: "#/components/schemas/AcceptancePullRequest"
+          description: "The pull request and its head commit, when there is one."
+          nullable: true
+          type: object
+        baselineRunId:
+          description: "The run it was compared with, if any, in lowercase. The baseline\
+            \ run may since have been deleted."
+          format: uuid
+          nullable: true
+          type: string
+        failures:
+          description: What failed and was let pass.
+          items:
+            $ref: "#/components/schemas/AcceptanceFailure"
+          type: array
+        keyId:
+          description: The API key that recorded it; null when a person did.
+          format: uuid
+          nullable: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - baselineRunId
+      - by
+      - createdAt
+      - failures
+      - id
+      - keyId
+      - pullRequest
+      - runId
+      - why
+      type: object
+    NewAcceptance:
+      description: "1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest`\
+        \ and `baselineRunId` left out are null."
+      example:
+        why: accepted
+        by:
+          kind: label
+          login: login
+        pullRequest: {}
+        baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        failures:
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+        - target:
+            scorer: scorer
+          kind: worse
+          text: text
+      properties:
+        why:
+          $ref: "#/components/schemas/AcceptanceWhy"
+        by:
+          $ref: "#/components/schemas/NewAcceptance_by"
+        pullRequest:
+          allOf:
+          - $ref: "#/components/schemas/AcceptancePullRequest"
+          nullable: true
+          type: object
+        baselineRunId:
+          description: "Kept, and answered, in lowercase."
+          format: uuid
+          nullable: true
+          type: string
+        failures:
+          items:
+            $ref: "#/components/schemas/AcceptanceFailure"
+          maxItems: 200
+          type: array
+      required:
+      - failures
+      - why
+      type: object
+    AcceptanceLimit:
+      description: 1.38.0. createAcceptance's refusal on a run that holds the most
+        acceptances it may.
+      example:
+        error: too_many_acceptances
+        limit: 0
+      properties:
+        error:
+          enum:
+          - too_many_acceptances
+          type: string
+        limit:
+          description: The most acceptances a run holds.
+          format: int64
+          type: integer
+      required:
+      - error
+      - limit
+      type: object
+    AcceptanceWhy:
+      description: "How it passed: accepted with the label, passed by an exception\
+        \ in the policy file, no baseline to compare against, or the policy file's\
+        \ warn mode."
+      enum:
+      - accepted
+      - exception
+      - no_baseline
+      - warn_mode
+      type: string
+    AcceptanceByLabel:
+      example:
+        kind: label
+        login: login
+      properties:
+        kind:
+          enum:
+          - label
+          type: string
+        login:
+          description: "The GitHub login that added the label, as sent."
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+      - kind
+      - login
+      type: object
+    AcceptanceByException:
+      properties:
+        kind:
+          enum:
+          - exception
+          type: string
+        path:
+          description: The policy file's path.
+          maxLength: 1000
+          minLength: 1
+          type: string
+        line:
+          description: "The exception's line in the file, when known."
+          format: int64
+          minimum: 1
+          nullable: true
+          type: integer
+      required:
+      - kind
+      - line
+      - path
+      type: object
+    AcceptancePullRequest:
+      properties:
+        repository:
+          description: '`owner/name`.'
+          maxLength: 200
+          minLength: 1
+          type: string
+        number:
+          format: int64
+          maximum: 2147483647
+          minimum: 1
+          type: integer
+        headSha:
+          description: The pull request's head commit.
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+      - headSha
+      - number
+      - repository
+      type: object
+    AcceptanceFailure:
+      example:
+        target:
+          scorer: scorer
+        kind: worse
+        text: text
+      properties:
+        target:
+          $ref: "#/components/schemas/AcceptanceFailure_target"
+        kind:
+          enum:
+          - worse
+          - missing
+          - not_judged
+          - no_error_rate
+          - not_proven
+          - expired
+          - unsent
+          - no_baseline
+          type: string
+        text:
+          description: "The failure's line, at most 1,000 characters (UTF-16 code\
+            \ units)."
+          maxLength: 1000
+          type: string
+      required:
+      - kind
+      - target
+      - text
+      type: object
+    AcceptanceScorer:
+      example:
+        scorer: scorer
+      properties:
+        scorer:
+          description: "The scorer's name, as the check named it."
+          maxLength: 1000
+          minLength: 1
+          type: string
+      required:
+      - scorer
+      type: object
+    AcceptanceMetric:
+      properties:
+        metric:
+          description: The metric's name.
+          maxLength: 1000
+          minLength: 1
+          type: string
+      required:
+      - metric
+      type: object
     RunLimit:
       example:
         error: config_too_large
@@ -13325,6 +13811,60 @@ components:
       required:
       - scores
       type: object
+    listAcceptances_200_response:
+      example:
+        acceptances:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          why: accepted
+          by:
+            kind: label
+            login: login
+          pullRequest: {}
+          baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          failures:
+          - target:
+              scorer: scorer
+            kind: worse
+            text: text
+          - target:
+              scorer: scorer
+            kind: worse
+            text: text
+          keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          why: accepted
+          by:
+            kind: label
+            login: login
+          pullRequest: {}
+          baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          failures:
+          - target:
+              scorer: scorer
+            kind: worse
+            text: text
+          - target:
+              scorer: scorer
+            kind: worse
+            text: text
+          keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        nextCursor: nextCursor
+      properties:
+        acceptances:
+          items:
+            $ref: "#/components/schemas/Acceptance"
+          type: array
+        nextCursor:
+          nullable: true
+          type: string
+      required:
+      - acceptances
+      - nextCursor
+      type: object
     listPairings_200_response:
       example:
         pairings:
@@ -14151,6 +14691,26 @@ components:
       - errors
       - total
       type: object
+    Acceptance_by:
+      description: "Who or what let it pass: the label's login, or the policy file's\
+        \ exception; null for `no_baseline` and `warn_mode`."
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AcceptanceByLabel"
+      - $ref: "#/components/schemas/AcceptanceByException"
+    NewAcceptance_by:
+      description: "`label` for `accepted`, `exception` for `exception`, null otherwise."
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AcceptanceByLabel"
+      - $ref: "#/components/schemas/AcceptanceByException"
+    AcceptanceFailure_target:
+      description: The scorer or metric that failed; null for a failure of the whole
+        check.
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AcceptanceScorer"
+      - $ref: "#/components/schemas/AcceptanceMetric"
     OutputsRefused_outputs_inner:
       example:
         caseKey: caseKey
