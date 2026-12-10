@@ -405,7 +405,7 @@ try {
 
 ## `createAcceptance()`
 
-> `createAcceptance($run_id, $idempotency_key, $new_acceptance): \Formyl\Model\Acceptance`
+> `createAcceptance($run_id, $idempotency_key, $acceptance_input): \Formyl\Model\Acceptance`
 
 Record that a result of the run passed without being proven, and why
 
@@ -420,10 +420,10 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $client = Formyl\Client::fromEnv();
 $run_id = 'run_id_example'; // string
 $idempotency_key = 'idempotency_key_example'; // string | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-$new_acceptance = new \Formyl\Model\NewAcceptance(); // \Formyl\Model\NewAcceptance
+$acceptance_input = new \Formyl\Model\AcceptanceInput(); // \Formyl\Model\AcceptanceInput
 
 try {
-    $result = $client->createAcceptance($run_id, $idempotency_key, $new_acceptance);
+    $result = $client->createAcceptance($run_id, $idempotency_key, $acceptance_input);
     print_r($result);
 } catch (Formyl\ApiException $e) {
     // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
@@ -439,7 +439,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **run_id** | **string**|  | |
 | **idempotency_key** | **string**| Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
-| **new_acceptance** | [**\Formyl\Model\NewAcceptance**](../Model/NewAcceptance.md)|  | |
+| **acceptance_input** | [**\Formyl\Model\AcceptanceInput**](../Model/AcceptanceInput.md)|  | |
 
 ### Return type
 

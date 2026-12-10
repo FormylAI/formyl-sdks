@@ -5,6 +5,8 @@ docs/AcceptanceByException.md
 docs/AcceptanceByLabel.md
 docs/AcceptanceFailure.md
 docs/AcceptanceFailureTarget.md
+docs/AcceptanceInput.md
+docs/AcceptanceInputBy.md
 docs/AcceptanceLimit.md
 docs/AcceptanceMetric.md
 docs/AcceptancePullRequest.md
@@ -94,8 +96,6 @@ docs/ModelBreakdown.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
-docs/NewAcceptance.md
-docs/NewAcceptanceBy.md
 docs/NewCase.md
 docs/NewPromptVersion.md
 docs/NewProviderKey.md
@@ -217,6 +217,8 @@ src/models/acceptance_by_exception.rs
 src/models/acceptance_by_label.rs
 src/models/acceptance_failure.rs
 src/models/acceptance_failure_target.rs
+src/models/acceptance_input.rs
+src/models/acceptance_input_by.rs
 src/models/acceptance_limit.rs
 src/models/acceptance_metric.rs
 src/models/acceptance_pull_request.rs
@@ -306,8 +308,6 @@ src/models/model_breakdown.rs
 src/models/model_price.rs
 src/models/model_totals.rs
 src/models/model_usage.rs
-src/models/new_acceptance.rs
-src/models/new_acceptance_by.rs
 src/models/new_case.rs
 src/models/new_prompt_version.rs
 src/models/new_provider_key.rs

@@ -30,10 +30,10 @@ namespace Formyl.Model
     /// <summary>
     /// 1.38.0. An acceptance, as &#x60;createAcceptance&#x60; takes it. &#x60;by&#x60;, &#x60;pullRequest&#x60; and &#x60;baselineRunId&#x60; left out are null.
     /// </summary>
-    public partial class NewAcceptance : IValidatableObject
+    public partial class AcceptanceInput : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="NewAcceptance" /> class.
+        /// Initializes a new instance of the <see cref="AcceptanceInput" /> class.
         /// </summary>
         /// <param name="why">why</param>
         /// <param name="failures">failures</param>
@@ -41,7 +41,7 @@ namespace Formyl.Model
         /// <param name="pullRequest">pullRequest</param>
         /// <param name="baselineRunId">Kept, and answered, in lowercase.</param>
         [JsonConstructor]
-        public NewAcceptance(AcceptanceWhy why, List<AcceptanceFailure> failures, Option<NewAcceptanceBy?> by = default, Option<AcceptancePullRequest?> pullRequest = default, Option<Guid?> baselineRunId = default)
+        public AcceptanceInput(AcceptanceWhy why, List<AcceptanceFailure> failures, Option<AcceptanceInputBy?> by = default, Option<AcceptancePullRequest?> pullRequest = default, Option<Guid?> baselineRunId = default)
         {
             Why = why;
             Failures = failures;
@@ -70,13 +70,13 @@ namespace Formyl.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<NewAcceptanceBy?> ByOption { get; private set; }
+        public Option<AcceptanceInputBy?> ByOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets By
         /// </summary>
         [JsonPropertyName("by")]
-        public NewAcceptanceBy? By { get { return this.ByOption.Value; } set { this.ByOption = new(value); } }
+        public AcceptanceInputBy? By { get { return this.ByOption.Value; } set { this.ByOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of PullRequest
@@ -112,7 +112,7 @@ namespace Formyl.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class NewAcceptance {\n");
+            sb.Append("class AcceptanceInput {\n");
             sb.Append("  Why: ").Append(Why).Append("\n");
             sb.Append("  Failures: ").Append(Failures).Append("\n");
             sb.Append("  By: ").Append(By).Append("\n");
@@ -134,29 +134,29 @@ namespace Formyl.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="NewAcceptance" />
+    /// A Json converter for type <see cref="AcceptanceInput" />
     /// </summary>
-    public partial class NewAcceptanceJsonConverter : JsonConverter<NewAcceptance>
+    public partial class AcceptanceInputJsonConverter : JsonConverter<AcceptanceInput>
     {
         partial void OnCreated();
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="NewAcceptanceJsonConverter" /> class.
+        /// Initializes a new instance of the <see cref="AcceptanceInputJsonConverter" /> class.
         /// </summary>
-        public NewAcceptanceJsonConverter()
+        public AcceptanceInputJsonConverter()
         {
             OnCreated();
         }
 
         /// <summary>
-        /// Deserializes json to <see cref="NewAcceptance" />
+        /// Deserializes json to <see cref="AcceptanceInput" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override NewAcceptance Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override AcceptanceInput Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -167,7 +167,7 @@ namespace Formyl.Model
 
             Option<AcceptanceWhy?> why = default;
             Option<List<AcceptanceFailure>?> failures = default;
-            Option<NewAcceptanceBy?> by = default;
+            Option<AcceptanceInputBy?> by = default;
             Option<AcceptancePullRequest?> pullRequest = default;
             Option<Guid?> baselineRunId = default;
 
@@ -193,7 +193,7 @@ namespace Formyl.Model
                             failures = new Option<List<AcceptanceFailure>?>(JsonSerializer.Deserialize<List<AcceptanceFailure>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "by":
-                            by = new Option<NewAcceptanceBy?>(JsonSerializer.Deserialize<NewAcceptanceBy>(ref utf8JsonReader, jsonSerializerOptions));
+                            by = new Option<AcceptanceInputBy?>(JsonSerializer.Deserialize<AcceptanceInputBy>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "pullRequest":
                             pullRequest = new Option<AcceptancePullRequest?>(JsonSerializer.Deserialize<AcceptancePullRequest>(ref utf8JsonReader, jsonSerializerOptions));
@@ -208,66 +208,66 @@ namespace Formyl.Model
             }
 
             if (!why.IsSet)
-                throw new JsonException("Property is required for class NewAcceptance: why.");
+                throw new JsonException("Property is required for class AcceptanceInput: why.");
 
             if (!failures.IsSet)
-                throw new JsonException("Property is required for class NewAcceptance: failures.");
+                throw new JsonException("Property is required for class AcceptanceInput: failures.");
 
             if (why.IsSet && why.Value == null)
-                throw new JsonException("Property is not nullable for class NewAcceptance: why.");
+                throw new JsonException("Property is not nullable for class AcceptanceInput: why.");
 
             if (failures.IsSet && failures.Value == null)
-                throw new JsonException("Property is not nullable for class NewAcceptance: failures.");
+                throw new JsonException("Property is not nullable for class AcceptanceInput: failures.");
 
-            return new NewAcceptance(why.Value!.Value!, failures.Value!, by, pullRequest, baselineRunId);
+            return new AcceptanceInput(why.Value!.Value!, failures.Value!, by, pullRequest, baselineRunId);
         }
 
         /// <summary>
-        /// Serializes a <see cref="NewAcceptance" />
+        /// Serializes a <see cref="AcceptanceInput" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="jsonSerializerOptions"></param>
-        public override void Write(Utf8JsonWriter writer, NewAcceptance newAcceptance, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, AcceptanceInput acceptanceInput, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            WriteProperties(writer, newAcceptance, jsonSerializerOptions);
+            WriteProperties(writer, acceptanceInput, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="NewAcceptance" />
+        /// Serializes the properties of <see cref="AcceptanceInput" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="jsonSerializerOptions"></param>
-        public void WriteProperties(Utf8JsonWriter writer, NewAcceptance newAcceptance, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, AcceptanceInput acceptanceInput, JsonSerializerOptions jsonSerializerOptions)
         {
-            var whyRawValue = AcceptanceWhyValueConverter.ToJsonValue(newAcceptance.Why);
+            var whyRawValue = AcceptanceWhyValueConverter.ToJsonValue(acceptanceInput.Why);
             writer.WriteString("why", whyRawValue);
 
             writer.WritePropertyName("failures");
-            JsonSerializer.Serialize(writer, newAcceptance.Failures, jsonSerializerOptions);
-            if (newAcceptance.ByOption.IsSet)
-                if (newAcceptance.ByOption.Value != null)
+            JsonSerializer.Serialize(writer, acceptanceInput.Failures, jsonSerializerOptions);
+            if (acceptanceInput.ByOption.IsSet)
+                if (acceptanceInput.ByOption.Value != null)
                 {
                     writer.WritePropertyName("by");
-                    JsonSerializer.Serialize(writer, newAcceptance.By, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, acceptanceInput.By, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("by");
-            if (newAcceptance.PullRequestOption.IsSet)
-                if (newAcceptance.PullRequestOption.Value != null)
+            if (acceptanceInput.PullRequestOption.IsSet)
+                if (acceptanceInput.PullRequestOption.Value != null)
                 {
                     writer.WritePropertyName("pullRequest");
-                    JsonSerializer.Serialize(writer, newAcceptance.PullRequest, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, acceptanceInput.PullRequest, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("pullRequest");
-            if (newAcceptance.BaselineRunIdOption.IsSet)
-                if (newAcceptance.BaselineRunIdOption.Value != null)
-                    writer.WriteString("baselineRunId", newAcceptance.BaselineRunIdOption.Value!.Value);
+            if (acceptanceInput.BaselineRunIdOption.IsSet)
+                if (acceptanceInput.BaselineRunIdOption.Value != null)
+                    writer.WriteString("baselineRunId", acceptanceInput.BaselineRunIdOption.Value!.Value);
                 else
                     writer.WriteNull("baselineRunId");
         }

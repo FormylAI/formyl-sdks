@@ -2628,16 +2628,16 @@ class DefaultApi
      *
      * @param  string $run_id run_id (required)
      * @param  string $idempotency_key Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-     * @param  \Formyl\Model\NewAcceptance $new_acceptance new_acceptance (required)
+     * @param  \Formyl\Model\AcceptanceInput $acceptance_input acceptance_input (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createAcceptance'] to see the possible values for this operation
      *
      * @throws \Formyl\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
      * @return \Formyl\Model\Acceptance|\Formyl\Model\Acceptance|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\AcceptanceLimit|\Formyl\Model\RunLimit
      */
-    public function createAcceptance($run_id, $idempotency_key, $new_acceptance, string $contentType = self::contentTypes['createAcceptance'][0])
+    public function createAcceptance($run_id, $idempotency_key, $acceptance_input, string $contentType = self::contentTypes['createAcceptance'][0])
     {
-        list($response) = $this->createAcceptanceWithHttpInfo($run_id, $idempotency_key, $new_acceptance, $contentType);
+        list($response) = $this->createAcceptanceWithHttpInfo($run_id, $idempotency_key, $acceptance_input, $contentType);
         return $response;
     }
 
@@ -2648,16 +2648,16 @@ class DefaultApi
      *
      * @param  string $run_id (required)
      * @param  string $idempotency_key Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-     * @param  \Formyl\Model\NewAcceptance $new_acceptance (required)
+     * @param  \Formyl\Model\AcceptanceInput $acceptance_input (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createAcceptance'] to see the possible values for this operation
      *
      * @throws \Formyl\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
      * @return array of \Formyl\Model\Acceptance|\Formyl\Model\Acceptance|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\ErrorBody|\Formyl\Model\AcceptanceLimit|\Formyl\Model\RunLimit, HTTP status code, HTTP response headers (array of strings)
      */
-    public function createAcceptanceWithHttpInfo($run_id, $idempotency_key, $new_acceptance, string $contentType = self::contentTypes['createAcceptance'][0])
+    public function createAcceptanceWithHttpInfo($run_id, $idempotency_key, $acceptance_input, string $contentType = self::contentTypes['createAcceptance'][0])
     {
-        $request = $this->createAcceptanceRequest($run_id, $idempotency_key, $new_acceptance, $contentType);
+        $request = $this->createAcceptanceRequest($run_id, $idempotency_key, $acceptance_input, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -2834,15 +2834,15 @@ class DefaultApi
      *
      * @param  string $run_id (required)
      * @param  string $idempotency_key Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-     * @param  \Formyl\Model\NewAcceptance $new_acceptance (required)
+     * @param  \Formyl\Model\AcceptanceInput $acceptance_input (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createAcceptance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createAcceptanceAsync($run_id, $idempotency_key, $new_acceptance, string $contentType = self::contentTypes['createAcceptance'][0])
+    public function createAcceptanceAsync($run_id, $idempotency_key, $acceptance_input, string $contentType = self::contentTypes['createAcceptance'][0])
     {
-        return $this->createAcceptanceAsyncWithHttpInfo($run_id, $idempotency_key, $new_acceptance, $contentType)
+        return $this->createAcceptanceAsyncWithHttpInfo($run_id, $idempotency_key, $acceptance_input, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -2857,16 +2857,16 @@ class DefaultApi
      *
      * @param  string $run_id (required)
      * @param  string $idempotency_key Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-     * @param  \Formyl\Model\NewAcceptance $new_acceptance (required)
+     * @param  \Formyl\Model\AcceptanceInput $acceptance_input (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createAcceptance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createAcceptanceAsyncWithHttpInfo($run_id, $idempotency_key, $new_acceptance, string $contentType = self::contentTypes['createAcceptance'][0])
+    public function createAcceptanceAsyncWithHttpInfo($run_id, $idempotency_key, $acceptance_input, string $contentType = self::contentTypes['createAcceptance'][0])
     {
         $returnType = '\Formyl\Model\Acceptance';
-        $request = $this->createAcceptanceRequest($run_id, $idempotency_key, $new_acceptance, $contentType);
+        $request = $this->createAcceptanceRequest($run_id, $idempotency_key, $acceptance_input, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -2917,13 +2917,13 @@ class DefaultApi
      *
      * @param  string $run_id (required)
      * @param  string $idempotency_key Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-     * @param  \Formyl\Model\NewAcceptance $new_acceptance (required)
+     * @param  \Formyl\Model\AcceptanceInput $acceptance_input (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createAcceptance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function createAcceptanceRequest($run_id, $idempotency_key, $new_acceptance, string $contentType = self::contentTypes['createAcceptance'][0])
+    public function createAcceptanceRequest($run_id, $idempotency_key, $acceptance_input, string $contentType = self::contentTypes['createAcceptance'][0])
     {
 
         // verify the required parameter 'run_id' is set
@@ -2949,10 +2949,10 @@ class DefaultApi
             throw new \InvalidArgumentException("invalid value for \"idempotency_key\" when calling DefaultApi.createAcceptance, must conform to the pattern /^[\\x21-\\x7e]+$/.");
         }
         
-        // verify the required parameter 'new_acceptance' is set
-        if ($new_acceptance === null || (is_array($new_acceptance) && count($new_acceptance) === 0)) {
+        // verify the required parameter 'acceptance_input' is set
+        if ($acceptance_input === null || (is_array($acceptance_input) && count($acceptance_input) === 0)) {
             throw new \InvalidArgumentException(
-                'Missing the required parameter $new_acceptance when calling createAcceptance'
+                'Missing the required parameter $acceptance_input when calling createAcceptance'
             );
         }
 
@@ -2987,16 +2987,16 @@ class DefaultApi
         );
 
         // for model (json/xml)
-        if (isset($new_acceptance)) {
+        if (isset($acceptance_input)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
                 try {
-                    $httpBody = json_encode(ObjectSerializer::sanitizeForSerialization($new_acceptance), JSON_THROW_ON_ERROR);
+                    $httpBody = json_encode(ObjectSerializer::sanitizeForSerialization($acceptance_input), JSON_THROW_ON_ERROR);
                 } catch (\JsonException $e) {
                     throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
                 }
             } else {
-                $httpBody = $new_acceptance;
+                $httpBody = $acceptance_input;
             }
         } elseif (count($formParams) > 0) {
             if ($multipart) {

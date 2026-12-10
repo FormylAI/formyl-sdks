@@ -520,7 +520,7 @@ Name | Type | Description  | Notes
 
 ## CreateAcceptance
 
-> Acceptance CreateAcceptance(ctx, runId).IdempotencyKey(idempotencyKey).NewAcceptance(newAcceptance).Execute()
+> Acceptance CreateAcceptance(ctx, runId).IdempotencyKey(idempotencyKey).AcceptanceInput(acceptanceInput).Execute()
 
 Record that a result of the run passed without being proven, and why
 
@@ -541,11 +541,11 @@ import (
 func main() {
 	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
 	idempotencyKey := "idempotencyKey_example" // string | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-	newAcceptance := *openapiclient.NewNewAcceptance(openapiclient.AcceptanceWhy("accepted"), []openapiclient.AcceptanceFailure{*openapiclient.NewAcceptanceFailure("TODO", "Kind_example", "Text_example")}) // NewAcceptance | 
+	acceptanceInput := *openapiclient.NewAcceptanceInput(openapiclient.AcceptanceWhy("accepted"), []openapiclient.AcceptanceFailure{*openapiclient.NewAcceptanceFailure("TODO", "Kind_example", "Text_example")}) // AcceptanceInput | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.CreateAcceptance(context.Background(), runId).IdempotencyKey(idempotencyKey).NewAcceptance(newAcceptance).Execute()
+	resp, r, err := apiClient.DefaultAPI.CreateAcceptance(context.Background(), runId).IdempotencyKey(idempotencyKey).AcceptanceInput(acceptanceInput).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateAcceptance``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -572,7 +572,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | 
- **newAcceptance** | [**NewAcceptance**](NewAcceptance.md) |  | 
+ **acceptanceInput** | [**AcceptanceInput**](AcceptanceInput.md) |  | 
 
 ### Return type
 

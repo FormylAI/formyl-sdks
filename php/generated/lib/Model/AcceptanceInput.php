@@ -1,6 +1,6 @@
 <?php
 /**
- * NewAcceptance
+ * AcceptanceInput
  *
  * PHP version 8.1
  *
@@ -33,7 +33,7 @@ use \ArrayAccess;
 use \Formyl\ObjectSerializer;
 
 /**
- * NewAcceptance Class Doc Comment
+ * AcceptanceInput Class Doc Comment
  *
  * @category Class
  * @description 1.38.0. An acceptance, as &#x60;createAcceptance&#x60; takes it. &#x60;by&#x60;, &#x60;pullRequest&#x60; and &#x60;baselineRunId&#x60; left out are null.
@@ -42,7 +42,7 @@ use \Formyl\ObjectSerializer;
  * @link     https://openapi-generator.tech
  * @implements \ArrayAccess<string, mixed>
  */
-class NewAcceptance implements ModelInterface, ArrayAccess, \JsonSerializable
+class AcceptanceInput implements ModelInterface, ArrayAccess, \JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class NewAcceptance implements ModelInterface, ArrayAccess, \JsonSerializable
      *
      * @var string
      */
-    protected static $openAPIModelName = 'NewAcceptance';
+    protected static $openAPIModelName = 'AcceptanceInput';
 
     /**
      * Array of property to type mappings. Used for (de)serialization
@@ -60,7 +60,7 @@ class NewAcceptance implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $openAPITypes = [
         'why' => '\Formyl\Model\AcceptanceWhy',
-        'by' => '\Formyl\Model\NewAcceptanceBy',
+        'by' => '\Formyl\Model\AcceptanceInputBy',
         'pull_request' => '\Formyl\Model\AcceptancePullRequest',
         'baseline_run_id' => 'string',
         'failures' => '\Formyl\Model\AcceptanceFailure[]'
@@ -359,7 +359,7 @@ class NewAcceptance implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets by
      *
-     * @return \Formyl\Model\NewAcceptanceBy|null
+     * @return \Formyl\Model\AcceptanceInputBy|null
      */
     public function getBy()
     {
@@ -369,7 +369,7 @@ class NewAcceptance implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets by
      *
-     * @param \Formyl\Model\NewAcceptanceBy|null $by by
+     * @param \Formyl\Model\AcceptanceInputBy|null $by by
      *
      * @return self
      */

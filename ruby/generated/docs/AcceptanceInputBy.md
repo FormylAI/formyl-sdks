@@ -1,4 +1,4 @@
-# Formyl::NewAcceptanceBy
+# Formyl::AcceptanceInputBy
 
 ## Class instance methods
 
@@ -11,7 +11,7 @@ Returns the list of classes defined in oneOf.
 ```ruby
 require 'formyl'
 
-Formyl::NewAcceptanceBy.openapi_one_of
+Formyl::AcceptanceInputBy.openapi_one_of
 # =>
 # [
 #   :'AcceptanceByException',
@@ -29,7 +29,7 @@ type `data` matches, cast into it, or `nil` if it matches none.
 ```ruby
 require 'formyl'
 
-Formyl::NewAcceptanceBy.build(nil)
+Formyl::AcceptanceInputBy.build(nil)
 # => nil
 ```
 

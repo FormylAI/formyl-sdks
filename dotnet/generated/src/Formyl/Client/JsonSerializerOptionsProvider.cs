@@ -56,6 +56,8 @@ namespace Formyl.Client
             options.Converters.Add(new AcceptanceByLabelJsonConverter());
             options.Converters.Add(new AcceptanceFailureJsonConverter());
             options.Converters.Add(new AcceptanceFailureTargetJsonConverter());
+            options.Converters.Add(new AcceptanceInputJsonConverter());
+            options.Converters.Add(new AcceptanceInputByJsonConverter());
             options.Converters.Add(new AcceptanceLimitJsonConverter());
             options.Converters.Add(new AcceptanceMetricJsonConverter());
             options.Converters.Add(new AcceptancePullRequestJsonConverter());
@@ -147,8 +149,6 @@ namespace Formyl.Client
             options.Converters.Add(new ModelPriceJsonConverter());
             options.Converters.Add(new ModelTotalsJsonConverter());
             options.Converters.Add(new ModelUsageJsonConverter());
-            options.Converters.Add(new NewAcceptanceJsonConverter());
-            options.Converters.Add(new NewAcceptanceByJsonConverter());
             options.Converters.Add(new NewCaseJsonConverter());
             options.Converters.Add(new NewPromptVersionJsonConverter());
             options.Converters.Add(new NewProviderKeyJsonConverter());

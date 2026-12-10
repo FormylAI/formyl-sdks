@@ -271,7 +271,7 @@ Name | Type | Description  | Required | Notes
 
 ## create_acceptance
 
-> models::Acceptance create_acceptance(run_id, idempotency_key, new_acceptance)
+> models::Acceptance create_acceptance(run_id, idempotency_key, acceptance_input)
 Record that a result of the run passed without being proven, and why
 
 Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why` says how it passed: `accepted` (a person accepted it with the `formyl: accept` label; `by` is `label` with their login), `exception` (an exception in the policy file let it pass; `by` is `exception` with the file's path and the exception's line), `no_baseline` (there was no baseline to compare against) or `warn_mode` (the policy file's mode is `warn`); `by` is null for the last two, and any other `by` is 400 `bad_request`. `failures` says what failed and was let pass: at most 200, each `text` at most 1,000 characters (UTF-16 code units). A key's record names the key (`keyId`). The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 `too_many_acceptances`, while a repeat of a key already recorded still answers its record.
@@ -283,7 +283,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **run_id** | **uuid::Uuid** |  | [required] |
 **idempotency_key** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | [required] |
-**new_acceptance** | [**NewAcceptance**](NewAcceptance.md) |  | [required] |
+**acceptance_input** | [**AcceptanceInput**](AcceptanceInput.md) |  | [required] |
 
 ### Return type
 

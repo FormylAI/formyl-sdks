@@ -17,29 +17,29 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// NewAcceptanceBy - `label` for `accepted`, `exception` for `exception`, null otherwise.
-type NewAcceptanceBy struct {
+// AcceptanceInputBy - `label` for `accepted`, `exception` for `exception`, null otherwise.
+type AcceptanceInputBy struct {
 	AcceptanceByException *AcceptanceByException
 	AcceptanceByLabel *AcceptanceByLabel
 }
 
-// AcceptanceByExceptionAsNewAcceptanceBy is a convenience function that returns AcceptanceByException wrapped in NewAcceptanceBy
-func AcceptanceByExceptionAsNewAcceptanceBy(v *AcceptanceByException) NewAcceptanceBy {
-	return NewAcceptanceBy{
+// AcceptanceByExceptionAsAcceptanceInputBy is a convenience function that returns AcceptanceByException wrapped in AcceptanceInputBy
+func AcceptanceByExceptionAsAcceptanceInputBy(v *AcceptanceByException) AcceptanceInputBy {
+	return AcceptanceInputBy{
 		AcceptanceByException: v,
 	}
 }
 
-// AcceptanceByLabelAsNewAcceptanceBy is a convenience function that returns AcceptanceByLabel wrapped in NewAcceptanceBy
-func AcceptanceByLabelAsNewAcceptanceBy(v *AcceptanceByLabel) NewAcceptanceBy {
-	return NewAcceptanceBy{
+// AcceptanceByLabelAsAcceptanceInputBy is a convenience function that returns AcceptanceByLabel wrapped in AcceptanceInputBy
+func AcceptanceByLabelAsAcceptanceInputBy(v *AcceptanceByLabel) AcceptanceInputBy {
+	return AcceptanceInputBy{
 		AcceptanceByLabel: v,
 	}
 }
 
 
 // Unmarshal JSON data into one of the pointers in the struct
-func (dst *NewAcceptanceBy) UnmarshalJSON(data []byte) error {
+func (dst *AcceptanceInputBy) UnmarshalJSON(data []byte) error {
 	var err error
 	// this object is nullable so check if the payload is null or empty string
 	if string(data) == "" || string(data) == "{}" {
@@ -86,20 +86,20 @@ func (dst *NewAcceptanceBy) UnmarshalJSON(data []byte) error {
 		dst.AcceptanceByException = nil
 		dst.AcceptanceByLabel = nil
 
-		return fmt.Errorf("data matches more than one schema in oneOf(NewAcceptanceBy)")
+		return fmt.Errorf("data matches more than one schema in oneOf(AcceptanceInputBy)")
 	} else if match == 1 {
 		return nil // exactly one match
 	} else { // no match
 		if err != nil {
-			return fmt.Errorf("data failed to match schemas in oneOf(NewAcceptanceBy): %v", err)
+			return fmt.Errorf("data failed to match schemas in oneOf(AcceptanceInputBy): %v", err)
 		}
 
-		return fmt.Errorf("data failed to match schemas in oneOf(NewAcceptanceBy)")
+		return fmt.Errorf("data failed to match schemas in oneOf(AcceptanceInputBy)")
 	}
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
-func (src NewAcceptanceBy) MarshalJSON() ([]byte, error) {
+func (src AcceptanceInputBy) MarshalJSON() ([]byte, error) {
 	if src.AcceptanceByException != nil {
 		return json.Marshal(&src.AcceptanceByException)
 	}
@@ -112,7 +112,7 @@ func (src NewAcceptanceBy) MarshalJSON() ([]byte, error) {
 }
 
 // Get the actual instance
-func (obj *NewAcceptanceBy) GetActualInstance() (interface{}) {
+func (obj *AcceptanceInputBy) GetActualInstance() (interface{}) {
 	if obj == nil {
 		return nil
 	}
@@ -129,7 +129,7 @@ func (obj *NewAcceptanceBy) GetActualInstance() (interface{}) {
 }
 
 // Get the actual instance value
-func (obj NewAcceptanceBy) GetActualInstanceValue() (interface{}) {
+func (obj AcceptanceInputBy) GetActualInstanceValue() (interface{}) {
 	if obj.AcceptanceByException != nil {
 		return *obj.AcceptanceByException
 	}
@@ -142,38 +142,38 @@ func (obj NewAcceptanceBy) GetActualInstanceValue() (interface{}) {
 	return nil
 }
 
-type NullableNewAcceptanceBy struct {
-	value *NewAcceptanceBy
+type NullableAcceptanceInputBy struct {
+	value *AcceptanceInputBy
 	isSet bool
 }
 
-func (v NullableNewAcceptanceBy) Get() *NewAcceptanceBy {
+func (v NullableAcceptanceInputBy) Get() *AcceptanceInputBy {
 	return v.value
 }
 
-func (v *NullableNewAcceptanceBy) Set(val *NewAcceptanceBy) {
+func (v *NullableAcceptanceInputBy) Set(val *AcceptanceInputBy) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableNewAcceptanceBy) IsSet() bool {
+func (v NullableAcceptanceInputBy) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableNewAcceptanceBy) Unset() {
+func (v *NullableAcceptanceInputBy) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableNewAcceptanceBy(val *NewAcceptanceBy) *NullableNewAcceptanceBy {
-	return &NullableNewAcceptanceBy{value: val, isSet: true}
+func NewNullableAcceptanceInputBy(val *AcceptanceInputBy) *NullableAcceptanceInputBy {
+	return &NullableAcceptanceInputBy{value: val, isSet: true}
 }
 
-func (v NullableNewAcceptanceBy) MarshalJSON() ([]byte, error) {
+func (v NullableAcceptanceInputBy) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableNewAcceptanceBy) UnmarshalJSON(src []byte) error {
+func (v *NullableAcceptanceInputBy) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

@@ -3673,7 +3673,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NewAcceptance"
+              $ref: "#/components/schemas/AcceptanceInput"
         required: true
       responses:
         "200":
@@ -9276,7 +9276,7 @@ components:
       - runId
       - why
       type: object
-    NewAcceptance:
+    AcceptanceInput:
       description: "1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest`\
         \ and `baselineRunId` left out are null."
       example:
@@ -9311,7 +9311,7 @@ components:
         why:
           $ref: "#/components/schemas/AcceptanceWhy"
         by:
-          $ref: "#/components/schemas/NewAcceptance_by"
+          $ref: "#/components/schemas/AcceptanceInput_by"
         pullRequest:
           allOf:
           - $ref: "#/components/schemas/AcceptancePullRequest"
@@ -14698,7 +14698,7 @@ components:
       oneOf:
       - $ref: "#/components/schemas/AcceptanceByLabel"
       - $ref: "#/components/schemas/AcceptanceByException"
-    NewAcceptance_by:
+    AcceptanceInput_by:
       description: "`label` for `accepted`, `exception` for `exception`, null otherwise."
       nullable: true
       oneOf:

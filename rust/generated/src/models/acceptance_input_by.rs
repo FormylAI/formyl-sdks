@@ -11,16 +11,16 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// NewAcceptanceBy : `label` for `accepted`, `exception` for `exception`, null otherwise.
+/// AcceptanceInputBy : `label` for `accepted`, `exception` for `exception`, null otherwise.
 /// `label` for `accepted`, `exception` for `exception`, null otherwise.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum NewAcceptanceBy {
+pub enum AcceptanceInputBy {
     AcceptanceByLabel(models::AcceptanceByLabel),
     AcceptanceByException(models::AcceptanceByException),
 }
 
-impl Default for NewAcceptanceBy {
+impl Default for AcceptanceInputBy {
     fn default() -> Self {
         Self::AcceptanceByLabel(Default::default())
     }

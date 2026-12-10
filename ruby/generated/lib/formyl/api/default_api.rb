@@ -474,11 +474,11 @@ module Formyl
     # Needs the `write` scope and an `Idempotency-Key`. 1.38.0. `why` says how it passed: `accepted` (a person accepted it with the `formyl: accept` label; `by` is `label` with their login), `exception` (an exception in the policy file let it pass; `by` is `exception` with the file's path and the exception's line), `no_baseline` (there was no baseline to compare against) or `warn_mode` (the policy file's mode is `warn`); `by` is null for the last two, and any other `by` is 400 `bad_request`. `failures` says what failed and was let pass: at most 200, each `text` at most 1,000 characters (UTF-16 code units). A key's record names the key (`keyId`). The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 `too_many_acceptances`, while a repeat of a key already recorded still answers its record.
     # @param run_id [String] 
     # @param idempotency_key [String] Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-    # @param new_acceptance [NewAcceptance] 
+    # @param acceptance_input [AcceptanceInput] 
     # @param [Hash] opts the optional parameters
     # @return [Acceptance]
-    def create_acceptance(run_id, idempotency_key, new_acceptance, opts = {})
-      data, _status_code, _headers = create_acceptance_with_http_info(run_id, idempotency_key, new_acceptance, opts)
+    def create_acceptance(run_id, idempotency_key, acceptance_input, opts = {})
+      data, _status_code, _headers = create_acceptance_with_http_info(run_id, idempotency_key, acceptance_input, opts)
       data
     end
 
@@ -486,10 +486,10 @@ module Formyl
     # Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
     # @param run_id [String] 
     # @param idempotency_key [String] Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-    # @param new_acceptance [NewAcceptance] 
+    # @param acceptance_input [AcceptanceInput] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(Acceptance, Integer, Hash)>] Acceptance data, response status code and response headers
-    def create_acceptance_with_http_info(run_id, idempotency_key, new_acceptance, opts = {})
+    def create_acceptance_with_http_info(run_id, idempotency_key, acceptance_input, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: DefaultApi.create_acceptance ...'
       end
@@ -514,9 +514,9 @@ module Formyl
         fail ArgumentError, "invalid value for 'idempotency_key' when calling DefaultApi.create_acceptance, must conform to the pattern #{pattern}."
       end
 
-      # verify the required parameter 'new_acceptance' is set
-      if @api_client.config.client_side_validation && new_acceptance.nil?
-        fail ArgumentError, "Missing the required parameter 'new_acceptance' when calling DefaultApi.create_acceptance"
+      # verify the required parameter 'acceptance_input' is set
+      if @api_client.config.client_side_validation && acceptance_input.nil?
+        fail ArgumentError, "Missing the required parameter 'acceptance_input' when calling DefaultApi.create_acceptance"
       end
       # resource path
       local_var_path = '/v1/runs/{runId}/acceptances'.sub('{runId}', CGI.escape(run_id.to_s))
@@ -539,7 +539,7 @@ module Formyl
       form_params = opts[:form_params] || {}
 
       # http body (model)
-      post_body = opts[:debug_body] || @api_client.object_to_http_body(new_acceptance)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(acceptance_input)
 
       # return_type
       return_type = opts[:debug_return_type] || 'Acceptance'

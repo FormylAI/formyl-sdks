@@ -16,13 +16,13 @@ import (
 	"fmt"
 )
 
-// checks if the NewAcceptance type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &NewAcceptance{}
+// checks if the AcceptanceInput type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &AcceptanceInput{}
 
-// NewAcceptance 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
-type NewAcceptance struct {
+// AcceptanceInput 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
+type AcceptanceInput struct {
 	Why AcceptanceWhy `json:"why"`
-	By NullableNewAcceptanceBy `json:"by,omitempty"`
+	By NullableAcceptanceInputBy `json:"by,omitempty"`
 	PullRequest NullableAcceptancePullRequest `json:"pullRequest,omitempty"`
 	// Kept, and answered, in lowercase.
 	BaselineRunId NullableString `json:"baselineRunId,omitempty"`
@@ -30,29 +30,29 @@ type NewAcceptance struct {
 	AdditionalProperties map[string]interface{}
 }
 
-type _NewAcceptance NewAcceptance
+type _AcceptanceInput AcceptanceInput
 
-// NewNewAcceptance instantiates a new NewAcceptance object
+// NewAcceptanceInput instantiates a new AcceptanceInput object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewNewAcceptance(why AcceptanceWhy, failures []AcceptanceFailure) *NewAcceptance {
-	this := NewAcceptance{}
+func NewAcceptanceInput(why AcceptanceWhy, failures []AcceptanceFailure) *AcceptanceInput {
+	this := AcceptanceInput{}
 	this.Why = why
 	this.Failures = failures
 	return &this
 }
 
-// NewNewAcceptanceWithDefaults instantiates a new NewAcceptance object
+// NewAcceptanceInputWithDefaults instantiates a new AcceptanceInput object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewNewAcceptanceWithDefaults() *NewAcceptance {
-	this := NewAcceptance{}
+func NewAcceptanceInputWithDefaults() *AcceptanceInput {
+	this := AcceptanceInput{}
 	return &this
 }
 
 // GetWhy returns the Why field value
-func (o *NewAcceptance) GetWhy() AcceptanceWhy {
+func (o *AcceptanceInput) GetWhy() AcceptanceWhy {
 	if o == nil {
 		var ret AcceptanceWhy
 		return ret
@@ -63,7 +63,7 @@ func (o *NewAcceptance) GetWhy() AcceptanceWhy {
 
 // GetWhyOk returns a tuple with the Why field value
 // and a boolean to check if the value has been set.
-func (o *NewAcceptance) GetWhyOk() (*AcceptanceWhy, bool) {
+func (o *AcceptanceInput) GetWhyOk() (*AcceptanceWhy, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -71,14 +71,14 @@ func (o *NewAcceptance) GetWhyOk() (*AcceptanceWhy, bool) {
 }
 
 // SetWhy sets field value
-func (o *NewAcceptance) SetWhy(v AcceptanceWhy) {
+func (o *AcceptanceInput) SetWhy(v AcceptanceWhy) {
 	o.Why = v
 }
 
 // GetBy returns the By field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *NewAcceptance) GetBy() NewAcceptanceBy {
+func (o *AcceptanceInput) GetBy() AcceptanceInputBy {
 	if o == nil || IsNil(o.By.Get()) {
-		var ret NewAcceptanceBy
+		var ret AcceptanceInputBy
 		return ret
 	}
 	return *o.By.Get()
@@ -87,7 +87,7 @@ func (o *NewAcceptance) GetBy() NewAcceptanceBy {
 // GetByOk returns a tuple with the By field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *NewAcceptance) GetByOk() (*NewAcceptanceBy, bool) {
+func (o *AcceptanceInput) GetByOk() (*AcceptanceInputBy, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -95,7 +95,7 @@ func (o *NewAcceptance) GetByOk() (*NewAcceptanceBy, bool) {
 }
 
 // HasBy returns a boolean if a field has been set.
-func (o *NewAcceptance) HasBy() bool {
+func (o *AcceptanceInput) HasBy() bool {
 	if o != nil && o.By.IsSet() {
 		return true
 	}
@@ -103,22 +103,22 @@ func (o *NewAcceptance) HasBy() bool {
 	return false
 }
 
-// SetBy gets a reference to the given NullableNewAcceptanceBy and assigns it to the By field.
-func (o *NewAcceptance) SetBy(v NewAcceptanceBy) {
+// SetBy gets a reference to the given NullableAcceptanceInputBy and assigns it to the By field.
+func (o *AcceptanceInput) SetBy(v AcceptanceInputBy) {
 	o.By.Set(&v)
 }
 // SetByNil sets the value for By to be an explicit nil
-func (o *NewAcceptance) SetByNil() {
+func (o *AcceptanceInput) SetByNil() {
 	o.By.Set(nil)
 }
 
 // UnsetBy ensures that no value is present for By, not even an explicit nil
-func (o *NewAcceptance) UnsetBy() {
+func (o *AcceptanceInput) UnsetBy() {
 	o.By.Unset()
 }
 
 // GetPullRequest returns the PullRequest field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *NewAcceptance) GetPullRequest() AcceptancePullRequest {
+func (o *AcceptanceInput) GetPullRequest() AcceptancePullRequest {
 	if o == nil || IsNil(o.PullRequest.Get()) {
 		var ret AcceptancePullRequest
 		return ret
@@ -129,7 +129,7 @@ func (o *NewAcceptance) GetPullRequest() AcceptancePullRequest {
 // GetPullRequestOk returns a tuple with the PullRequest field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *NewAcceptance) GetPullRequestOk() (*AcceptancePullRequest, bool) {
+func (o *AcceptanceInput) GetPullRequestOk() (*AcceptancePullRequest, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -137,7 +137,7 @@ func (o *NewAcceptance) GetPullRequestOk() (*AcceptancePullRequest, bool) {
 }
 
 // HasPullRequest returns a boolean if a field has been set.
-func (o *NewAcceptance) HasPullRequest() bool {
+func (o *AcceptanceInput) HasPullRequest() bool {
 	if o != nil && o.PullRequest.IsSet() {
 		return true
 	}
@@ -146,21 +146,21 @@ func (o *NewAcceptance) HasPullRequest() bool {
 }
 
 // SetPullRequest gets a reference to the given NullableAcceptancePullRequest and assigns it to the PullRequest field.
-func (o *NewAcceptance) SetPullRequest(v AcceptancePullRequest) {
+func (o *AcceptanceInput) SetPullRequest(v AcceptancePullRequest) {
 	o.PullRequest.Set(&v)
 }
 // SetPullRequestNil sets the value for PullRequest to be an explicit nil
-func (o *NewAcceptance) SetPullRequestNil() {
+func (o *AcceptanceInput) SetPullRequestNil() {
 	o.PullRequest.Set(nil)
 }
 
 // UnsetPullRequest ensures that no value is present for PullRequest, not even an explicit nil
-func (o *NewAcceptance) UnsetPullRequest() {
+func (o *AcceptanceInput) UnsetPullRequest() {
 	o.PullRequest.Unset()
 }
 
 // GetBaselineRunId returns the BaselineRunId field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *NewAcceptance) GetBaselineRunId() string {
+func (o *AcceptanceInput) GetBaselineRunId() string {
 	if o == nil || IsNil(o.BaselineRunId.Get()) {
 		var ret string
 		return ret
@@ -171,7 +171,7 @@ func (o *NewAcceptance) GetBaselineRunId() string {
 // GetBaselineRunIdOk returns a tuple with the BaselineRunId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *NewAcceptance) GetBaselineRunIdOk() (*string, bool) {
+func (o *AcceptanceInput) GetBaselineRunIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -179,7 +179,7 @@ func (o *NewAcceptance) GetBaselineRunIdOk() (*string, bool) {
 }
 
 // HasBaselineRunId returns a boolean if a field has been set.
-func (o *NewAcceptance) HasBaselineRunId() bool {
+func (o *AcceptanceInput) HasBaselineRunId() bool {
 	if o != nil && o.BaselineRunId.IsSet() {
 		return true
 	}
@@ -188,21 +188,21 @@ func (o *NewAcceptance) HasBaselineRunId() bool {
 }
 
 // SetBaselineRunId gets a reference to the given NullableString and assigns it to the BaselineRunId field.
-func (o *NewAcceptance) SetBaselineRunId(v string) {
+func (o *AcceptanceInput) SetBaselineRunId(v string) {
 	o.BaselineRunId.Set(&v)
 }
 // SetBaselineRunIdNil sets the value for BaselineRunId to be an explicit nil
-func (o *NewAcceptance) SetBaselineRunIdNil() {
+func (o *AcceptanceInput) SetBaselineRunIdNil() {
 	o.BaselineRunId.Set(nil)
 }
 
 // UnsetBaselineRunId ensures that no value is present for BaselineRunId, not even an explicit nil
-func (o *NewAcceptance) UnsetBaselineRunId() {
+func (o *AcceptanceInput) UnsetBaselineRunId() {
 	o.BaselineRunId.Unset()
 }
 
 // GetFailures returns the Failures field value
-func (o *NewAcceptance) GetFailures() []AcceptanceFailure {
+func (o *AcceptanceInput) GetFailures() []AcceptanceFailure {
 	if o == nil {
 		var ret []AcceptanceFailure
 		return ret
@@ -213,7 +213,7 @@ func (o *NewAcceptance) GetFailures() []AcceptanceFailure {
 
 // GetFailuresOk returns a tuple with the Failures field value
 // and a boolean to check if the value has been set.
-func (o *NewAcceptance) GetFailuresOk() ([]AcceptanceFailure, bool) {
+func (o *AcceptanceInput) GetFailuresOk() ([]AcceptanceFailure, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -221,11 +221,11 @@ func (o *NewAcceptance) GetFailuresOk() ([]AcceptanceFailure, bool) {
 }
 
 // SetFailures sets field value
-func (o *NewAcceptance) SetFailures(v []AcceptanceFailure) {
+func (o *AcceptanceInput) SetFailures(v []AcceptanceFailure) {
 	o.Failures = v
 }
 
-func (o NewAcceptance) MarshalJSON() ([]byte, error) {
+func (o AcceptanceInput) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -233,7 +233,7 @@ func (o NewAcceptance) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o NewAcceptance) ToMap() (map[string]interface{}, error) {
+func (o AcceptanceInput) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["why"] = o.Why
 	if o.By.IsSet() {
@@ -254,7 +254,7 @@ func (o NewAcceptance) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *NewAcceptance) UnmarshalJSON(data []byte) (err error) {
+func (o *AcceptanceInput) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -277,15 +277,15 @@ func (o *NewAcceptance) UnmarshalJSON(data []byte) (err error) {
 		}
 	}
 
-	varNewAcceptance := _NewAcceptance{}
+	varAcceptanceInput := _AcceptanceInput{}
 
-	err = json.Unmarshal(data, &varNewAcceptance)
+	err = json.Unmarshal(data, &varAcceptanceInput)
 
 	if err != nil {
 		return err
 	}
 
-	*o = NewAcceptance(varNewAcceptance)
+	*o = AcceptanceInput(varAcceptanceInput)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -301,38 +301,38 @@ func (o *NewAcceptance) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableNewAcceptance struct {
-	value *NewAcceptance
+type NullableAcceptanceInput struct {
+	value *AcceptanceInput
 	isSet bool
 }
 
-func (v NullableNewAcceptance) Get() *NewAcceptance {
+func (v NullableAcceptanceInput) Get() *AcceptanceInput {
 	return v.value
 }
 
-func (v *NullableNewAcceptance) Set(val *NewAcceptance) {
+func (v *NullableAcceptanceInput) Set(val *AcceptanceInput) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableNewAcceptance) IsSet() bool {
+func (v NullableAcceptanceInput) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableNewAcceptance) Unset() {
+func (v *NullableAcceptanceInput) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableNewAcceptance(val *NewAcceptance) *NullableNewAcceptance {
-	return &NullableNewAcceptance{value: val, isSet: true}
+func NewNullableAcceptanceInput(val *AcceptanceInput) *NullableAcceptanceInput {
+	return &NullableAcceptanceInput{value: val, isSet: true}
 }
 
-func (v NullableNewAcceptance) MarshalJSON() ([]byte, error) {
+func (v NullableAcceptanceInput) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableNewAcceptance) UnmarshalJSON(src []byte) error {
+func (v *NullableAcceptanceInput) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

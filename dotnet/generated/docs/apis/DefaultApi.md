@@ -503,7 +503,7 @@ public static class CompleteOutputsExample
 
 <a id="createacceptance"></a>
 # **CreateAcceptance**
-> Task&lt;ICreateAcceptanceApiResponse&gt; CreateAcceptanceAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+> Task&lt;ICreateAcceptanceApiResponse&gt; CreateAcceptanceAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default)
 
 Record that a result of the run passed without being proven, and why
 
@@ -521,11 +521,11 @@ using Formyl.Model;
 
 public static class CreateAcceptanceExample
 {
-    public static async Task RunAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+    public static async Task RunAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default)
     {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         using FormylClient formyl = FormylClient.FromEnvironment();
-        ICreateAcceptanceApiResponse response = await formyl.CreateAcceptanceAsync(runId, idempotencyKey, newAcceptance, cancellationToken);
+        ICreateAcceptanceApiResponse response = await formyl.CreateAcceptanceAsync(runId, idempotencyKey, acceptanceInput, cancellationToken);
         if (response.TryOk(out var result200))
         {
             Console.WriteLine(result200);
@@ -549,7 +549,7 @@ public static class CreateAcceptanceExample
 |------|------|-------------|-------|
 | **runId** | **Guid** |  |  |
 | **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
-| **newAcceptance** | [**NewAcceptance**](../models/NewAcceptance.md) |  |  |
+| **acceptanceInput** | [**AcceptanceInput**](../models/AcceptanceInput.md) |  |  |
 
 ### Return type
 

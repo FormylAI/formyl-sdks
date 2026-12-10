@@ -1065,9 +1065,9 @@ public class Example {
         Formyl formyl = Formyl.fromEnv();
         UUID runId = UUID.randomUUID(); // UUID | 
         String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-        NewAcceptance newAcceptance = new NewAcceptance(); // NewAcceptance | 
+        AcceptanceInput acceptanceInput = new AcceptanceInput(); // AcceptanceInput | 
         try {
-            Acceptance result = formyl.createAcceptance(runId, idempotencyKey, newAcceptance);
+            Acceptance result = formyl.createAcceptance(runId, idempotencyKey, acceptanceInput);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling createAcceptance");
@@ -1135,9 +1135,9 @@ public class Example {
         Formyl formyl = Formyl.fromEnv();
         UUID runId = UUID.randomUUID(); // UUID | 
         String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-        NewAcceptance newAcceptance = new NewAcceptance(); // NewAcceptance | 
+        AcceptanceInput acceptanceInput = new AcceptanceInput(); // AcceptanceInput | 
         try {
-            ApiResponse<Acceptance> response = formyl.createAcceptanceWithHttpInfo(runId, idempotencyKey, newAcceptance);
+            ApiResponse<Acceptance> response = formyl.createAcceptanceWithHttpInfo(runId, idempotencyKey, acceptanceInput);
             System.out.println("Status code: " + response.getStatusCode());
             System.out.println("Response headers: " + response.getHeaders());
             System.out.println("Response body: " + response.getData());
@@ -1191,7 +1191,7 @@ ApiResponse<[**Acceptance**](Acceptance.md)>
 | ------------- | ------------- | ------------- | -------------|
 | **runId** | **UUID** |  | |
 | **idempotencyKey** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
-| **newAcceptance** | [**NewAcceptance**](NewAcceptance.md) |  | |
+| **acceptanceInput** | [**AcceptanceInput**](AcceptanceInput.md) |  | |
 
 
 

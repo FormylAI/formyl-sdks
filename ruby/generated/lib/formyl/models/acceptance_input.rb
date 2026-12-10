@@ -15,7 +15,7 @@ require 'time'
 
 module Formyl
   # 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
-  class NewAcceptance < ApiModelBase
+  class AcceptanceInput < ApiModelBase
     attr_accessor :why
 
     attr_accessor :by
@@ -74,7 +74,7 @@ module Formyl
     def self.openapi_types
       {
         :'why' => :'AcceptanceWhy',
-        :'by' => :'NewAcceptanceBy',
+        :'by' => :'AcceptanceInputBy',
         :'pull_request' => :'AcceptancePullRequest',
         :'baseline_run_id' => :'String',
         :'failures' => :'Array<AcceptanceFailure>'
@@ -104,14 +104,14 @@ module Formyl
     # @param [Hash] attributes Model attributes in the form of hash
     def initialize(attributes = {})
       if (!attributes.is_a?(Hash))
-        fail ArgumentError, "The input argument (attributes) must be a hash in `Formyl::NewAcceptance` initialize method"
+        fail ArgumentError, "The input argument (attributes) must be a hash in `Formyl::AcceptanceInput` initialize method"
       end
 
       # check to see if the attribute exists and convert string to symbol for hash key
       acceptable_attribute_map = self.class.acceptable_attribute_map
       attributes = attributes.each_with_object({}) { |(k, v), h|
         if (!acceptable_attribute_map.key?(k.to_sym))
-          fail ArgumentError, "`#{k}` is not a valid attribute in `Formyl::NewAcceptance`. Please check the name to make sure it's valid. List of attributes: " + acceptable_attribute_map.keys.inspect
+          fail ArgumentError, "`#{k}` is not a valid attribute in `Formyl::AcceptanceInput`. Please check the name to make sure it's valid. List of attributes: " + acceptable_attribute_map.keys.inspect
         end
         h[k.to_sym] = v
       }

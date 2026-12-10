@@ -20,9 +20,9 @@ import java.util.Objects;
 import java.util.Map;
 import java.util.HashMap;
 import ai.formyl.model.AcceptanceFailure;
+import ai.formyl.model.AcceptanceInputBy;
 import ai.formyl.model.AcceptancePullRequest;
 import ai.formyl.model.AcceptanceWhy;
-import ai.formyl.model.NewAcceptanceBy;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -44,20 +44,20 @@ import ai.formyl.client.ApiClient;
  * 1.38.0. An acceptance, as &#x60;createAcceptance&#x60; takes it. &#x60;by&#x60;, &#x60;pullRequest&#x60; and &#x60;baselineRunId&#x60; left out are null.
  */
 @JsonPropertyOrder({
-  NewAcceptance.JSON_PROPERTY_WHY,
-  NewAcceptance.JSON_PROPERTY_BY,
-  NewAcceptance.JSON_PROPERTY_PULL_REQUEST,
-  NewAcceptance.JSON_PROPERTY_BASELINE_RUN_ID,
-  NewAcceptance.JSON_PROPERTY_FAILURES
+  AcceptanceInput.JSON_PROPERTY_WHY,
+  AcceptanceInput.JSON_PROPERTY_BY,
+  AcceptanceInput.JSON_PROPERTY_PULL_REQUEST,
+  AcceptanceInput.JSON_PROPERTY_BASELINE_RUN_ID,
+  AcceptanceInput.JSON_PROPERTY_FAILURES
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
-public class NewAcceptance {
+public class AcceptanceInput {
   public static final String JSON_PROPERTY_WHY = "why";
   @javax.annotation.Nonnull
   private AcceptanceWhy why;
 
   public static final String JSON_PROPERTY_BY = "by";
-  private JsonNullable<NewAcceptanceBy> by = JsonNullable.<NewAcceptanceBy>undefined();
+  private JsonNullable<AcceptanceInputBy> by = JsonNullable.<AcceptanceInputBy>undefined();
 
   public static final String JSON_PROPERTY_PULL_REQUEST = "pullRequest";
   private JsonNullable<AcceptancePullRequest> pullRequest = JsonNullable.<AcceptancePullRequest>undefined();
@@ -69,10 +69,10 @@ public class NewAcceptance {
   @javax.annotation.Nonnull
   private List<AcceptanceFailure> failures;
 
-  public NewAcceptance() { 
+  public AcceptanceInput() { 
   }
 
-  public NewAcceptance why(@javax.annotation.Nonnull AcceptanceWhy why) {
+  public AcceptanceInput why(@javax.annotation.Nonnull AcceptanceWhy why) {
     this.why = why;
     return this;
   }
@@ -96,8 +96,8 @@ public class NewAcceptance {
   }
 
 
-  public NewAcceptance by(@javax.annotation.Nullable NewAcceptanceBy by) {
-    this.by = JsonNullable.<NewAcceptanceBy>of(by);
+  public AcceptanceInput by(@javax.annotation.Nullable AcceptanceInputBy by) {
+    this.by = JsonNullable.<AcceptanceInputBy>of(by);
     return this;
   }
 
@@ -107,28 +107,28 @@ public class NewAcceptance {
    */
   @javax.annotation.Nullable
   @JsonIgnore
-  public NewAcceptanceBy getBy() {
+  public AcceptanceInputBy getBy() {
         return by.orElse(null);
   }
 
   @JsonProperty(value = JSON_PROPERTY_BY, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
 
-  public JsonNullable<NewAcceptanceBy> getBy_JsonNullable() {
+  public JsonNullable<AcceptanceInputBy> getBy_JsonNullable() {
     return by;
   }
   
   @JsonProperty(JSON_PROPERTY_BY)
-  public void setBy_JsonNullable(JsonNullable<NewAcceptanceBy> by) {
+  public void setBy_JsonNullable(JsonNullable<AcceptanceInputBy> by) {
     this.by = by;
   }
 
-  public void setBy(@javax.annotation.Nullable NewAcceptanceBy by) {
-    this.by = JsonNullable.<NewAcceptanceBy>of(by);
+  public void setBy(@javax.annotation.Nullable AcceptanceInputBy by) {
+    this.by = JsonNullable.<AcceptanceInputBy>of(by);
   }
 
 
-  public NewAcceptance pullRequest(@javax.annotation.Nullable AcceptancePullRequest pullRequest) {
+  public AcceptanceInput pullRequest(@javax.annotation.Nullable AcceptancePullRequest pullRequest) {
     this.pullRequest = JsonNullable.<AcceptancePullRequest>of(pullRequest);
     return this;
   }
@@ -160,7 +160,7 @@ public class NewAcceptance {
   }
 
 
-  public NewAcceptance baselineRunId(@javax.annotation.Nullable UUID baselineRunId) {
+  public AcceptanceInput baselineRunId(@javax.annotation.Nullable UUID baselineRunId) {
     this.baselineRunId = JsonNullable.<UUID>of(baselineRunId);
     return this;
   }
@@ -192,12 +192,12 @@ public class NewAcceptance {
   }
 
 
-  public NewAcceptance failures(@javax.annotation.Nonnull List<AcceptanceFailure> failures) {
+  public AcceptanceInput failures(@javax.annotation.Nonnull List<AcceptanceFailure> failures) {
     this.failures = failures;
     return this;
   }
 
-  public NewAcceptance addFailuresItem(AcceptanceFailure failuresItem) {
+  public AcceptanceInput addFailuresItem(AcceptanceFailure failuresItem) {
     if (this.failures == null) {
       this.failures = new ArrayList<>();
     }
@@ -225,7 +225,7 @@ public class NewAcceptance {
 
 
   /**
-   * Return true if this NewAcceptance object is equal to o.
+   * Return true if this AcceptanceInput object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -235,12 +235,12 @@ public class NewAcceptance {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    NewAcceptance newAcceptance = (NewAcceptance) o;
-    return Objects.equals(this.why, newAcceptance.why) &&
-        equalsNullable(this.by, newAcceptance.by) &&
-        equalsNullable(this.pullRequest, newAcceptance.pullRequest) &&
-        equalsNullable(this.baselineRunId, newAcceptance.baselineRunId) &&
-        Objects.equals(this.failures, newAcceptance.failures);
+    AcceptanceInput acceptanceInput = (AcceptanceInput) o;
+    return Objects.equals(this.why, acceptanceInput.why) &&
+        equalsNullable(this.by, acceptanceInput.by) &&
+        equalsNullable(this.pullRequest, acceptanceInput.pullRequest) &&
+        equalsNullable(this.baselineRunId, acceptanceInput.baselineRunId) &&
+        Objects.equals(this.failures, acceptanceInput.failures);
   }
 
   private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
@@ -262,7 +262,7 @@ public class NewAcceptance {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class NewAcceptance {\n");
+    sb.append("class AcceptanceInput {\n");
     sb.append("    why: ").append(toIndentedString(why)).append("\n");
     sb.append("    by: ").append(toIndentedString(by)).append("\n");
     sb.append("    pullRequest: ").append(toIndentedString(pullRequest)).append("\n");

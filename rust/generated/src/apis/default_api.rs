@@ -78,7 +78,7 @@ pub struct CreateAcceptanceParams {
     pub run_id: String,
     /// Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
     pub idempotency_key: String,
-    pub new_acceptance: models::NewAcceptance
+    pub acceptance_input: models::AcceptanceInput
 }
 
 /// struct for passing parameters to the method [`create_api_key`]
@@ -1890,7 +1890,7 @@ pub async fn create_acceptance(configuration: &configuration::Configuration, par
     if let Some(ref token) = configuration.bearer_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
     };
-    req_builder = req_builder.json(&params.new_acceptance);
+    req_builder = req_builder.json(&params.acceptance_input);
 
     let req = req_builder.build()?;
     let resp = configuration.client.execute(req).await?;

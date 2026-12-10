@@ -18,6 +18,7 @@ import ai.formyl.client.Configuration;
 import ai.formyl.client.Pair;
 
 import ai.formyl.model.Acceptance;
+import ai.formyl.model.AcceptanceInput;
 import ai.formyl.model.AcceptanceLimit;
 import ai.formyl.model.AddCases201Response;
 import ai.formyl.model.AddCasesFromTraces201Response;
@@ -72,7 +73,6 @@ import ai.formyl.model.ListRuns200Response;
 import ai.formyl.model.ListScorers200Response;
 import ai.formyl.model.ListScores200Response;
 import ai.formyl.model.Me;
-import ai.formyl.model.NewAcceptance;
 import ai.formyl.model.NewPromptVersion;
 import ai.formyl.model.NewProviderKey;
 import java.time.OffsetDateTime;
@@ -1630,8 +1630,8 @@ public class DefaultApi {
     @javax.annotation.Nonnull
     String idempotencyKey = apiRequest.idempotencyKey();
     @javax.annotation.Nonnull
-    NewAcceptance newAcceptance = apiRequest.newAcceptance();
-    return createAcceptance(runId, idempotencyKey, newAcceptance, headers);
+    AcceptanceInput acceptanceInput = apiRequest.acceptanceInput();
+    return createAcceptance(runId, idempotencyKey, acceptanceInput, headers);
   }
 
   /**
@@ -1656,8 +1656,8 @@ public class DefaultApi {
   public ApiResponse<Acceptance> createAcceptanceWithHttpInfo(APICreateAcceptanceRequest apiRequest, Map<String, String> headers) throws ApiException {
     UUID runId = apiRequest.runId();
     String idempotencyKey = apiRequest.idempotencyKey();
-    NewAcceptance newAcceptance = apiRequest.newAcceptance();
-    return createAcceptanceWithHttpInfo(runId, idempotencyKey, newAcceptance, headers);
+    AcceptanceInput acceptanceInput = apiRequest.acceptanceInput();
+    return createAcceptanceWithHttpInfo(runId, idempotencyKey, acceptanceInput, headers);
   }
 
   /**
@@ -1665,12 +1665,12 @@ public class DefaultApi {
    * Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
    * @param runId  (required)
    * @param idempotencyKey Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-   * @param newAcceptance  (required)
+   * @param acceptanceInput  (required)
    * @return Acceptance
    * @throws ApiException if fails to make API call
    */
-  public Acceptance createAcceptance(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull NewAcceptance newAcceptance) throws ApiException {
-    return createAcceptance(runId, idempotencyKey, newAcceptance, null);
+  public Acceptance createAcceptance(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull AcceptanceInput acceptanceInput) throws ApiException {
+    return createAcceptance(runId, idempotencyKey, acceptanceInput, null);
   }
 
   /**
@@ -1678,13 +1678,13 @@ public class DefaultApi {
    * Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
    * @param runId  (required)
    * @param idempotencyKey Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-   * @param newAcceptance  (required)
+   * @param acceptanceInput  (required)
    * @param headers Optional headers to include in the request
    * @return Acceptance
    * @throws ApiException if fails to make API call
    */
-  public Acceptance createAcceptance(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull NewAcceptance newAcceptance, Map<String, String> headers) throws ApiException {
-    ApiResponse<Acceptance> localVarResponse = createAcceptanceWithHttpInfo(runId, idempotencyKey, newAcceptance, headers);
+  public Acceptance createAcceptance(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull AcceptanceInput acceptanceInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<Acceptance> localVarResponse = createAcceptanceWithHttpInfo(runId, idempotencyKey, acceptanceInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1693,12 +1693,12 @@ public class DefaultApi {
    * Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
    * @param runId  (required)
    * @param idempotencyKey Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-   * @param newAcceptance  (required)
+   * @param acceptanceInput  (required)
    * @return ApiResponse&lt;Acceptance&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Acceptance> createAcceptanceWithHttpInfo(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull NewAcceptance newAcceptance) throws ApiException {
-    return createAcceptanceWithHttpInfo(runId, idempotencyKey, newAcceptance, null);
+  public ApiResponse<Acceptance> createAcceptanceWithHttpInfo(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull AcceptanceInput acceptanceInput) throws ApiException {
+    return createAcceptanceWithHttpInfo(runId, idempotencyKey, acceptanceInput, null);
   }
 
   /**
@@ -1706,13 +1706,13 @@ public class DefaultApi {
    * Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
    * @param runId  (required)
    * @param idempotencyKey Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
-   * @param newAcceptance  (required)
+   * @param acceptanceInput  (required)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;Acceptance&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Acceptance> createAcceptanceWithHttpInfo(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull NewAcceptance newAcceptance, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createAcceptanceRequestBuilder(runId, idempotencyKey, newAcceptance, headers);
+  public ApiResponse<Acceptance> createAcceptanceWithHttpInfo(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull AcceptanceInput acceptanceInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAcceptanceRequestBuilder(runId, idempotencyKey, acceptanceInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1759,7 +1759,7 @@ public class DefaultApi {
     }
   }
 
-  private HttpRequest.Builder createAcceptanceRequestBuilder(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull NewAcceptance newAcceptance, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createAcceptanceRequestBuilder(@javax.annotation.Nonnull UUID runId, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull AcceptanceInput acceptanceInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'runId' is set
     if (runId == null) {
       throw new ApiException(400, "Missing the required parameter 'runId' when calling createAcceptance");
@@ -1768,9 +1768,9 @@ public class DefaultApi {
     if (idempotencyKey == null) {
       throw new ApiException(400, "Missing the required parameter 'idempotencyKey' when calling createAcceptance");
     }
-    // verify the required parameter 'newAcceptance' is set
-    if (newAcceptance == null) {
-      throw new ApiException(400, "Missing the required parameter 'newAcceptance' when calling createAcceptance");
+    // verify the required parameter 'acceptanceInput' is set
+    if (acceptanceInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'acceptanceInput' when calling createAcceptance");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1787,7 +1787,7 @@ public class DefaultApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(newAcceptance);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(acceptanceInput);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1810,12 +1810,12 @@ public class DefaultApi {
     @javax.annotation.Nonnull
     private String idempotencyKey; // Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. (required)
     @javax.annotation.Nonnull
-    private NewAcceptance newAcceptance; //  (required)
+    private AcceptanceInput acceptanceInput; //  (required)
 
     private APICreateAcceptanceRequest(Builder builder) {
       this.runId = builder.runId;
       this.idempotencyKey = builder.idempotencyKey;
-      this.newAcceptance = builder.newAcceptance;
+      this.acceptanceInput = builder.acceptanceInput;
     }
     @javax.annotation.Nonnull
     public UUID runId() {
@@ -1826,8 +1826,8 @@ public class DefaultApi {
       return idempotencyKey;
     }
     @javax.annotation.Nonnull
-    public NewAcceptance newAcceptance() {
-      return newAcceptance;
+    public AcceptanceInput acceptanceInput() {
+      return acceptanceInput;
     }
     public static Builder newBuilder() {
       return new Builder();
@@ -1836,7 +1836,7 @@ public class DefaultApi {
     public static class Builder {
       private UUID runId;
       private String idempotencyKey;
-      private NewAcceptance newAcceptance;
+      private AcceptanceInput acceptanceInput;
 
       public Builder runId(@javax.annotation.Nonnull UUID runId) {
         this.runId = runId;
@@ -1846,8 +1846,8 @@ public class DefaultApi {
         this.idempotencyKey = idempotencyKey;
         return this;
       }
-      public Builder newAcceptance(@javax.annotation.Nonnull NewAcceptance newAcceptance) {
-        this.newAcceptance = newAcceptance;
+      public Builder acceptanceInput(@javax.annotation.Nonnull AcceptanceInput acceptanceInput) {
+        this.acceptanceInput = acceptanceInput;
         return this;
       }
       public APICreateAcceptanceRequest build() {

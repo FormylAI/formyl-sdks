@@ -11,13 +11,13 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// NewAcceptance : 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
+/// AcceptanceInput : 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct NewAcceptance {
+pub struct AcceptanceInput {
     #[serde(rename = "why")]
     pub why: models::AcceptanceWhy,
     #[serde(rename = "by", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
-    pub by: Option<Option<models::NewAcceptanceBy>>,
+    pub by: Option<Option<models::AcceptanceInputBy>>,
     #[serde(rename = "pullRequest", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub pull_request: Option<Option<models::AcceptancePullRequest>>,
     /// Kept, and answered, in lowercase.
@@ -27,10 +27,10 @@ pub struct NewAcceptance {
     pub failures: Vec<models::AcceptanceFailure>,
 }
 
-impl NewAcceptance {
+impl AcceptanceInput {
     /// 1.38.0. An acceptance, as `createAcceptance` takes it. `by`, `pullRequest` and `baselineRunId` left out are null.
-    pub fn new(why: models::AcceptanceWhy, failures: Vec<models::AcceptanceFailure>) -> NewAcceptance {
-        NewAcceptance {
+    pub fn new(why: models::AcceptanceWhy, failures: Vec<models::AcceptanceFailure>) -> AcceptanceInput {
+        AcceptanceInput {
             why,
             by: None,
             pull_request: None,

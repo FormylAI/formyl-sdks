@@ -1,6 +1,6 @@
 <?php
 /**
- * NewAcceptanceBy
+ * AcceptanceInputBy
  *
  * PHP version 8.1
  *
@@ -33,7 +33,7 @@ use \ArrayAccess;
 use \Formyl\ObjectSerializer;
 
 /**
- * NewAcceptanceBy Class Doc Comment
+ * AcceptanceInputBy Class Doc Comment
  *
  * @category Class
  * @description &#x60;label&#x60; for &#x60;accepted&#x60;, &#x60;exception&#x60; for &#x60;exception&#x60;, null otherwise.
@@ -42,7 +42,7 @@ use \Formyl\ObjectSerializer;
  * @link     https://openapi-generator.tech
  * @implements \ArrayAccess<string, mixed>
  */
-class NewAcceptanceBy implements ModelInterface, ArrayAccess, \JsonSerializable
+class AcceptanceInputBy implements ModelInterface, ArrayAccess, \JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class NewAcceptanceBy implements ModelInterface, ArrayAccess, \JsonSerializable
      *
      * @var string
      */
-    protected static $openAPIModelName = 'NewAcceptance_by';
+    protected static $openAPIModelName = 'AcceptanceInput_by';
 
     /**
      * Array of property to type mappings. Used for (de)serialization

@@ -1037,7 +1037,7 @@ type ApiCreateAcceptanceRequest struct {
 	ApiService *DefaultAPIService
 	runId string
 	idempotencyKey *string
-	newAcceptance *NewAcceptance
+	acceptanceInput *AcceptanceInput
 }
 
 // Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
@@ -1046,8 +1046,8 @@ func (r ApiCreateAcceptanceRequest) IdempotencyKey(idempotencyKey string) ApiCre
 	return r
 }
 
-func (r ApiCreateAcceptanceRequest) NewAcceptance(newAcceptance NewAcceptance) ApiCreateAcceptanceRequest {
-	r.newAcceptance = &newAcceptance
+func (r ApiCreateAcceptanceRequest) AcceptanceInput(acceptanceInput AcceptanceInput) ApiCreateAcceptanceRequest {
+	r.acceptanceInput = &acceptanceInput
 	return r
 }
 
@@ -1102,8 +1102,8 @@ func (a *DefaultAPIService) CreateAcceptanceExecute(r ApiCreateAcceptanceRequest
 	if strlen(*r.idempotencyKey) > 255 {
 		return localVarReturnValue, nil, reportError("idempotencyKey must have less than 255 elements")
 	}
-	if r.newAcceptance == nil {
-		return localVarReturnValue, nil, reportError("newAcceptance is required and must be specified")
+	if r.acceptanceInput == nil {
+		return localVarReturnValue, nil, reportError("acceptanceInput is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -1125,7 +1125,7 @@ func (a *DefaultAPIService) CreateAcceptanceExecute(r ApiCreateAcceptanceRequest
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
 	// body params
-	localVarPostBody = r.newAcceptance
+	localVarPostBody = r.acceptanceInput
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

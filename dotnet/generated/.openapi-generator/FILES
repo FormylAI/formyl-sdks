@@ -6,6 +6,8 @@ docs/models/AcceptanceByException.md
 docs/models/AcceptanceByLabel.md
 docs/models/AcceptanceFailure.md
 docs/models/AcceptanceFailureTarget.md
+docs/models/AcceptanceInput.md
+docs/models/AcceptanceInputBy.md
 docs/models/AcceptanceLimit.md
 docs/models/AcceptanceMetric.md
 docs/models/AcceptancePullRequest.md
@@ -94,8 +96,6 @@ docs/models/ModelBreakdown.md
 docs/models/ModelPrice.md
 docs/models/ModelTotals.md
 docs/models/ModelUsage.md
-docs/models/NewAcceptance.md
-docs/models/NewAcceptanceBy.md
 docs/models/NewCase.md
 docs/models/NewPromptVersion.md
 docs/models/NewProviderKey.md
@@ -232,6 +232,8 @@ src/Formyl/Model/AcceptanceByException.cs
 src/Formyl/Model/AcceptanceByLabel.cs
 src/Formyl/Model/AcceptanceFailure.cs
 src/Formyl/Model/AcceptanceFailureTarget.cs
+src/Formyl/Model/AcceptanceInput.cs
+src/Formyl/Model/AcceptanceInputBy.cs
 src/Formyl/Model/AcceptanceLimit.cs
 src/Formyl/Model/AcceptanceMetric.cs
 src/Formyl/Model/AcceptancePullRequest.cs
@@ -320,8 +322,6 @@ src/Formyl/Model/ModelBreakdown.cs
 src/Formyl/Model/ModelPrice.cs
 src/Formyl/Model/ModelTotals.cs
 src/Formyl/Model/ModelUsage.cs
-src/Formyl/Model/NewAcceptance.cs
-src/Formyl/Model/NewAcceptanceBy.cs
 src/Formyl/Model/NewCase.cs
 src/Formyl/Model/NewPromptVersion.cs
 src/Formyl/Model/NewProviderKey.cs

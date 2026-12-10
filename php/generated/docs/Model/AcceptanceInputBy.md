@@ -1,4 +1,4 @@
-# NewAcceptanceBy
+# AcceptanceInputBy
 
 ## Properties
 

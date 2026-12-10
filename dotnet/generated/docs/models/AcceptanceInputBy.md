@@ -1,4 +1,4 @@
-# Formyl.Model.NewAcceptanceBy
+# Formyl.Model.AcceptanceInputBy
 `label` for `accepted`, `exception` for `exception`, null otherwise.
 
 ## Properties

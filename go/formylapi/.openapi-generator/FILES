@@ -10,6 +10,8 @@ docs/AcceptanceByException.md
 docs/AcceptanceByLabel.md
 docs/AcceptanceFailure.md
 docs/AcceptanceFailureTarget.md
+docs/AcceptanceInput.md
+docs/AcceptanceInputBy.md
 docs/AcceptanceLimit.md
 docs/AcceptanceMetric.md
 docs/AcceptancePullRequest.md
@@ -100,8 +102,6 @@ docs/ModelBreakdown.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
-docs/NewAcceptance.md
-docs/NewAcceptanceBy.md
 docs/Output.md
 docs/OutputPair.md
 docs/OutputRef.md
@@ -219,6 +219,8 @@ model_acceptance_by_exception.go
 model_acceptance_by_label.go
 model_acceptance_failure.go
 model_acceptance_failure_target.go
+model_acceptance_input.go
+model_acceptance_input_by.go
 model_acceptance_limit.go
 model_acceptance_metric.go
 model_acceptance_pull_request.go
@@ -308,8 +310,6 @@ model_model_breakdown.go
 model_model_price.go
 model_model_totals.go
 model_model_usage.go
-model_new_acceptance.go
-model_new_acceptance_by.go
 model_output.go
 model_output_pair.go
 model_output_ref.go

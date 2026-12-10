@@ -5,6 +5,8 @@ docs/AcceptanceByException.md
 docs/AcceptanceByLabel.md
 docs/AcceptanceFailure.md
 docs/AcceptanceFailureTarget.md
+docs/AcceptanceInput.md
+docs/AcceptanceInputBy.md
 docs/AcceptanceLimit.md
 docs/AcceptanceMetric.md
 docs/AcceptancePullRequest.md
@@ -94,8 +96,6 @@ docs/ModelCase.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
-docs/NewAcceptance.md
-docs/NewAcceptanceBy.md
 docs/NewCase.md
 docs/NewPromptVersion.md
 docs/NewProviderKey.md
@@ -227,6 +227,8 @@ src/main/java/ai/formyl/model/AcceptanceByException.java
 src/main/java/ai/formyl/model/AcceptanceByLabel.java
 src/main/java/ai/formyl/model/AcceptanceFailure.java
 src/main/java/ai/formyl/model/AcceptanceFailureTarget.java
+src/main/java/ai/formyl/model/AcceptanceInput.java
+src/main/java/ai/formyl/model/AcceptanceInputBy.java
 src/main/java/ai/formyl/model/AcceptanceLimit.java
 src/main/java/ai/formyl/model/AcceptanceMetric.java
 src/main/java/ai/formyl/model/AcceptancePullRequest.java
@@ -315,8 +317,6 @@ src/main/java/ai/formyl/model/ModelCase.java
 src/main/java/ai/formyl/model/ModelPrice.java
 src/main/java/ai/formyl/model/ModelTotals.java
 src/main/java/ai/formyl/model/ModelUsage.java
-src/main/java/ai/formyl/model/NewAcceptance.java
-src/main/java/ai/formyl/model/NewAcceptanceBy.java
 src/main/java/ai/formyl/model/NewCase.java
 src/main/java/ai/formyl/model/NewPromptVersion.java
 src/main/java/ai/formyl/model/NewProviderKey.java

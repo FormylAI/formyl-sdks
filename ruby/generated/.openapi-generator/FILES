@@ -8,6 +8,8 @@ docs/AcceptanceByLabelKind.md
 docs/AcceptanceFailure.md
 docs/AcceptanceFailureKind.md
 docs/AcceptanceFailureTarget.md
+docs/AcceptanceInput.md
+docs/AcceptanceInputBy.md
 docs/AcceptanceLimit.md
 docs/AcceptanceLimitError.md
 docs/AcceptanceMetric.md
@@ -116,8 +118,6 @@ docs/ModelCase.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
-docs/NewAcceptance.md
-docs/NewAcceptanceBy.md
 docs/NewCase.md
 docs/NewCaseSource.md
 docs/NewPromptVersion.md
@@ -283,6 +283,8 @@ lib/formyl/models/acceptance_by_label_kind.rb
 lib/formyl/models/acceptance_failure.rb
 lib/formyl/models/acceptance_failure_kind.rb
 lib/formyl/models/acceptance_failure_target.rb
+lib/formyl/models/acceptance_input.rb
+lib/formyl/models/acceptance_input_by.rb
 lib/formyl/models/acceptance_limit.rb
 lib/formyl/models/acceptance_limit_error.rb
 lib/formyl/models/acceptance_metric.rb
@@ -390,8 +392,6 @@ lib/formyl/models/model_case.rb
 lib/formyl/models/model_price.rb
 lib/formyl/models/model_totals.rb
 lib/formyl/models/model_usage.rb
-lib/formyl/models/new_acceptance.rb
-lib/formyl/models/new_acceptance_by.rb
 lib/formyl/models/new_case.rb
 lib/formyl/models/new_case_source.rb
 lib/formyl/models/new_prompt_version.rb

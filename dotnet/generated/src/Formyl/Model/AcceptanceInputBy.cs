@@ -30,23 +30,23 @@ namespace Formyl.Model
     /// <summary>
     /// &#x60;label&#x60; for &#x60;accepted&#x60;, &#x60;exception&#x60; for &#x60;exception&#x60;, null otherwise.
     /// </summary>
-    public partial class NewAcceptanceBy : IValidatableObject
+    public partial class AcceptanceInputBy : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="NewAcceptanceBy" /> class.
+        /// Initializes a new instance of the <see cref="AcceptanceInputBy" /> class.
         /// </summary>
         /// <param name="acceptanceByLabel"></param>
-        public NewAcceptanceBy(AcceptanceByLabel acceptanceByLabel)
+        public AcceptanceInputBy(AcceptanceByLabel acceptanceByLabel)
         {
             AcceptanceByLabel = acceptanceByLabel;
             OnCreated();
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="NewAcceptanceBy" /> class.
+        /// Initializes a new instance of the <see cref="AcceptanceInputBy" /> class.
         /// </summary>
         /// <param name="acceptanceByException"></param>
-        public NewAcceptanceBy(AcceptanceByException acceptanceByException)
+        public AcceptanceInputBy(AcceptanceByException acceptanceByException)
         {
             AcceptanceByException = acceptanceByException;
             OnCreated();
@@ -71,7 +71,7 @@ namespace Formyl.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class NewAcceptanceBy {\n");
+            sb.Append("class AcceptanceInputBy {\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -88,29 +88,29 @@ namespace Formyl.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="NewAcceptanceBy" />
+    /// A Json converter for type <see cref="AcceptanceInputBy" />
     /// </summary>
-    public partial class NewAcceptanceByJsonConverter : JsonConverter<NewAcceptanceBy>
+    public partial class AcceptanceInputByJsonConverter : JsonConverter<AcceptanceInputBy>
     {
         partial void OnCreated();
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="NewAcceptanceByJsonConverter" /> class.
+        /// Initializes a new instance of the <see cref="AcceptanceInputByJsonConverter" /> class.
         /// </summary>
-        public NewAcceptanceByJsonConverter()
+        public AcceptanceInputByJsonConverter()
         {
             OnCreated();
         }
 
         /// <summary>
-        /// Deserializes json to <see cref="NewAcceptanceBy" />
+        /// Deserializes json to <see cref="AcceptanceInputBy" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override NewAcceptanceBy Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override AcceptanceInputBy Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -154,47 +154,47 @@ namespace Formyl.Model
             }
 
             if (acceptanceByLabel != null)
-                return new NewAcceptanceBy(acceptanceByLabel);
+                return new AcceptanceInputBy(acceptanceByLabel);
 
             if (acceptanceByException != null)
-                return new NewAcceptanceBy(acceptanceByException);
+                return new AcceptanceInputBy(acceptanceByException);
 
             throw new JsonException();
         }
 
         /// <summary>
-        /// Serializes a <see cref="NewAcceptanceBy" />
+        /// Serializes a <see cref="AcceptanceInputBy" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="newAcceptanceBy"></param>
+        /// <param name="acceptanceInputBy"></param>
         /// <param name="jsonSerializerOptions"></param>
-        public override void Write(Utf8JsonWriter writer, NewAcceptanceBy newAcceptanceBy, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, AcceptanceInputBy acceptanceInputBy, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            if (newAcceptanceBy.AcceptanceByLabel != null)
+            if (acceptanceInputBy.AcceptanceByLabel != null)
             {
-                AcceptanceByLabelJsonConverter acceptanceByLabelJsonConverter = (AcceptanceByLabelJsonConverter) jsonSerializerOptions.Converters.First(c => c.CanConvert(newAcceptanceBy.AcceptanceByLabel.GetType()));
-                acceptanceByLabelJsonConverter.WriteProperties(writer, newAcceptanceBy.AcceptanceByLabel, jsonSerializerOptions);
+                AcceptanceByLabelJsonConverter acceptanceByLabelJsonConverter = (AcceptanceByLabelJsonConverter) jsonSerializerOptions.Converters.First(c => c.CanConvert(acceptanceInputBy.AcceptanceByLabel.GetType()));
+                acceptanceByLabelJsonConverter.WriteProperties(writer, acceptanceInputBy.AcceptanceByLabel, jsonSerializerOptions);
             }
 
-            if (newAcceptanceBy.AcceptanceByException != null)
+            if (acceptanceInputBy.AcceptanceByException != null)
             {
-                AcceptanceByExceptionJsonConverter acceptanceByExceptionJsonConverter = (AcceptanceByExceptionJsonConverter) jsonSerializerOptions.Converters.First(c => c.CanConvert(newAcceptanceBy.AcceptanceByException.GetType()));
-                acceptanceByExceptionJsonConverter.WriteProperties(writer, newAcceptanceBy.AcceptanceByException, jsonSerializerOptions);
+                AcceptanceByExceptionJsonConverter acceptanceByExceptionJsonConverter = (AcceptanceByExceptionJsonConverter) jsonSerializerOptions.Converters.First(c => c.CanConvert(acceptanceInputBy.AcceptanceByException.GetType()));
+                acceptanceByExceptionJsonConverter.WriteProperties(writer, acceptanceInputBy.AcceptanceByException, jsonSerializerOptions);
             }
 
-            WriteProperties(writer, newAcceptanceBy, jsonSerializerOptions);
+            WriteProperties(writer, acceptanceInputBy, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="NewAcceptanceBy" />
+        /// Serializes the properties of <see cref="AcceptanceInputBy" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="newAcceptanceBy"></param>
+        /// <param name="acceptanceInputBy"></param>
         /// <param name="jsonSerializerOptions"></param>
-        public void WriteProperties(Utf8JsonWriter writer, NewAcceptanceBy newAcceptanceBy, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, AcceptanceInputBy acceptanceInputBy, JsonSerializerOptions jsonSerializerOptions)
         {
 
         }

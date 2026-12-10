@@ -1,6 +1,6 @@
 
 
-# NewAcceptanceBy
+# AcceptanceInputBy
 
 `label` for `accepted`, `exception` for `exception`, null otherwise.
 
@@ -10,6 +10,6 @@
 
 NOTE: this class is nullable.
 
-The value is `getActualInstance()`, one of the types above; `new NewAcceptanceBy(value)` makes one.
+The value is `getActualInstance()`, one of the types above; `new AcceptanceInputBy(value)` makes one.
 
 

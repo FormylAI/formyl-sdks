@@ -199,10 +199,10 @@ namespace Formyl.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey">Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.</param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateAcceptanceApiResponse"/>&gt;</returns>
-        Task<ICreateAcceptanceApiResponse> CreateAcceptanceAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateAcceptanceApiResponse> CreateAcceptanceAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Record that a result of the run passed without being proven, and why
@@ -212,10 +212,10 @@ namespace Formyl.Api
         /// </remarks>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey">Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.</param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateAcceptanceApiResponse"/>?&gt;</returns>
-        Task<ICreateAcceptanceApiResponse?> CreateAcceptanceOrDefaultAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateAcceptanceApiResponse?> CreateAcceptanceOrDefaultAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Make an API key; the secret is shown once
@@ -9572,21 +9572,21 @@ namespace Formyl.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatCreateAcceptance(ref Guid runId, ref string idempotencyKey, NewAcceptance newAcceptance);
+        partial void FormatCreateAcceptance(ref Guid runId, ref string idempotencyKey, AcceptanceInput acceptanceInput);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="idempotencyKey"></param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <returns></returns>
-        private void ValidateCreateAcceptance(string idempotencyKey, NewAcceptance newAcceptance)
+        private void ValidateCreateAcceptance(string idempotencyKey, AcceptanceInput acceptanceInput)
         {
             if (idempotencyKey == null)
                 throw new ArgumentNullException(nameof(idempotencyKey));
 
-            if (newAcceptance == null)
-                throw new ArgumentNullException(nameof(newAcceptance));
+            if (acceptanceInput == null)
+                throw new ArgumentNullException(nameof(acceptanceInput));
         }
 
         /// <summary>
@@ -9595,11 +9595,11 @@ namespace Formyl.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey"></param>
-        /// <param name="newAcceptance"></param>
-        private void AfterCreateAcceptanceDefaultImplementation(ICreateAcceptanceApiResponse apiResponseLocalVar, Guid runId, string idempotencyKey, NewAcceptance newAcceptance)
+        /// <param name="acceptanceInput"></param>
+        private void AfterCreateAcceptanceDefaultImplementation(ICreateAcceptanceApiResponse apiResponseLocalVar, Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput)
         {
             bool suppressDefaultLog = false;
-            AfterCreateAcceptance(ref suppressDefaultLog, apiResponseLocalVar, runId, idempotencyKey, newAcceptance);
+            AfterCreateAcceptance(ref suppressDefaultLog, apiResponseLocalVar, runId, idempotencyKey, acceptanceInput);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -9611,8 +9611,8 @@ namespace Formyl.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey"></param>
-        /// <param name="newAcceptance"></param>
-        partial void AfterCreateAcceptance(ref bool suppressDefaultLog, ICreateAcceptanceApiResponse apiResponseLocalVar, Guid runId, string idempotencyKey, NewAcceptance newAcceptance);
+        /// <param name="acceptanceInput"></param>
+        partial void AfterCreateAcceptance(ref bool suppressDefaultLog, ICreateAcceptanceApiResponse apiResponseLocalVar, Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -9622,11 +9622,11 @@ namespace Formyl.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey"></param>
-        /// <param name="newAcceptance"></param>
-        private void OnErrorCreateAcceptanceDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid runId, string idempotencyKey, NewAcceptance newAcceptance)
+        /// <param name="acceptanceInput"></param>
+        private void OnErrorCreateAcceptanceDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorCreateAcceptance(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, runId, idempotencyKey, newAcceptance);
+            OnErrorCreateAcceptance(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, runId, idempotencyKey, acceptanceInput);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -9640,22 +9640,22 @@ namespace Formyl.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey"></param>
-        /// <param name="newAcceptance"></param>
-        partial void OnErrorCreateAcceptance(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid runId, string idempotencyKey, NewAcceptance newAcceptance);
+        /// <param name="acceptanceInput"></param>
+        partial void OnErrorCreateAcceptance(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput);
 
         /// <summary>
         /// Record that a result of the run passed without being proven, and why Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.38.0. &#x60;why&#x60; says how it passed: &#x60;accepted&#x60; (a person accepted it with the &#x60;formyl: accept&#x60; label; &#x60;by&#x60; is &#x60;label&#x60; with their login), &#x60;exception&#x60; (an exception in the policy file let it pass; &#x60;by&#x60; is &#x60;exception&#x60; with the file&#39;s path and the exception&#39;s line), &#x60;no_baseline&#x60; (there was no baseline to compare against) or &#x60;warn_mode&#x60; (the policy file&#39;s mode is &#x60;warn&#x60;); &#x60;by&#x60; is null for the last two, and any other &#x60;by&#x60; is 400 &#x60;bad_request&#x60;. &#x60;failures&#x60; says what failed and was let pass: at most 200, each &#x60;text&#x60; at most 1,000 characters (UTF-16 code units). A key&#39;s record names the key (&#x60;keyId&#x60;). The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 acceptances: past that, a new one is 409 &#x60;too_many_acceptances&#x60;, while a repeat of a key already recorded still answers its record.
         /// </summary>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey">Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.</param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateAcceptanceApiResponse"/>&gt;</returns>
-        public async Task<ICreateAcceptanceApiResponse?> CreateAcceptanceOrDefaultAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateAcceptanceApiResponse?> CreateAcceptanceOrDefaultAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await CreateAcceptanceAsync(runId, idempotencyKey, newAcceptance, cancellationToken).ConfigureAwait(false);
+                return await CreateAcceptanceAsync(runId, idempotencyKey, acceptanceInput, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -9669,18 +9669,18 @@ namespace Formyl.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="runId"></param>
         /// <param name="idempotencyKey">Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.</param>
-        /// <param name="newAcceptance"></param>
+        /// <param name="acceptanceInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateAcceptanceApiResponse"/>&gt;</returns>
-        public async Task<ICreateAcceptanceApiResponse> CreateAcceptanceAsync(Guid runId, string idempotencyKey, NewAcceptance newAcceptance, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateAcceptanceApiResponse> CreateAcceptanceAsync(Guid runId, string idempotencyKey, AcceptanceInput acceptanceInput, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateCreateAcceptance(idempotencyKey, newAcceptance);
+                ValidateCreateAcceptance(idempotencyKey, acceptanceInput);
 
-                FormatCreateAcceptance(ref runId, ref idempotencyKey, newAcceptance);
+                FormatCreateAcceptance(ref runId, ref idempotencyKey, acceptanceInput);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -9693,9 +9693,9 @@ namespace Formyl.Api
                         : string.Concat(baseAddressLocalVar.AbsolutePath.TrimEnd('/'), "/v1/runs/{runId}/acceptances");
                     uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BrunId%7D", Uri.EscapeDataString(runId.ToString()));
 
-                    httpRequestMessageLocalVar.Content = (newAcceptance as object) is Formyl.Client.FileParameter fileParameterLocalVar
+                    httpRequestMessageLocalVar.Content = (acceptanceInput as object) is Formyl.Client.FileParameter fileParameterLocalVar
                         ? httpRequestMessageLocalVar.Content = new StreamContent(fileParameterLocalVar.Content)
-                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(newAcceptance, _jsonSerializerOptions));
+                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(acceptanceInput, _jsonSerializerOptions));
 
                     // Set client side default value of Header Param "Idempotency-Key".                    
                     if (ClientUtils.IsContentHeader("Idempotency-Key"))
@@ -9751,7 +9751,7 @@ namespace Formyl.Api
                             }
                         }
 
-                        AfterCreateAcceptanceDefaultImplementation(apiResponseLocalVar, runId, idempotencyKey, newAcceptance);
+                        AfterCreateAcceptanceDefaultImplementation(apiResponseLocalVar, runId, idempotencyKey, acceptanceInput);
 
                         Events.ExecuteOnCreateAcceptance(apiResponseLocalVar);
 
@@ -9765,7 +9765,7 @@ namespace Formyl.Api
             }
             catch(Exception e)
             {
-                OnErrorCreateAcceptanceDefaultImplementation(e, "/v1/runs/{runId}/acceptances", uriBuilderLocalVar.Path, runId, idempotencyKey, newAcceptance);
+                OnErrorCreateAcceptanceDefaultImplementation(e, "/v1/runs/{runId}/acceptances", uriBuilderLocalVar.Path, runId, idempotencyKey, acceptanceInput);
                 Events.ExecuteOnErrorCreateAcceptance(e);
                 throw;
             }

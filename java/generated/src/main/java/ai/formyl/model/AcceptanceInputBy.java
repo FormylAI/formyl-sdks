@@ -55,37 +55,37 @@ import ai.formyl.client.ApiClient;
 import ai.formyl.client.JSON;
 
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
-@JsonDeserialize(using = NewAcceptanceBy.NewAcceptanceByDeserializer.class)
-@JsonSerialize(using = NewAcceptanceBy.NewAcceptanceBySerializer.class)
-public class NewAcceptanceBy extends AbstractOpenApiSchema {
-    private static final Logger log = Logger.getLogger(NewAcceptanceBy.class.getName());
+@JsonDeserialize(using = AcceptanceInputBy.AcceptanceInputByDeserializer.class)
+@JsonSerialize(using = AcceptanceInputBy.AcceptanceInputBySerializer.class)
+public class AcceptanceInputBy extends AbstractOpenApiSchema {
+    private static final Logger log = Logger.getLogger(AcceptanceInputBy.class.getName());
 
-    public static class NewAcceptanceBySerializer extends StdSerializer<NewAcceptanceBy> {
-        public NewAcceptanceBySerializer(Class<NewAcceptanceBy> t) {
+    public static class AcceptanceInputBySerializer extends StdSerializer<AcceptanceInputBy> {
+        public AcceptanceInputBySerializer(Class<AcceptanceInputBy> t) {
             super(t);
         }
 
-        public NewAcceptanceBySerializer() {
+        public AcceptanceInputBySerializer() {
             this(null);
         }
 
         @Override
-        public void serialize(NewAcceptanceBy value, JsonGenerator jgen, SerializerProvider provider) throws IOException, JsonProcessingException {
+        public void serialize(AcceptanceInputBy value, JsonGenerator jgen, SerializerProvider provider) throws IOException, JsonProcessingException {
             jgen.writeObject(value.getActualInstance());
         }
     }
 
-    public static class NewAcceptanceByDeserializer extends StdDeserializer<NewAcceptanceBy> {
-        public NewAcceptanceByDeserializer() {
-            this(NewAcceptanceBy.class);
+    public static class AcceptanceInputByDeserializer extends StdDeserializer<AcceptanceInputBy> {
+        public AcceptanceInputByDeserializer() {
+            this(AcceptanceInputBy.class);
         }
 
-        public NewAcceptanceByDeserializer(Class<?> vc) {
+        public AcceptanceInputByDeserializer(Class<?> vc) {
             super(vc);
         }
 
         @Override
-        public NewAcceptanceBy deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+        public AcceptanceInputBy deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException, JsonProcessingException {
             JsonNode tree = ctxt.readTree(jp);
             Object deserialized = null;
             boolean typeCoercion = ctxt.isEnabled(MapperFeature.ALLOW_COERCION_OF_SCALARS);
@@ -146,18 +146,18 @@ public class NewAcceptanceBy extends AbstractOpenApiSchema {
             }
 
             if (match == 1) {
-                NewAcceptanceBy ret = new NewAcceptanceBy();
+                AcceptanceInputBy ret = new AcceptanceInputBy();
                 ret.setActualInstance(deserialized);
                 return ret;
             }
-            throw new IOException(String.format(java.util.Locale.ROOT, "Failed deserialization for NewAcceptanceBy: %d classes match result, expected 1", match));
+            throw new IOException(String.format(java.util.Locale.ROOT, "Failed deserialization for AcceptanceInputBy: %d classes match result, expected 1", match));
         }
 
         /**
          * Handle deserialization of the 'null' value.
          */
         @Override
-        public NewAcceptanceBy getNullValue(DeserializationContext ctxt) throws JsonMappingException {
+        public AcceptanceInputBy getNullValue(DeserializationContext ctxt) throws JsonMappingException {
             return null;
         }
     }
@@ -165,16 +165,16 @@ public class NewAcceptanceBy extends AbstractOpenApiSchema {
     // store a list of schema names defined in oneOf
     public static final Map<String, Class<?>> schemas = new HashMap<>();
 
-    public NewAcceptanceBy() {
+    public AcceptanceInputBy() {
         super("oneOf", Boolean.TRUE);
     }
 
-    public NewAcceptanceBy(AcceptanceByLabel o) {
+    public AcceptanceInputBy(AcceptanceByLabel o) {
         this();
         setActualInstance(o);
     }
 
-    public NewAcceptanceBy(AcceptanceByException o) {
+    public AcceptanceInputBy(AcceptanceByException o) {
         this();
         setActualInstance(o);
     }
@@ -182,12 +182,12 @@ public class NewAcceptanceBy extends AbstractOpenApiSchema {
     static {
         schemas.put("AcceptanceByLabel", AcceptanceByLabel.class);
         schemas.put("AcceptanceByException", AcceptanceByException.class);
-        JSON.registerDescendants(NewAcceptanceBy.class, Collections.unmodifiableMap(schemas));
+        JSON.registerDescendants(AcceptanceInputBy.class, Collections.unmodifiableMap(schemas));
     }
 
     @Override
     public Map<String, Class<?>> getSchemas() {
-        return NewAcceptanceBy.schemas;
+        return AcceptanceInputBy.schemas;
     }
 
     /**

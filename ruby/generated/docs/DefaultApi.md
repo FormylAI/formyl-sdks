@@ -414,7 +414,7 @@ end
 
 ## create_acceptance
 
-> <Acceptance> create_acceptance(run_id, idempotency_key, new_acceptance)
+> <Acceptance> create_acceptance(run_id, idempotency_key, acceptance_input)
 
 Record that a result of the run passed without being proven, and why
 
@@ -429,11 +429,11 @@ require 'formyl'
 client = Formyl.client
 run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
 idempotency_key = 'idempotency_key_example' # String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
-new_acceptance = Formyl::NewAcceptance.new({why: Formyl::AcceptanceWhy::ACCEPTED, failures: [Formyl::AcceptanceFailure.new({target: Formyl::AcceptanceMetric.new({metric: 'metric_example'}), kind: Formyl::AcceptanceFailureKind::WORSE, text: 'text_example'})]}) # NewAcceptance | 
+acceptance_input = Formyl::AcceptanceInput.new({why: Formyl::AcceptanceWhy::ACCEPTED, failures: [Formyl::AcceptanceFailure.new({target: Formyl::AcceptanceMetric.new({metric: 'metric_example'}), kind: Formyl::AcceptanceFailureKind::WORSE, text: 'text_example'})]}) # AcceptanceInput | 
 
 begin
   # Record that a result of the run passed without being proven, and why
-  result = client.create_acceptance(run_id, idempotency_key, new_acceptance)
+  result = client.create_acceptance(run_id, idempotency_key, acceptance_input)
   p result
 rescue Formyl::ApiError => e
   # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
@@ -445,7 +445,7 @@ end
 
 `client.create_acceptance_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
 
-> <Array(<Acceptance>, Integer, Hash)> create_acceptance_with_http_info(run_id, idempotency_key, new_acceptance)
+> <Array(<Acceptance>, Integer, Hash)> create_acceptance_with_http_info(run_id, idempotency_key, acceptance_input)
 
 ### Parameters
 
@@ -453,7 +453,7 @@ end
 | ---- | ---- | ----------- | ----- |
 | **run_id** | **String** |  |  |
 | **idempotency_key** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
-| **new_acceptance** | [**NewAcceptance**](NewAcceptance.md) |  |  |
+| **acceptance_input** | [**AcceptanceInput**](AcceptanceInput.md) |  |  |
 
 ### Return type
 
