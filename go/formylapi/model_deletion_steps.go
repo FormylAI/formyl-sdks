@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.41.0
+API version: 1.42.0
 Contact: support@formyl.ai
 */
 
@@ -23,6 +23,7 @@ var _ MappedNullable = &DeletionSteps{}
 type DeletionSteps struct {
 	Files DeletionStep `json:"files"`
 	Hot DeletionStep `json:"hot"`
+	Billing *DeletionStep `json:"billing,omitempty"`
 	Records DeletionStep `json:"records"`
 	Clerk *DeletionStep `json:"clerk,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -98,6 +99,38 @@ func (o *DeletionSteps) SetHot(v DeletionStep) {
 	o.Hot = v
 }
 
+// GetBilling returns the Billing field value if set, zero value otherwise.
+func (o *DeletionSteps) GetBilling() DeletionStep {
+	if o == nil || IsNil(o.Billing) {
+		var ret DeletionStep
+		return ret
+	}
+	return *o.Billing
+}
+
+// GetBillingOk returns a tuple with the Billing field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeletionSteps) GetBillingOk() (*DeletionStep, bool) {
+	if o == nil || IsNil(o.Billing) {
+		return nil, false
+	}
+	return o.Billing, true
+}
+
+// HasBilling returns a boolean if a field has been set.
+func (o *DeletionSteps) HasBilling() bool {
+	if o != nil && !IsNil(o.Billing) {
+		return true
+	}
+
+	return false
+}
+
+// SetBilling gets a reference to the given DeletionStep and assigns it to the Billing field.
+func (o *DeletionSteps) SetBilling(v DeletionStep) {
+	o.Billing = &v
+}
+
 // GetRecords returns the Records field value
 func (o *DeletionSteps) GetRecords() DeletionStep {
 	if o == nil {
@@ -166,6 +199,9 @@ func (o DeletionSteps) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["files"] = o.Files
 	toSerialize["hot"] = o.Hot
+	if !IsNil(o.Billing) {
+		toSerialize["billing"] = o.Billing
+	}
 	toSerialize["records"] = o.Records
 	if !IsNil(o.Clerk) {
 		toSerialize["clerk"] = o.Clerk
@@ -217,6 +253,7 @@ func (o *DeletionSteps) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "files")
 		delete(additionalProperties, "hot")
+		delete(additionalProperties, "billing")
 		delete(additionalProperties, "records")
 		delete(additionalProperties, "clerk")
 		o.AdditionalProperties = additionalProperties

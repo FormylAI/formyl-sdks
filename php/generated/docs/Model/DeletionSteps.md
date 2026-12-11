@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **files** | [**\Formyl\Model\DeletionStep**](DeletionStep.md) |  |
 **hot** | [**\Formyl\Model\DeletionStep**](DeletionStep.md) |  |
+**billing** | [**\Formyl\Model\DeletionStep**](DeletionStep.md) |  | [optional]
 **records** | [**\Formyl\Model\DeletionStep**](DeletionStep.md) |  |
 **clerk** | [**\Formyl\Model\DeletionStep**](DeletionStep.md) |  | [optional]
 

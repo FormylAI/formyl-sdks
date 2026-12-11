@@ -9,6 +9,7 @@
 |------------ | ------------- | ------------- | -------------|
 |**files** | **DeletionStep** |  |  |
 |**hot** | **DeletionStep** |  |  |
+|**billing** | **DeletionStep** |  |  [optional] |
 |**records** | **DeletionStep** |  |  |
 |**clerk** | **DeletionStep** |  |  [optional] |
 

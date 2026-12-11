@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **files** | [**models::DeletionStep**](DeletionStep.md) |  | 
 **hot** | [**models::DeletionStep**](DeletionStep.md) |  | 
+**billing** | Option<[**models::DeletionStep**](DeletionStep.md)> |  | [optional]
 **records** | [**models::DeletionStep**](DeletionStep.md) |  | 
 **clerk** | Option<[**models::DeletionStep**](DeletionStep.md)> |  | [optional]
 

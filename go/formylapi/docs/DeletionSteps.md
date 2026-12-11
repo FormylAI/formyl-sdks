@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Files** | [**DeletionStep**](DeletionStep.md) |  | 
 **Hot** | [**DeletionStep**](DeletionStep.md) |  | 
+**Billing** | Pointer to [**DeletionStep**](DeletionStep.md) |  | [optional] 
 **Records** | [**DeletionStep**](DeletionStep.md) |  | 
 **Clerk** | Pointer to [**DeletionStep**](DeletionStep.md) |  | [optional] 
 
@@ -67,6 +68,31 @@ and a boolean to check if the value has been set.
 
 SetHot sets Hot field to given value.
 
+
+### GetBilling
+
+`func (o *DeletionSteps) GetBilling() DeletionStep`
+
+GetBilling returns the Billing field if non-nil, zero value otherwise.
+
+### GetBillingOk
+
+`func (o *DeletionSteps) GetBillingOk() (*DeletionStep, bool)`
+
+GetBillingOk returns a tuple with the Billing field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBilling
+
+`func (o *DeletionSteps) SetBilling(v DeletionStep)`
+
+SetBilling sets Billing field to given value.
+
+### HasBilling
+
+`func (o *DeletionSteps) HasBilling() bool`
+
+HasBilling returns a boolean if a field has been set.
 
 ### GetRecords
 

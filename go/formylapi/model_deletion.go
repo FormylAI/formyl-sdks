@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.41.0
+API version: 1.42.0
 Contact: support@formyl.ai
 */
 
@@ -19,7 +19,7 @@ import (
 // checks if the Deletion type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Deletion{}
 
-// Deletion A deletion of a trace, a project or a workspace, `deleting` until every step is `complete`. The `files` step waits for the compactor, which carries out a deletion only once it is at least 10 minutes old (so nothing still being written can bring it back) and runs every 15 minutes: a deletion stays `deleting` for at least 10 minutes, and usually under 30. The `id` is the deletion's own, for `getDeletion`.
+// Deletion A deletion of a trace, a project or a workspace, `deleting` until every step is `complete`. The `files` step waits for the compactor, which carries out a deletion only once it is at least 10 minutes old (so nothing still being written can bring it back) and runs every 15 minutes: a deletion stays `deleting` for at least 10 minutes, and usually under 30. A workspace with a Team subscription takes about 15 minutes more, for its final invoice (1.42.0). The `id` is the deletion's own, for `getDeletion`.
 type Deletion struct {
 	Id string `json:"id"`
 	Status string `json:"status"`

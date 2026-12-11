@@ -4432,7 +4432,7 @@ ApiResponse<[**Deletion**](Deletion.md)>
 
 Delete the workspace and everything in it (an owner only)
 
-An owner&#39;s session only: a member, and any API key whatever its scopes, is refused with 403 &#x60;owner_required&#x60;. From then on the workspace answers 403 &#x60;workspace_deleting&#x60; to everything but &#x60;getMe&#x60; and &#x60;getDeletion&#x60;, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the &#x60;clerk&#x60; step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no &#x60;clerk&#x60; step.
+An owner&#39;s session only: a member, and any API key whatever its scopes, is refused with 403 &#x60;owner_required&#x60;. From then on the workspace answers 403 &#x60;workspace_deleting&#x60; to everything but &#x60;getMe&#x60; and &#x60;getDeletion&#x60;, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the &#x60;clerk&#x60; step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no &#x60;clerk&#x60; step. A workspace with a billing account has its billing closed before its records go (the &#x60;billing&#x60; step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
 
 ### Example
 
@@ -4493,7 +4493,7 @@ This endpoint does not need any parameter.
 
 Delete the workspace and everything in it (an owner only)
 
-An owner&#39;s session only: a member, and any API key whatever its scopes, is refused with 403 &#x60;owner_required&#x60;. From then on the workspace answers 403 &#x60;workspace_deleting&#x60; to everything but &#x60;getMe&#x60; and &#x60;getDeletion&#x60;, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the &#x60;clerk&#x60; step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no &#x60;clerk&#x60; step.
+An owner&#39;s session only: a member, and any API key whatever its scopes, is refused with 403 &#x60;owner_required&#x60;. From then on the workspace answers 403 &#x60;workspace_deleting&#x60; to everything but &#x60;getMe&#x60; and &#x60;getDeletion&#x60;, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the &#x60;clerk&#x60; step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no &#x60;clerk&#x60; step. A workspace with a billing account has its billing closed before its records go (the &#x60;billing&#x60; step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
 
 ### Example
 
