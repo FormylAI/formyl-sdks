@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.42.0
+  version: 1.42.1
 servers:
 - url: https://api.formyl.ai
 security:
@@ -131,23 +131,20 @@ paths:
           content:
             application/json:
               example:
-                error: forbidden_scope
+                error: plan_project_limit
+                message: This workspace's Free plan has 1 project. Move to Team to
+                  make more.
+                limit: 1
+                plan: free
+                upgradeAvailable: true
               schema:
                 $ref: "#/components/schemas/Error"
-          description: "Refused: the session has no active organization (`no_workspace`);\
-            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
-            \ an API key limited to one project names another project (`forbidden_project`);\
-            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
-            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
-            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
-            \ to the console refuse it (`person_required`, or `session_required`:\
-            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
-            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
-            \ its person isn't a member of the workspace its header names (`not_member`)."
+          description: "Refused for any reason `Forbidden` gives; or (documented in\
+            \ 1.42.1) the workspace's plan has reached its project limit (`plan_project_limit`):\
+            \ Free makes one project. Projects being deleted don't count. Its body\
+            \ adds `message` (a sentence to show), `limit` (how many projects the\
+            \ plan has), `plan` (`free`) and `upgradeAvailable` (true when Team can\
+            \ be bought now, and the message offers it)."
         "409":
           content:
             application/json:
