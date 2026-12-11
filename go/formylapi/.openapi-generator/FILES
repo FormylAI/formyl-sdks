@@ -64,6 +64,8 @@ docs/CreateRunRequest.md
 docs/CreateRunRequestGit.md
 docs/CreateScorer422Response.md
 docs/CreateScorerRequest.md
+docs/DailyTotals.md
+docs/DailyTotalsRow.md
 docs/Dataset.md
 docs/DatasetVersion.md
 docs/DefaultAPI.md
@@ -121,6 +123,7 @@ docs/PairingMade.md
 docs/PairingRun.md
 docs/PairwiseComparison.md
 docs/PairwiseComparisonScorer.md
+docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
@@ -212,9 +215,13 @@ docs/TraceSummary.md
 docs/TraceSummaryToolsInner.md
 docs/UploadScores200Response.md
 docs/UploadScoresRequest.md
+docs/UsageDay.md
 docs/Verdict.md
 docs/VerdictSignTest.md
 docs/WinRate.md
+docs/WorkspaceUsage.md
+docs/WorkspaceUsageLimits.md
+docs/WorkspaceUsagePeriod.md
 model_acceptance.go
 model_acceptance_by.go
 model_acceptance_by_exception.go
@@ -275,6 +282,8 @@ model_create_run_request.go
 model_create_run_request_git.go
 model_create_scorer_422_response.go
 model_create_scorer_request.go
+model_daily_totals.go
+model_daily_totals_row.go
 model_dataset.go
 model_dataset_version.go
 model_deletion.go
@@ -331,6 +340,7 @@ model_pairing_made.go
 model_pairing_run.go
 model_pairwise_comparison.go
 model_pairwise_comparison_scorer.go
+model_plan.go
 model_playground_evaluation_refused.go
 model_playground_evaluations_busy.go
 model_playground_limit.go
@@ -422,8 +432,12 @@ model_trace_summary.go
 model_trace_summary_tools_inner.go
 model_upload_scores_200_response.go
 model_upload_scores_request.go
+model_usage_day.go
 model_verdict.go
 model_verdict_sign_test_.go
 model_win_rate.go
+model_workspace_usage.go
+model_workspace_usage_limits.go
+model_workspace_usage_period.go
 response.go
 utils.go

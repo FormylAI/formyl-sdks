@@ -38,6 +38,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**GetCaseComparison**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**GetComparison**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
 | [**GetConversation**](DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
+| [**GetDailyTotals**](DefaultApi.md#getdailytotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**GetDataset**](DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**GetDeletion**](DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**GetEmailChoices**](DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
@@ -52,6 +53,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**GetRun**](DefaultApi.md#getrun) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**GetSetup**](DefaultApi.md#getsetup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**GetTrace**](DefaultApi.md#gettrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**GetWorkspaceUsage**](DefaultApi.md#getworkspaceusage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**ListAcceptances**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**ListApiKeys**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**ListCases**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
@@ -2444,6 +2446,77 @@ public static class GetConversationExample
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
+<a id="getdailytotals"></a>
+# **GetDailyTotals**
+> Task&lt;IGetDailyTotalsApiResponse&gt; GetDailyTotalsAsync(string project, Option<DateOnly> from = default, Option<DateOnly> to = default, Option<string> groupBy = default, System.Threading.CancellationToken cancellationToken = default)
+
+A project's daily totals, summed by day or by model
+
+Needs the `read` scope. 1.40.0. The project's totals for each UTC day, per model, which formyl computes once a day after the day ends (so today has none yet) and keeps 13 months, after the traces they came from are gone. `groupBy=day` (the default) sums each day's models, and `groupBy=model` each model's days. The range is `from` to `to`, whole UTC days: at most 13 months (else 400 `range_too_long`), by default the last 30 days. A summed row's latency percentiles are its rows' percentiles averaged, weighted by spans: an estimate, exact only for a row that is one model on one day. A project of another workspace, or one being deleted, is 404 `unknown_project`; a key limited to another project is 403 `forbidden_project`.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetDailyTotalsExample
+{
+    public static async Task RunAsync(string project, Option<DateOnly> from = default, Option<DateOnly> to = default, Option<string> groupBy = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetDailyTotalsApiResponse response = await formyl.GetDailyTotalsAsync(project, from, to, groupBy, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **project** | **string** | The project&#39;s slug or ID. |  |
+| **from** | **DateOnly** | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before &#x60;to&#x60;. | [optional]  |
+| **to** | **DateOnly** | The last day, yyyy-mm-dd (UTC). Defaults to today. | [optional]  |
+| **groupBy** | **string** |  | [optional] [default to day] |
+
+### Return type
+
+[**DailyTotals**](../models/DailyTotals.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The totals, by day (oldest first) or by model (most spans first). |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
 <a id="getdataset"></a>
 # **GetDataset**
 > Task&lt;IGetDatasetApiResponse&gt; GetDatasetAsync(Guid datasetId, System.Threading.CancellationToken cancellationToken = default)
@@ -3386,6 +3459,74 @@ public static class GetTraceExample
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | No such thing in this workspace. |  -  |
 | **503** | A service the read needs did not answer; try again after Retry-After seconds. |  * Retry-After -  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getworkspaceusage"></a>
+# **GetWorkspaceUsage**
+> Task&lt;IGetWorkspaceUsageApiResponse&gt; GetWorkspaceUsageAsync(Option<DateOnly> from = default, Option<DateOnly> to = default, System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's plan, its limits and its usage
+
+Needs the `read` scope. 1.40.0. Any member's session or a key, a key limited to a project included; the workspace is the caller's own, never one the request names. It answers the plan and how the workspace stands, the limits a person reads, and the period: Team's billing period, or the calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a workspace in early access, whose caps and ceilings are counted by it. `periodSpans` and `refusedSpans` are the period's, and `monthSpans` the calendar month's (Team's ceiling is the month's). They are counted from the hourly usage, so they are up to an hour behind ingest, whose own count is the one a cap is held to. `days` are the days of usage recorded in `from` to `to`: at most 90 days (else 400 `range_too_long`), by default the period's first day (at most 90 days back) to today.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetWorkspaceUsageExample
+{
+    public static async Task RunAsync(Option<DateOnly> from = default, Option<DateOnly> to = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetWorkspaceUsageApiResponse response = await formyl.GetWorkspaceUsageAsync(from, to, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **from** | **DateOnly** | The first day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to the period&#39;s first day. | [optional]  |
+| **to** | **DateOnly** | The last day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to today. | [optional]  |
+
+### Return type
+
+[**WorkspaceUsage**](../models/WorkspaceUsage.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The workspace&#39;s plan and usage. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

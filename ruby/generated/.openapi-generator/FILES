@@ -73,6 +73,9 @@ docs/CreateRunRequestGit.md
 docs/CreateScorer422Response.md
 docs/CreateScorer422ResponseError.md
 docs/CreateScorerRequest.md
+docs/DailyTotals.md
+docs/DailyTotalsGroupBy.md
+docs/DailyTotalsRow.md
 docs/Dataset.md
 docs/DatasetVersion.md
 docs/DefaultApi.md
@@ -89,6 +92,7 @@ docs/FinishRunRequestStatus.md
 docs/GetCaseComparisonOrderParameter.md
 docs/GetComparisonMetricsParameter.md
 docs/GetConversation200Response.md
+docs/GetDailyTotalsGroupByParameter.md
 docs/GetOverviewBucketParameter.md
 docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
@@ -150,6 +154,7 @@ docs/PairingStatus.md
 docs/PairwiseComparison.md
 docs/PairwiseComparisonScorer.md
 docs/PairwiseComparisonState.md
+docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationRefusedError.md
 docs/PlaygroundEvaluationsBusy.md
@@ -266,10 +271,15 @@ docs/TraceSummaryStatus.md
 docs/TraceSummaryToolsInner.md
 docs/UploadScores200Response.md
 docs/UploadScoresRequest.md
+docs/UsageDay.md
 docs/Verdict.md
 docs/VerdictKind.md
 docs/VerdictSignTest.md
 docs/WinRate.md
+docs/WorkspaceUsage.md
+docs/WorkspaceUsageLimits.md
+docs/WorkspaceUsagePeriod.md
+docs/WorkspaceUsageStanding.md
 lib/formyl.rb
 lib/formyl/api/default_api.rb
 lib/formyl/api_client.rb
@@ -350,6 +360,9 @@ lib/formyl/models/create_run_request_git.rb
 lib/formyl/models/create_scorer422_response.rb
 lib/formyl/models/create_scorer422_response_error.rb
 lib/formyl/models/create_scorer_request.rb
+lib/formyl/models/daily_totals.rb
+lib/formyl/models/daily_totals_group_by.rb
+lib/formyl/models/daily_totals_row.rb
 lib/formyl/models/dataset.rb
 lib/formyl/models/dataset_version.rb
 lib/formyl/models/deletion.rb
@@ -365,6 +378,7 @@ lib/formyl/models/finish_run_request_status.rb
 lib/formyl/models/get_case_comparison_order_parameter.rb
 lib/formyl/models/get_comparison_metrics_parameter.rb
 lib/formyl/models/get_conversation200_response.rb
+lib/formyl/models/get_daily_totals_group_by_parameter.rb
 lib/formyl/models/get_overview_bucket_parameter.rb
 lib/formyl/models/get_setup200_response.rb
 lib/formyl/models/get_setup200_response_steps.rb
@@ -426,6 +440,7 @@ lib/formyl/models/pairing_status.rb
 lib/formyl/models/pairwise_comparison.rb
 lib/formyl/models/pairwise_comparison_scorer.rb
 lib/formyl/models/pairwise_comparison_state.rb
+lib/formyl/models/plan.rb
 lib/formyl/models/playground_evaluation_refused.rb
 lib/formyl/models/playground_evaluation_refused_error.rb
 lib/formyl/models/playground_evaluations_busy.rb
@@ -542,8 +557,13 @@ lib/formyl/models/trace_summary_status.rb
 lib/formyl/models/trace_summary_tools_inner.rb
 lib/formyl/models/upload_scores200_response.rb
 lib/formyl/models/upload_scores_request.rb
+lib/formyl/models/usage_day.rb
 lib/formyl/models/verdict.rb
 lib/formyl/models/verdict_kind.rb
 lib/formyl/models/verdict_sign_test.rb
 lib/formyl/models/win_rate.rb
+lib/formyl/models/workspace_usage.rb
+lib/formyl/models/workspace_usage_limits.rb
+lib/formyl/models/workspace_usage_period.rb
+lib/formyl/models/workspace_usage_standing.rb
 lib/formyl/version.rb

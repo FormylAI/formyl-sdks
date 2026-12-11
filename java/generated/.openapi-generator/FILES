@@ -57,6 +57,8 @@ docs/CreateRunRequest.md
 docs/CreateRunRequestGit.md
 docs/CreateScorer422Response.md
 docs/CreateScorerRequest.md
+docs/DailyTotals.md
+docs/DailyTotalsRow.md
 docs/Dataset.md
 docs/DatasetVersion.md
 docs/DefaultApi.md
@@ -120,6 +122,7 @@ docs/PairingMade.md
 docs/PairingRun.md
 docs/PairwiseComparison.md
 docs/PairwiseComparisonScorer.md
+docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
@@ -207,9 +210,13 @@ docs/TraceSummary.md
 docs/TraceSummaryToolsInner.md
 docs/UploadScores200Response.md
 docs/UploadScoresRequest.md
+docs/UsageDay.md
 docs/Verdict.md
 docs/VerdictSignTest.md
 docs/WinRate.md
+docs/WorkspaceUsage.md
+docs/WorkspaceUsageLimits.md
+docs/WorkspaceUsagePeriod.md
 src/main/java/ai/formyl/api/DefaultApi.java
 src/main/java/ai/formyl/client/ApiClient.java
 src/main/java/ai/formyl/client/ApiException.java
@@ -281,6 +288,8 @@ src/main/java/ai/formyl/model/CreateRunRequest.java
 src/main/java/ai/formyl/model/CreateRunRequestGit.java
 src/main/java/ai/formyl/model/CreateScorer422Response.java
 src/main/java/ai/formyl/model/CreateScorerRequest.java
+src/main/java/ai/formyl/model/DailyTotals.java
+src/main/java/ai/formyl/model/DailyTotalsRow.java
 src/main/java/ai/formyl/model/Dataset.java
 src/main/java/ai/formyl/model/DatasetVersion.java
 src/main/java/ai/formyl/model/Deletion.java
@@ -343,6 +352,7 @@ src/main/java/ai/formyl/model/PairingMade.java
 src/main/java/ai/formyl/model/PairingRun.java
 src/main/java/ai/formyl/model/PairwiseComparison.java
 src/main/java/ai/formyl/model/PairwiseComparisonScorer.java
+src/main/java/ai/formyl/model/Plan.java
 src/main/java/ai/formyl/model/PlaygroundEvaluationRefused.java
 src/main/java/ai/formyl/model/PlaygroundEvaluationsBusy.java
 src/main/java/ai/formyl/model/PlaygroundLimit.java
@@ -430,6 +440,10 @@ src/main/java/ai/formyl/model/TraceSummary.java
 src/main/java/ai/formyl/model/TraceSummaryToolsInner.java
 src/main/java/ai/formyl/model/UploadScores200Response.java
 src/main/java/ai/formyl/model/UploadScoresRequest.java
+src/main/java/ai/formyl/model/UsageDay.java
 src/main/java/ai/formyl/model/Verdict.java
 src/main/java/ai/formyl/model/VerdictSignTest.java
 src/main/java/ai/formyl/model/WinRate.java
+src/main/java/ai/formyl/model/WorkspaceUsage.java
+src/main/java/ai/formyl/model/WorkspaceUsageLimits.java
+src/main/java/ai/formyl/model/WorkspaceUsagePeriod.java

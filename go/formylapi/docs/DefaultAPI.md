@@ -38,6 +38,7 @@ Method | HTTP request | Description
 [**GetCaseComparison**](DefaultAPI.md#GetCaseComparison) | **Get** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed
 [**GetComparison**](DefaultAPI.md#GetComparison) | **Get** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 [**GetConversation**](DefaultAPI.md#GetConversation) | **Get** /v1/conversations/{conversationId} | One conversation and its traces, oldest first
+[**GetDailyTotals**](DefaultAPI.md#GetDailyTotals) | **Get** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model
 [**GetDataset**](DefaultAPI.md#GetDataset) | **Get** /v1/datasets/{datasetId} | One dataset and its versions
 [**GetDeletion**](DefaultAPI.md#GetDeletion) | **Get** /v1/deletions/{deletionId} | The status of a deletion
 [**GetEmailChoices**](DefaultAPI.md#GetEmailChoices) | **Get** /v1/email/choices | The caller&#39;s email choices in the workspace
@@ -52,6 +53,7 @@ Method | HTTP request | Description
 [**GetRun**](DefaultAPI.md#GetRun) | **Get** /v1/runs/{runId} | One run, with how many outputs it has
 [**GetSetup**](DefaultAPI.md#GetSetup) | **Get** /v1/setup | How far the workspace&#39;s setup has got
 [**GetTrace**](DefaultAPI.md#GetTrace) | **Get** /v1/traces/{traceId} | One trace, its summary and its spans as a tree
+[**GetWorkspaceUsage**](DefaultAPI.md#GetWorkspaceUsage) | **Get** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage
 [**ListAcceptances**](DefaultAPI.md#ListAcceptances) | **Get** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 [**ListApiKeys**](DefaultAPI.md#ListApiKeys) | **Get** /v1/api-keys | The workspace&#39;s API keys, never their secrets
 [**ListCases**](DefaultAPI.md#ListCases) | **Get** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
@@ -2447,6 +2449,83 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetDailyTotals
+
+> DailyTotals GetDailyTotals(ctx, project).From(from).To(to).GroupBy(groupBy).Execute()
+
+A project's daily totals, summed by day or by model
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	project := "project_example" // string | The project's slug or ID.
+	from := time.Now() // string | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before `to`. (optional)
+	to := time.Now() // string | The last day, yyyy-mm-dd (UTC). Defaults to today. (optional)
+	groupBy := "groupBy_example" // string |  (optional) (default to "day")
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetDailyTotals(context.Background(), project).From(from).To(to).GroupBy(groupBy).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetDailyTotals``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetDailyTotals`: DailyTotals
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetDailyTotals`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**project** | **string** | The project&#39;s slug or ID. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetDailyTotalsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **from** | **string** | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before &#x60;to&#x60;. | 
+ **to** | **string** | The last day, yyyy-mm-dd (UTC). Defaults to today. | 
+ **groupBy** | **string** |  | [default to &quot;day&quot;]
+
+### Return type
+
+[**DailyTotals**](DailyTotals.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetDataset
 
 > Dataset GetDataset(ctx, datasetId).Execute()
@@ -3407,6 +3486,75 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**GetTrace200Response**](GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetWorkspaceUsage
+
+> WorkspaceUsage GetWorkspaceUsage(ctx).From(from).To(to).Execute()
+
+The workspace's plan, its limits and its usage
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	from := time.Now() // string | The first day of `days`, yyyy-mm-dd (UTC). Defaults to the period's first day. (optional)
+	to := time.Now() // string | The last day of `days`, yyyy-mm-dd (UTC). Defaults to today. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetWorkspaceUsage(context.Background()).From(from).To(to).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetWorkspaceUsage``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetWorkspaceUsage`: WorkspaceUsage
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetWorkspaceUsage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetWorkspaceUsageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **from** | **string** | The first day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to the period&#39;s first day. | 
+ **to** | **string** | The last day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to today. | 
+
+### Return type
+
+[**WorkspaceUsage**](WorkspaceUsage.md)
 
 ### Authorization
 

@@ -58,6 +58,8 @@ docs/Model/CreateRunRequest.md
 docs/Model/CreateRunRequestGit.md
 docs/Model/CreateScorer422Response.md
 docs/Model/CreateScorerRequest.md
+docs/Model/DailyTotals.md
+docs/Model/DailyTotalsRow.md
 docs/Model/Dataset.md
 docs/Model/DatasetVersion.md
 docs/Model/Deletion.md
@@ -120,6 +122,7 @@ docs/Model/PairingMade.md
 docs/Model/PairingRun.md
 docs/Model/PairwiseComparison.md
 docs/Model/PairwiseComparisonScorer.md
+docs/Model/Plan.md
 docs/Model/PlaygroundEvaluationRefused.md
 docs/Model/PlaygroundEvaluationsBusy.md
 docs/Model/PlaygroundLimit.md
@@ -204,9 +207,13 @@ docs/Model/TraceSummary.md
 docs/Model/TraceSummaryToolsInner.md
 docs/Model/UploadScores200Response.md
 docs/Model/UploadScoresRequest.md
+docs/Model/UsageDay.md
 docs/Model/Verdict.md
 docs/Model/VerdictSignTest.md
 docs/Model/WinRate.md
+docs/Model/WorkspaceUsage.md
+docs/Model/WorkspaceUsageLimits.md
+docs/Model/WorkspaceUsagePeriod.md
 lib/Api/DefaultApi.php
 lib/ApiException.php
 lib/Configuration.php
@@ -270,6 +277,8 @@ lib/Model/CreateRunRequest.php
 lib/Model/CreateRunRequestGit.php
 lib/Model/CreateScorer422Response.php
 lib/Model/CreateScorerRequest.php
+lib/Model/DailyTotals.php
+lib/Model/DailyTotalsRow.php
 lib/Model/Dataset.php
 lib/Model/DatasetVersion.php
 lib/Model/Deletion.php
@@ -333,6 +342,7 @@ lib/Model/PairingMade.php
 lib/Model/PairingRun.php
 lib/Model/PairwiseComparison.php
 lib/Model/PairwiseComparisonScorer.php
+lib/Model/Plan.php
 lib/Model/PlaygroundEvaluationRefused.php
 lib/Model/PlaygroundEvaluationsBusy.php
 lib/Model/PlaygroundLimit.php
@@ -417,7 +427,11 @@ lib/Model/TraceSummary.php
 lib/Model/TraceSummaryToolsInner.php
 lib/Model/UploadScores200Response.php
 lib/Model/UploadScoresRequest.php
+lib/Model/UsageDay.php
 lib/Model/Verdict.php
 lib/Model/VerdictSignTest.php
 lib/Model/WinRate.php
+lib/Model/WorkspaceUsage.php
+lib/Model/WorkspaceUsageLimits.php
+lib/Model/WorkspaceUsagePeriod.php
 lib/ObjectSerializer.php

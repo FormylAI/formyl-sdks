@@ -41,6 +41,7 @@
 | [**getCaseComparison()**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**getComparison()**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
 | [**getConversation()**](DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
+| [**getDailyTotals()**](DefaultApi.md#getdailytotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**getDataset()**](DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**getDeletion()**](DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**getEmailChoices()**](DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
@@ -55,6 +56,7 @@
 | [**getRun()**](DefaultApi.md#getrun) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**getSetup()**](DefaultApi.md#getsetup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**getTrace()**](DefaultApi.md#gettrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**getWorkspaceUsage()**](DefaultApi.md#getworkspaceusage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**listAcceptances()**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys()**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases()**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
@@ -1862,6 +1864,61 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `getDailyTotals()`
+
+> `getDailyTotals($project, $from, $to, $group_by): \Formyl\Model\DailyTotals`
+
+A project's daily totals, summed by day or by model
+
+Needs the `read` scope. 1.40.0. The project's totals for each UTC day, per model, which formyl computes once a day after the day ends (so today has none yet) and keeps 13 months, after the traces they came from are gone. `groupBy=day` (the default) sums each day's models, and `groupBy=model` each model's days. The range is `from` to `to`, whole UTC days: at most 13 months (else 400 `range_too_long`), by default the last 30 days. A summed row's latency percentiles are its rows' percentiles averaged, weighted by spans: an estimate, exact only for a row that is one model on one day. A project of another workspace, or one being deleted, is 404 `unknown_project`; a key limited to another project is 403 `forbidden_project`.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$project = 'project_example'; // string | The project's slug or ID.
+// Optional, by name: from, to, group_by (see Parameters).
+
+try {
+    $result = $client->getDailyTotals($project);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'getDailyTotals: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->getDailyTotalsWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->getDailyTotalsAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **project** | **string**| The project&#39;s slug or ID. | |
+| **from** | **\DateTime**| The first day, yyyy-mm-dd (UTC). Defaults to 29 days before &#x60;to&#x60;. | [optional] |
+| **to** | **\DateTime**| The last day, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+| **group_by** | **string**|  | [optional] [default to &#39;day&#39;] |
+
+### Return type
+
+[**\Formyl\Model\DailyTotals**](../Model/DailyTotals.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `getDataset()`
 
 > `getDataset($dataset_id): \Formyl\Model\Dataset`
@@ -2570,6 +2627,58 @@ try {
 ### Return type
 
 [**\Formyl\Model\GetTrace200Response**](../Model/GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `getWorkspaceUsage()`
+
+> `getWorkspaceUsage($from, $to): \Formyl\Model\WorkspaceUsage`
+
+The workspace's plan, its limits and its usage
+
+Needs the `read` scope. 1.40.0. Any member's session or a key, a key limited to a project included; the workspace is the caller's own, never one the request names. It answers the plan and how the workspace stands, the limits a person reads, and the period: Team's billing period, or the calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a workspace in early access, whose caps and ceilings are counted by it. `periodSpans` and `refusedSpans` are the period's, and `monthSpans` the calendar month's (Team's ceiling is the month's). They are counted from the hourly usage, so they are up to an hour behind ingest, whose own count is the one a cap is held to. `days` are the days of usage recorded in `from` to `to`: at most 90 days (else 400 `range_too_long`), by default the period's first day (at most 90 days back) to today.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+// Optional, by name: from, to (see Parameters).
+
+try {
+    $result = $client->getWorkspaceUsage();
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'getWorkspaceUsage: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->getWorkspaceUsageWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->getWorkspaceUsageAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **from** | **\DateTime**| The first day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to the period&#39;s first day. | [optional] |
+| **to** | **\DateTime**| The last day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\WorkspaceUsage**](../Model/WorkspaceUsage.md)
 
 ### Authorization
 

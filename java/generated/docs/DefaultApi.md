@@ -72,6 +72,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**getComparisonWithHttpInfo**](DefaultApi.md#getComparisonWithHttpInfo) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
 | [**getConversation**](DefaultApi.md#getConversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
 | [**getConversationWithHttpInfo**](DefaultApi.md#getConversationWithHttpInfo) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
+| [**getDailyTotals**](DefaultApi.md#getDailyTotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
+| [**getDailyTotalsWithHttpInfo**](DefaultApi.md#getDailyTotalsWithHttpInfo) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**getDataset**](DefaultApi.md#getDataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**getDatasetWithHttpInfo**](DefaultApi.md#getDatasetWithHttpInfo) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**getDeletion**](DefaultApi.md#getDeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
@@ -100,6 +102,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**getSetupWithHttpInfo**](DefaultApi.md#getSetupWithHttpInfo) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**getTrace**](DefaultApi.md#getTrace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
 | [**getTraceWithHttpInfo**](DefaultApi.md#getTraceWithHttpInfo) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**getWorkspaceUsage**](DefaultApi.md#getWorkspaceUsage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
+| [**getWorkspaceUsageWithHttpInfo**](DefaultApi.md#getWorkspaceUsageWithHttpInfo) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**listAcceptances**](DefaultApi.md#listAcceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listAcceptancesWithHttpInfo**](DefaultApi.md#listAcceptancesWithHttpInfo) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys**](DefaultApi.md#listApiKeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
@@ -178,6 +182,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -247,6 +252,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -330,6 +336,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -400,6 +407,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -484,6 +492,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -548,6 +557,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -624,6 +634,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -688,6 +699,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -764,6 +776,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -829,6 +842,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -906,6 +920,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -976,6 +991,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1060,6 +1076,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1130,6 +1147,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1214,6 +1232,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1278,6 +1297,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1354,6 +1374,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1416,6 +1437,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1480,6 +1502,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1546,6 +1569,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1624,6 +1648,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1690,6 +1715,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1768,6 +1794,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1834,6 +1861,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1913,6 +1941,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -1981,6 +2010,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2062,6 +2092,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2129,6 +2160,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2208,6 +2240,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2276,6 +2309,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2356,6 +2390,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2421,6 +2456,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2498,6 +2534,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2568,6 +2605,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2652,6 +2690,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2719,6 +2758,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2798,6 +2838,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2865,6 +2906,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -2944,6 +2986,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3011,6 +3054,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3090,6 +3134,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3158,6 +3203,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3238,6 +3284,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3304,6 +3351,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3384,6 +3432,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3448,6 +3497,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3524,6 +3574,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3589,6 +3640,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3667,6 +3719,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3732,6 +3785,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3809,6 +3863,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3875,6 +3930,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -3954,6 +4010,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4017,6 +4074,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4092,6 +4150,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4155,6 +4214,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4230,6 +4290,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4297,6 +4358,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4377,6 +4439,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4438,6 +4501,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4501,6 +4565,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4567,6 +4632,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4646,6 +4712,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4718,6 +4785,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4807,6 +4875,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4877,6 +4946,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -4962,6 +5032,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5031,6 +5102,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5100,6 +5172,159 @@ ApiResponse<[**GetConversation200Response**](GetConversation200Response.md)>
 
 
 
+## getDailyTotals
+
+> DailyTotals getDailyTotals(getDailyTotalsRequest)
+
+A project&#39;s daily totals, summed by day or by model
+
+Needs the &#x60;read&#x60; scope. 1.40.0. The project&#39;s totals for each UTC day, per model, which formyl computes once a day after the day ends (so today has none yet) and keeps 13 months, after the traces they came from are gone. &#x60;groupBy&#x3D;day&#x60; (the default) sums each day&#39;s models, and &#x60;groupBy&#x3D;model&#x60; each model&#39;s days. The range is &#x60;from&#x60; to &#x60;to&#x60;, whole UTC days: at most 13 months (else 400 &#x60;range_too_long&#x60;), by default the last 30 days. A summed row&#39;s latency percentiles are its rows&#39; percentiles averaged, weighted by spans: an estimate, exact only for a row that is one model on one day. A project of another workspace, or one being deleted, is 404 &#x60;unknown_project&#x60;; a key limited to another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        LocalDate from = LocalDate.now(); // LocalDate | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before `to`.
+        LocalDate to = LocalDate.now(); // LocalDate | The last day, yyyy-mm-dd (UTC). Defaults to today.
+        String groupBy = "day"; // String | 
+        try {
+            DailyTotals result = formyl.getDailyTotals(project, from, to, groupBy);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getDailyTotals");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getDailyTotalsRequest | [**APIgetDailyTotalsRequest**](DefaultApi.md#APIgetDailyTotalsRequest)|-|-|
+
+### Return type
+
+[**DailyTotals**](DailyTotals.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The totals, by day (oldest first) or by model (most spans first). |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+## getDailyTotalsWithHttpInfo
+
+> ApiResponse<DailyTotals> getDailyTotalsWithHttpInfo(getDailyTotalsRequest)
+
+A project&#39;s daily totals, summed by day or by model
+
+Needs the &#x60;read&#x60; scope. 1.40.0. The project&#39;s totals for each UTC day, per model, which formyl computes once a day after the day ends (so today has none yet) and keeps 13 months, after the traces they came from are gone. &#x60;groupBy&#x3D;day&#x60; (the default) sums each day&#39;s models, and &#x60;groupBy&#x3D;model&#x60; each model&#39;s days. The range is &#x60;from&#x60; to &#x60;to&#x60;, whole UTC days: at most 13 months (else 400 &#x60;range_too_long&#x60;), by default the last 30 days. A summed row&#39;s latency percentiles are its rows&#39; percentiles averaged, weighted by spans: an estimate, exact only for a row that is one model on one day. A project of another workspace, or one being deleted, is 404 &#x60;unknown_project&#x60;; a key limited to another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        LocalDate from = LocalDate.now(); // LocalDate | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before `to`.
+        LocalDate to = LocalDate.now(); // LocalDate | The last day, yyyy-mm-dd (UTC). Defaults to today.
+        String groupBy = "day"; // String | 
+        try {
+            ApiResponse<DailyTotals> response = formyl.getDailyTotalsWithHttpInfo(project, from, to, groupBy);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getDailyTotals");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getDailyTotalsRequest | [**APIgetDailyTotalsRequest**](DefaultApi.md#APIgetDailyTotalsRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**DailyTotals**](DailyTotals.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The totals, by day (oldest first) or by model (most spans first). |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+
+<a id="APIgetDailyTotalsRequest"></a>
+## APIgetDailyTotalsRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **project** | **String** | The project&#39;s slug or ID. | |
+| **from** | **LocalDate** | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before &#x60;to&#x60;. | [optional] |
+| **to** | **LocalDate** | The last day, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+| **groupBy** | **String** |  | [optional] [default to day] [enum: day, model] |
+
+
+
 ## getDataset
 
 > Dataset getDataset(getDatasetRequest)
@@ -5115,6 +5340,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5179,6 +5405,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5255,6 +5482,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5320,6 +5548,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5397,6 +5626,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5457,6 +5687,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5519,6 +5750,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5579,6 +5811,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5641,6 +5874,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5710,6 +5944,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5794,6 +6029,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5858,6 +6094,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5934,6 +6171,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -5998,6 +6236,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6074,6 +6313,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6145,6 +6385,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6232,6 +6473,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6298,6 +6540,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6377,6 +6620,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6444,6 +6688,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6525,6 +6770,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6589,6 +6835,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6665,6 +6912,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6729,6 +6977,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6805,6 +7054,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6865,6 +7115,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6927,6 +7178,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -6995,6 +7247,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7062,6 +7315,151 @@ ApiResponse<[**GetTrace200Response**](GetTrace200Response.md)>
 
 
 
+## getWorkspaceUsage
+
+> WorkspaceUsage getWorkspaceUsage(getWorkspaceUsageRequest)
+
+The workspace&#39;s plan, its limits and its usage
+
+Needs the &#x60;read&#x60; scope. 1.40.0. Any member&#39;s session or a key, a key limited to a project included; the workspace is the caller&#39;s own, never one the request names. It answers the plan and how the workspace stands, the limits a person reads, and the period: Team&#39;s billing period, or the calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a workspace in early access, whose caps and ceilings are counted by it. &#x60;periodSpans&#x60; and &#x60;refusedSpans&#x60; are the period&#39;s, and &#x60;monthSpans&#x60; the calendar month&#39;s (Team&#39;s ceiling is the month&#39;s). They are counted from the hourly usage, so they are up to an hour behind ingest, whose own count is the one a cap is held to. &#x60;days&#x60; are the days of usage recorded in &#x60;from&#x60; to &#x60;to&#x60;: at most 90 days (else 400 &#x60;range_too_long&#x60;), by default the period&#39;s first day (at most 90 days back) to today.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        LocalDate from = LocalDate.now(); // LocalDate | The first day of `days`, yyyy-mm-dd (UTC). Defaults to the period's first day.
+        LocalDate to = LocalDate.now(); // LocalDate | The last day of `days`, yyyy-mm-dd (UTC). Defaults to today.
+        try {
+            WorkspaceUsage result = formyl.getWorkspaceUsage(from, to);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getWorkspaceUsage");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getWorkspaceUsageRequest | [**APIgetWorkspaceUsageRequest**](DefaultApi.md#APIgetWorkspaceUsageRequest)|-|-|
+
+### Return type
+
+[**WorkspaceUsage**](WorkspaceUsage.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The workspace&#39;s plan and usage. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+## getWorkspaceUsageWithHttpInfo
+
+> ApiResponse<WorkspaceUsage> getWorkspaceUsageWithHttpInfo(getWorkspaceUsageRequest)
+
+The workspace&#39;s plan, its limits and its usage
+
+Needs the &#x60;read&#x60; scope. 1.40.0. Any member&#39;s session or a key, a key limited to a project included; the workspace is the caller&#39;s own, never one the request names. It answers the plan and how the workspace stands, the limits a person reads, and the period: Team&#39;s billing period, or the calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a workspace in early access, whose caps and ceilings are counted by it. &#x60;periodSpans&#x60; and &#x60;refusedSpans&#x60; are the period&#39;s, and &#x60;monthSpans&#x60; the calendar month&#39;s (Team&#39;s ceiling is the month&#39;s). They are counted from the hourly usage, so they are up to an hour behind ingest, whose own count is the one a cap is held to. &#x60;days&#x60; are the days of usage recorded in &#x60;from&#x60; to &#x60;to&#x60;: at most 90 days (else 400 &#x60;range_too_long&#x60;), by default the period&#39;s first day (at most 90 days back) to today.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        LocalDate from = LocalDate.now(); // LocalDate | The first day of `days`, yyyy-mm-dd (UTC). Defaults to the period's first day.
+        LocalDate to = LocalDate.now(); // LocalDate | The last day of `days`, yyyy-mm-dd (UTC). Defaults to today.
+        try {
+            ApiResponse<WorkspaceUsage> response = formyl.getWorkspaceUsageWithHttpInfo(from, to);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getWorkspaceUsage");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getWorkspaceUsageRequest | [**APIgetWorkspaceUsageRequest**](DefaultApi.md#APIgetWorkspaceUsageRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**WorkspaceUsage**](WorkspaceUsage.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The workspace&#39;s plan and usage. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+
+<a id="APIgetWorkspaceUsageRequest"></a>
+## APIgetWorkspaceUsageRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **from** | **LocalDate** | The first day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to the period&#39;s first day. | [optional] |
+| **to** | **LocalDate** | The last day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+
+
+
 ## listAcceptances
 
 > ListAcceptances200Response listAcceptances(listAcceptancesRequest)
@@ -7077,6 +7475,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7144,6 +7543,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7225,6 +7625,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7285,6 +7686,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7347,6 +7749,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7415,6 +7818,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7498,6 +7902,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7568,6 +7973,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7654,6 +8060,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7719,6 +8126,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7796,6 +8204,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7863,6 +8272,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -7944,6 +8354,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8014,6 +8425,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8101,6 +8513,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8165,6 +8578,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8241,6 +8655,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8307,6 +8722,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8385,6 +8801,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8445,6 +8862,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8507,6 +8925,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8575,6 +8994,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8658,6 +9078,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8725,6 +9146,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8806,6 +9228,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8866,6 +9289,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8928,6 +9352,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -8988,6 +9413,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9050,6 +9476,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9118,6 +9545,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9201,6 +9629,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9272,6 +9701,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9361,6 +9791,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9430,6 +9861,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9515,6 +9947,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9584,6 +10017,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9668,6 +10102,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9733,6 +10168,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9810,6 +10246,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9876,6 +10313,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -9956,6 +10394,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10021,6 +10460,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10098,6 +10538,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10162,6 +10603,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10238,6 +10680,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10316,6 +10759,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10418,6 +10862,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10484,6 +10929,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10563,6 +11009,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10628,6 +11075,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10705,6 +11153,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10774,6 +11223,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10858,6 +11308,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10922,6 +11373,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -10998,6 +11450,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -11067,6 +11520,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -11149,6 +11603,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -11213,6 +11668,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -11289,6 +11745,7 @@ import ai.formyl.Formyl;
 import ai.formyl.client.ApiException;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -11359,6 +11816,7 @@ import ai.formyl.client.ApiException;
 import ai.formyl.client.ApiResponse;
 import ai.formyl.model.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
 

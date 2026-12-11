@@ -59,6 +59,8 @@ docs/models/CreateRunRequest.md
 docs/models/CreateRunRequestGit.md
 docs/models/CreateScorer422Response.md
 docs/models/CreateScorerRequest.md
+docs/models/DailyTotals.md
+docs/models/DailyTotalsRow.md
 docs/models/Dataset.md
 docs/models/DatasetVersion.md
 docs/models/Deletion.md
@@ -120,6 +122,7 @@ docs/models/PairingMade.md
 docs/models/PairingRun.md
 docs/models/PairwiseComparison.md
 docs/models/PairwiseComparisonScorer.md
+docs/models/Plan.md
 docs/models/PlaygroundEvaluationRefused.md
 docs/models/PlaygroundEvaluationsBusy.md
 docs/models/PlaygroundLimit.md
@@ -207,9 +210,13 @@ docs/models/TraceSummary.md
 docs/models/TraceSummaryToolsInner.md
 docs/models/UploadScores200Response.md
 docs/models/UploadScoresRequest.md
+docs/models/UsageDay.md
 docs/models/Verdict.md
 docs/models/VerdictSignTest.md
 docs/models/WinRate.md
+docs/models/WorkspaceUsage.md
+docs/models/WorkspaceUsageLimits.md
+docs/models/WorkspaceUsagePeriod.md
 src/Formyl/Api/DefaultApi.cs
 src/Formyl/Api/IApi.cs
 src/Formyl/Client/ApiException.cs
@@ -287,6 +294,8 @@ src/Formyl/Model/CreateRunRequest.cs
 src/Formyl/Model/CreateRunRequestGit.cs
 src/Formyl/Model/CreateScorer422Response.cs
 src/Formyl/Model/CreateScorerRequest.cs
+src/Formyl/Model/DailyTotals.cs
+src/Formyl/Model/DailyTotalsRow.cs
 src/Formyl/Model/Dataset.cs
 src/Formyl/Model/DatasetVersion.cs
 src/Formyl/Model/Deletion.cs
@@ -348,6 +357,7 @@ src/Formyl/Model/PairingMade.cs
 src/Formyl/Model/PairingRun.cs
 src/Formyl/Model/PairwiseComparison.cs
 src/Formyl/Model/PairwiseComparisonScorer.cs
+src/Formyl/Model/Plan.cs
 src/Formyl/Model/PlaygroundEvaluationRefused.cs
 src/Formyl/Model/PlaygroundEvaluationsBusy.cs
 src/Formyl/Model/PlaygroundLimit.cs
@@ -435,6 +445,10 @@ src/Formyl/Model/TraceSummary.cs
 src/Formyl/Model/TraceSummaryToolsInner.cs
 src/Formyl/Model/UploadScores200Response.cs
 src/Formyl/Model/UploadScoresRequest.cs
+src/Formyl/Model/UsageDay.cs
 src/Formyl/Model/Verdict.cs
 src/Formyl/Model/VerdictSignTest.cs
 src/Formyl/Model/WinRate.cs
+src/Formyl/Model/WorkspaceUsage.cs
+src/Formyl/Model/WorkspaceUsageLimits.cs
+src/Formyl/Model/WorkspaceUsagePeriod.cs

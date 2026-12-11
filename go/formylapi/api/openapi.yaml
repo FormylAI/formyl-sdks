@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.39.0
+  version: 1.40.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -693,6 +693,202 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "Billing is off, or Stripe failed the call (`billing_unavailable`)."
       summary: The workspace's Stripe-hosted billing portal (an owner's session only)
+  /v1/workspace/usage:
+    get:
+      description: "Needs the `read` scope. 1.40.0. Any member's session or a key,\
+        \ a key limited to a project included; the workspace is the caller's own,\
+        \ never one the request names. It answers the plan and how the workspace stands,\
+        \ the limits a person reads, and the period: Team's billing period, or the\
+        \ calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a\
+        \ workspace in early access, whose caps and ceilings are counted by it. `periodSpans`\
+        \ and `refusedSpans` are the period's, and `monthSpans` the calendar month's\
+        \ (Team's ceiling is the month's). They are counted from the hourly usage,\
+        \ so they are up to an hour behind ingest, whose own count is the one a cap\
+        \ is held to. `days` are the days of usage recorded in `from` to `to`: at\
+        \ most 90 days (else 400 `range_too_long`), by default the period's first\
+        \ day (at most 90 days back) to today."
+      operationId: getWorkspaceUsage
+      parameters:
+      - description: "The first day of `days`, yyyy-mm-dd (UTC). Defaults to the period's\
+          \ first day."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: "The last day of `days`, yyyy-mm-dd (UTC). Defaults to today."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceUsage"
+          description: The workspace's plan and usage.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
+            \ names no workspace (`workspace_required`), or a key it makes names no\
+            \ project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
+            \ take a signed-in owner or an `admin` key an owner made); or the caller\
+            \ is an API key where the operation is a person's (`person_required`:\
+            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+      summary: "The workspace's plan, its limits and its usage"
+  /v1/projects/{project}/daily-totals:
+    get:
+      description: "Needs the `read` scope. 1.40.0. The project's totals for each\
+        \ UTC day, per model, which formyl computes once a day after the day ends\
+        \ (so today has none yet) and keeps 13 months, after the traces they came\
+        \ from are gone. `groupBy=day` (the default) sums each day's models, and `groupBy=model`\
+        \ each model's days. The range is `from` to `to`, whole UTC days: at most\
+        \ 13 months (else 400 `range_too_long`), by default the last 30 days. A summed\
+        \ row's latency percentiles are its rows' percentiles averaged, weighted by\
+        \ spans: an estimate, exact only for a row that is one model on one day. A\
+        \ project of another workspace, or one being deleted, is 404 `unknown_project`;\
+        \ a key limited to another project is 403 `forbidden_project`."
+      operationId: getDailyTotals
+      parameters:
+      - description: The project's slug or ID.
+        explode: false
+        in: path
+        name: project
+        required: true
+        schema:
+          maxLength: 64
+          minLength: 1
+          type: string
+        style: simple
+      - description: "The first day, yyyy-mm-dd (UTC). Defaults to 29 days before\
+          \ `to`."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: "The last day, yyyy-mm-dd (UTC). Defaults to today."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: groupBy
+        required: false
+        schema:
+          default: day
+          enum:
+          - day
+          - model
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTotals"
+          description: "The totals, by day (oldest first) or by model (most spans\
+            \ first)."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
+            \ names no workspace (`workspace_required`), or a key it makes names no\
+            \ project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
+            \ take a signed-in owner or an `admin` key an owner made); or the caller\
+            \ is an API key where the operation is a person's (`person_required`:\
+            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: unknown_project
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The workspace has no project of that slug.
+      summary: "A project's daily totals, summed by day or by model"
   /v1/deletions/{deletionId}:
     get:
       description: "Needs no particular scope: any key or session of the workspace.\
@@ -8544,6 +8740,339 @@ components:
       required:
       - url
       type: object
+    WorkspaceUsage:
+      description: A workspace's plan and usage (1.40.0). `plan` is the workspace's
+        plan and `effectivePlan` the plan whose limits apply (`free` while a Team
+        is `lapsed`). A Team at no charge (`comp`) is never past due.
+      example:
+        workspaceId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        plan: free
+        effectivePlan: null
+        standing: ok
+        comp: true
+        upgradeAvailable: true
+        limits:
+          includedSpans: 0
+          monthlyCeiling: 6
+          projects: 1
+          retentionDays: 5
+          judgeConcurrency: 5
+        period:
+          start: 2000-01-23T04:56:07.000+00:00
+          end: 2000-01-23T04:56:07.000+00:00
+        periodSpans: 2
+        monthSpans: 7
+        refusedSpans:
+          key: 9
+        subscriptionStatus: subscriptionStatus
+        resubscribe: true
+        pastDueSince: 2000-01-23T04:56:07.000+00:00
+        lapsesAt: 2000-01-23T04:56:07.000+00:00
+        days:
+        - day: 2000-01-23
+          spans: 3
+          bytesLive: 2
+          spansRefused:
+            key: 4
+          runs: 7
+          outputs: 1
+          scores: 1
+        - day: 2000-01-23
+          spans: 3
+          bytesLive: 2
+          spansRefused:
+            key: 4
+          runs: 7
+          outputs: 1
+          scores: 1
+        - day: 2000-01-23
+          spans: 3
+          bytesLive: 2
+          spansRefused:
+            key: 4
+          runs: 7
+          outputs: 1
+          scores: 1
+        - day: 2000-01-23
+          spans: 3
+          bytesLive: 2
+          spansRefused:
+            key: 4
+          runs: 7
+          outputs: 1
+          scores: 1
+        - day: 2000-01-23
+          spans: 3
+          bytesLive: 2
+          spansRefused:
+            key: 4
+          runs: 7
+          outputs: 1
+          scores: 1
+      properties:
+        workspaceId:
+          description: "The workspace read, always the caller's own."
+          format: uuid
+          type: string
+        plan:
+          $ref: "#/components/schemas/Plan"
+        effectivePlan:
+          $ref: "#/components/schemas/Plan"
+        standing:
+          description: "`past_due`: a payment failed, and Team's limits hold until\
+            \ `lapsesAt`. `lapsed`: unpaid for 14 days, so the workspace has Free's\
+            \ limits until it is paid."
+          enum:
+          - ok
+          - past_due
+          - lapsed
+          type: string
+        comp:
+          description: Team at no charge.
+          type: boolean
+        upgradeAvailable:
+          description: Team can be bought (`createCheckout`) now.
+          type: boolean
+        limits:
+          $ref: "#/components/schemas/WorkspaceUsage_limits"
+        period:
+          $ref: "#/components/schemas/WorkspaceUsage_period"
+        periodSpans:
+          description: The period's spans so far.
+          format: int64
+          type: integer
+        monthSpans:
+          description: The calendar month's spans so far (UTC).
+          format: int64
+          type: integer
+        refusedSpans:
+          additionalProperties:
+            format: int64
+            type: integer
+          description: "What ingest refused or cut in the period, by reason (`ceiling`,\
+            \ `rate_limited`, …): spans, or requests for a request refused whole (`too_large`,\
+            \ `bad_request`)."
+          type: object
+        subscriptionStatus:
+          description: "A paid Team's subscription, as Stripe last said (`active`,\
+            \ `past_due`, `canceled`, …); null otherwise."
+          nullable: true
+          type: string
+        resubscribe:
+          description: "Past due or lapsed, and the subscription is over: a new checkout\
+            \ gives Team back, not a card in the billing portal."
+          type: boolean
+        pastDueSince:
+          description: When a payment first failed; present while past due or lapsed.
+          format: date-time
+          type: string
+        lapsesAt:
+          description: "14 days after `pastDueSince`, when an unpaid Team gets Free's\
+            \ limits; present with it."
+          format: date-time
+          type: string
+        days:
+          items:
+            $ref: "#/components/schemas/UsageDay"
+          maxItems: 90
+          type: array
+      required:
+      - comp
+      - days
+      - effectivePlan
+      - limits
+      - monthSpans
+      - period
+      - periodSpans
+      - plan
+      - refusedSpans
+      - resubscribe
+      - standing
+      - subscriptionStatus
+      - upgradeAvailable
+      - workspaceId
+      type: object
+    Plan:
+      description: "`stage1` is early access, before plans are offered."
+      enum:
+      - free
+      - team
+      - stage1
+      type: string
+    UsageDay:
+      description: "A workspace's usage for one UTC day, as recorded each hour (1.40.0)."
+      example:
+        day: 2000-01-23
+        spans: 3
+        bytesLive: 2
+        spansRefused:
+          key: 4
+        runs: 7
+        outputs: 1
+        scores: 1
+      properties:
+        day:
+          format: date
+          type: string
+        spans:
+          description: Null where not known (a day first counted after its spans'
+            files were gone).
+          format: int64
+          nullable: true
+          type: integer
+        bytesLive:
+          format: int64
+          nullable: true
+          type: integer
+        spansRefused:
+          additionalProperties:
+            format: int64
+            type: integer
+          type: object
+        runs:
+          format: int64
+          type: integer
+        outputs:
+          format: int64
+          type: integer
+        scores:
+          format: int64
+          type: integer
+      required:
+      - bytesLive
+      - day
+      - outputs
+      - runs
+      - scores
+      - spans
+      - spansRefused
+      type: object
+    DailyTotals:
+      description: A project's daily totals summed by day or by model (1.40.0).
+      example:
+        groupBy: day
+        from: 2000-01-23
+        to: 2000-01-23
+        rows:
+        - day: 2000-01-23
+          model: model
+          provider: provider
+          spans: 0
+          modelSpans: 6
+          inputTokens: 1
+          outputTokens: 5
+          costMicros: 5
+          unpricedSpans: 2
+          errors: 7
+          latencyP50Us: 9
+          latencyP95Us: 3
+          latencyP99Us: 2
+        - day: 2000-01-23
+          model: model
+          provider: provider
+          spans: 0
+          modelSpans: 6
+          inputTokens: 1
+          outputTokens: 5
+          costMicros: 5
+          unpricedSpans: 2
+          errors: 7
+          latencyP50Us: 9
+          latencyP95Us: 3
+          latencyP99Us: 2
+      properties:
+        groupBy:
+          enum:
+          - day
+          - model
+          type: string
+        from:
+          format: date
+          type: string
+        to:
+          format: date
+          type: string
+        rows:
+          items:
+            $ref: "#/components/schemas/DailyTotalsRow"
+          type: array
+      required:
+      - from
+      - groupBy
+      - rows
+      - to
+      type: object
+    DailyTotalsRow:
+      description: One day's (with `groupBy=day`) or one model's (with `groupBy=model`)
+        totals. Cost is in micros (millionths of a dollar) of the priced model calls.
+        `model` is "" for the spans that name no model.
+      example:
+        day: 2000-01-23
+        model: model
+        provider: provider
+        spans: 0
+        modelSpans: 6
+        inputTokens: 1
+        outputTokens: 5
+        costMicros: 5
+        unpricedSpans: 2
+        errors: 7
+        latencyP50Us: 9
+        latencyP95Us: 3
+        latencyP99Us: 2
+      properties:
+        day:
+          format: date
+          type: string
+        model:
+          type: string
+        provider:
+          nullable: true
+          type: string
+        spans:
+          format: int64
+          type: integer
+        modelSpans:
+          description: Model calls.
+          format: int64
+          type: integer
+        inputTokens:
+          format: int64
+          type: integer
+        outputTokens:
+          format: int64
+          type: integer
+        costMicros:
+          format: int64
+          type: integer
+        unpricedSpans:
+          description: Model calls with no known price.
+          format: int64
+          type: integer
+        errors:
+          format: int64
+          type: integer
+        latencyP50Us:
+          format: int64
+          type: integer
+        latencyP95Us:
+          format: int64
+          type: integer
+        latencyP99Us:
+          format: int64
+          type: integer
+      required:
+      - costMicros
+      - errors
+      - inputTokens
+      - latencyP50Us
+      - latencyP95Us
+      - latencyP99Us
+      - modelSpans
+      - outputTokens
+      - spans
+      - unpricedSpans
+      type: object
     Scope:
       enum:
       - ingest
@@ -14678,6 +15207,61 @@ components:
         type: object
       example:
         aboveInputTokens: 563737666
+    WorkspaceUsage_limits:
+      example:
+        includedSpans: 0
+        monthlyCeiling: 6
+        projects: 1
+        retentionDays: 5
+        judgeConcurrency: 5
+      properties:
+        includedSpans:
+          description: Spans a period includes (Team's are billed past them); null
+            where none are counted.
+          format: int64
+          nullable: true
+          type: integer
+        monthlyCeiling:
+          description: The most spans ingest takes in a calendar month (UTC); past
+            it spans are refused.
+          format: int64
+          type: integer
+        projects:
+          description: The most projects; null for no limit.
+          format: int64
+          nullable: true
+          type: integer
+        retentionDays:
+          format: int64
+          type: integer
+        judgeConcurrency:
+          description: How many judges score at once.
+          format: int64
+          type: integer
+      required:
+      - includedSpans
+      - judgeConcurrency
+      - monthlyCeiling
+      - projects
+      - retentionDays
+      type: object
+    WorkspaceUsage_period:
+      description: "Team's billing period, or the calendar month (UTC)."
+      example:
+        start: 2000-01-23T04:56:07.000+00:00
+        end: 2000-01-23T04:56:07.000+00:00
+      properties:
+        start:
+          format: date-time
+          type: string
+        end:
+          description: The next period's start.
+          format: date-time
+          type: string
+      required:
+      - end
+      - start
+      type: object
     Me_workspace:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91

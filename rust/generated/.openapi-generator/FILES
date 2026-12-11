@@ -58,6 +58,8 @@ docs/CreateRunRequest.md
 docs/CreateRunRequestGit.md
 docs/CreateScorer422Response.md
 docs/CreateScorerRequest.md
+docs/DailyTotals.md
+docs/DailyTotalsRow.md
 docs/Dataset.md
 docs/DatasetVersion.md
 docs/DefaultApi.md
@@ -120,6 +122,7 @@ docs/PairingMade.md
 docs/PairingRun.md
 docs/PairwiseComparison.md
 docs/PairwiseComparisonScorer.md
+docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
@@ -207,9 +210,13 @@ docs/TraceSummary.md
 docs/TraceSummaryToolsInner.md
 docs/UploadScores200Response.md
 docs/UploadScoresRequest.md
+docs/UsageDay.md
 docs/Verdict.md
 docs/VerdictSignTest.md
 docs/WinRate.md
+docs/WorkspaceUsage.md
+docs/WorkspaceUsageLimits.md
+docs/WorkspaceUsagePeriod.md
 src/apis/configuration.rs
 src/apis/default_api.rs
 src/apis/mod.rs
@@ -272,6 +279,8 @@ src/models/create_run_request.rs
 src/models/create_run_request_git.rs
 src/models/create_scorer_422_response.rs
 src/models/create_scorer_request.rs
+src/models/daily_totals.rs
+src/models/daily_totals_row.rs
 src/models/dataset.rs
 src/models/dataset_version.rs
 src/models/deletion.rs
@@ -334,6 +343,7 @@ src/models/pairing_made.rs
 src/models/pairing_run.rs
 src/models/pairwise_comparison.rs
 src/models/pairwise_comparison_scorer.rs
+src/models/plan.rs
 src/models/playground_evaluation_refused.rs
 src/models/playground_evaluations_busy.rs
 src/models/playground_limit.rs
@@ -421,6 +431,10 @@ src/models/trace_summary.rs
 src/models/trace_summary_tools_inner.rs
 src/models/upload_scores_200_response.rs
 src/models/upload_scores_request.rs
+src/models/usage_day.rs
 src/models/verdict.rs
 src/models/verdict_sign_test.rs
 src/models/win_rate.rs
+src/models/workspace_usage.rs
+src/models/workspace_usage_limits.rs
+src/models/workspace_usage_period.rs

@@ -38,6 +38,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_case_comparison**](DefaultApi.md#get_case_comparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**get_comparison**](DefaultApi.md#get_comparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
 | [**get_conversation**](DefaultApi.md#get_conversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
+| [**get_daily_totals**](DefaultApi.md#get_daily_totals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**get_dataset**](DefaultApi.md#get_dataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**get_deletion**](DefaultApi.md#get_deletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**get_email_choices**](DefaultApi.md#get_email_choices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
@@ -52,6 +53,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_run**](DefaultApi.md#get_run) | **GET** /v1/runs/{runId} | One run, with how many outputs it has |
 | [**get_setup**](DefaultApi.md#get_setup) | **GET** /v1/setup | How far the workspace&#39;s setup has got |
 | [**get_trace**](DefaultApi.md#get_trace) | **GET** /v1/traces/{traceId} | One trace, its summary and its spans as a tree |
+| [**get_workspace_usage**](DefaultApi.md#get_workspace_usage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
@@ -1927,6 +1929,63 @@ end
 - **Accept**: application/json
 
 
+## get_daily_totals
+
+> <DailyTotals> get_daily_totals(project, opts)
+
+A project's daily totals, summed by day or by model
+
+Needs the `read` scope. 1.40.0. The project's totals for each UTC day, per model, which formyl computes once a day after the day ends (so today has none yet) and keeps 13 months, after the traces they came from are gone. `groupBy=day` (the default) sums each day's models, and `groupBy=model` each model's days. The range is `from` to `to`, whole UTC days: at most 13 months (else 400 `range_too_long`), by default the last 30 days. A summed row's latency percentiles are its rows' percentiles averaged, weighted by spans: an estimate, exact only for a row that is one model on one day. A project of another workspace, or one being deleted, is 404 `unknown_project`; a key limited to another project is 403 `forbidden_project`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+project = 'project_example' # String | The project's slug or ID.
+opts = {} # Optional, by name: from, to, group_by (see Parameters).
+
+begin
+  # A project's daily totals, summed by day or by model
+  result = client.get_daily_totals(project, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "get_daily_totals: #{e.code} #{e.response_body}"
+end
+```
+
+#### The get_daily_totals_with_http_info variant
+
+`client.get_daily_totals_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<DailyTotals>, Integer, Hash)> get_daily_totals_with_http_info(project, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **project** | **String** | The project&#39;s slug or ID. |  |
+| **from** | **Date** | The first day, yyyy-mm-dd (UTC). Defaults to 29 days before &#x60;to&#x60;. | [optional] |
+| **to** | **Date** | The last day, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+| **group_by** | [**GetDailyTotalsGroupByParameter**](.md) |  | [optional][default to &#39;day&#39;] |
+
+### Return type
+
+[**DailyTotals**](DailyTotals.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## get_dataset
 
 > <Dataset> get_dataset(dataset_id)
@@ -2666,6 +2725,60 @@ end
 ### Return type
 
 [**GetTrace200Response**](GetTrace200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_workspace_usage
+
+> <WorkspaceUsage> get_workspace_usage(opts)
+
+The workspace's plan, its limits and its usage
+
+Needs the `read` scope. 1.40.0. Any member's session or a key, a key limited to a project included; the workspace is the caller's own, never one the request names. It answers the plan and how the workspace stands, the limits a person reads, and the period: Team's billing period, or the calendar month (UTC) for Free, a Team at no charge, a lapsed Team and a workspace in early access, whose caps and ceilings are counted by it. `periodSpans` and `refusedSpans` are the period's, and `monthSpans` the calendar month's (Team's ceiling is the month's). They are counted from the hourly usage, so they are up to an hour behind ingest, whose own count is the one a cap is held to. `days` are the days of usage recorded in `from` to `to`: at most 90 days (else 400 `range_too_long`), by default the period's first day (at most 90 days back) to today.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+opts = {} # Optional, by name: from, to (see Parameters).
+
+begin
+  # The workspace's plan, its limits and its usage
+  result = client.get_workspace_usage(opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "get_workspace_usage: #{e.code} #{e.response_body}"
+end
+```
+
+#### The get_workspace_usage_with_http_info variant
+
+`client.get_workspace_usage_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<WorkspaceUsage>, Integer, Hash)> get_workspace_usage_with_http_info(opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **from** | **Date** | The first day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to the period&#39;s first day. | [optional] |
+| **to** | **Date** | The last day of &#x60;days&#x60;, yyyy-mm-dd (UTC). Defaults to today. | [optional] |
+
+### Return type
+
+[**WorkspaceUsage**](WorkspaceUsage.md)
 
 ### Authorization
 
