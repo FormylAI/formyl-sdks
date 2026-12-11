@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.40.0
+  version: 1.41.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -114,9 +114,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -365,9 +365,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -693,6 +693,81 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "Billing is off, or Stripe failed the call (`billing_unavailable`)."
       summary: The workspace's Stripe-hosted billing portal (an owner's session only)
+  /v1/workspace/billing/retention:
+    put:
+      description: "Needs the `admin` scope, and more: a signed-in owner's session\
+        \ only. A member, and an API key whatever its scopes, is refused 403 `owner_required`.\
+        \ 1.41.0. The workspace is the session's, never one the request names. A Team\
+        \ workspace keeps its traces 30 days; the add-on keeps what is stored from\
+        \ now 90 or 365 days, billed as an item of its Team subscription at Stripe,\
+        \ prorated. `days` 30 removes it. Shortening retention (removing the add-on,\
+        \ or 365 to 90) never deletes early what was stored before: that keeps the\
+        \ retention it was stored under, until that many days after the change (`retentionFloor`).\
+        \ Refused 409 for a workspace that can't have it: `not_available` (a workspace\
+        \ that is part of the early access), `comp_team` (a Team at no charge), and\
+        \ `addon_unavailable` (not a Team with a live subscription, or the add-on\
+        \ can't be bought yet). Setting what the workspace already has changes nothing.\
+        \ The answer's `days` is the add-on as Stripe now has it."
+      operationId: setRetentionAddon
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/setRetentionAddon_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetentionAddon"
+          description: "The add-on as it is now, and the workspace's retention."
+        "400":
+          content:
+            application/json:
+              example:
+                error: invalid_request
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The body is not an object of `days` only, 30, 90 or 365 (`invalid_request`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: owner_required
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The caller is not a signed-in owner (`owner_required`), a\
+            \ key lacks the `admin` scope (`forbidden_scope`), or the workspace is\
+            \ being deleted (`workspace_deleting`)."
+        "409":
+          content:
+            application/json:
+              example:
+                error: addon_unavailable
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The workspace can't have the add-on now: `not_available`,\
+            \ `comp_team` or `addon_unavailable`."
+        "503":
+          content:
+            application/json:
+              example:
+                error: billing_unavailable
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Billing is off, or Stripe failed the call (`billing_unavailable`)."
+      summary: Set the workspace's longer-retention add-on (an owner's session only)
   /v1/workspace/usage:
     get:
       description: "Needs the `read` scope. 1.40.0. Any member's session or a key,\
@@ -742,9 +817,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -846,9 +921,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -974,8 +1049,9 @@ paths:
           format: date-time
           type: string
         style: form
-      - description: The window's end. Defaults to now. A window is at most 30 days
-          (else 400 range_too_long).
+      - description: "The window's end. Defaults to now. A window is at most 30 days,\
+          \ or the workspace's retention when longer (the floor's days while one is\
+          \ in force; 1.41.0); else 400 range_too_long."
         explode: true
         in: query
         name: to
@@ -1088,9 +1164,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1185,9 +1261,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1247,7 +1323,7 @@ paths:
         style: form
       - description: "The trace's start (its TraceSummary's startUs), when known:\
           \ the trace is then looked for in the hour around it first, rather than\
-          \ back from now through the retention."
+          \ back from now through the workspace's retention (at least 30 days; 1.41.0)."
         explode: true
         in: query
         name: startUs
@@ -1271,9 +1347,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1357,8 +1433,9 @@ paths:
           format: date-time
           type: string
         style: form
-      - description: The window's end. Defaults to now. A window is at most 30 days
-          (else 400 range_too_long).
+      - description: "The window's end. Defaults to now. A window is at most 30 days,\
+          \ or the workspace's retention when longer (the floor's days while one is\
+          \ in force; 1.41.0); else 400 range_too_long."
         explode: true
         in: query
         name: to
@@ -1400,9 +1477,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1462,8 +1539,9 @@ paths:
       summary: "The project's conversations in the window, latest activity first"
   /v1/conversations/{conversationId}:
     get:
-      description: "Needs the `read` scope. Looked for over the last 30 days unless\
-        \ a window is given; at most 1,000 traces are listed."
+      description: "Needs the `read` scope. Looked for as far back as the workspace\
+        \ keeps traces (at least the last 30 days; 1.41.0) unless a window is given;\
+        \ at most 1,000 traces are listed."
       operationId: getConversation
       parameters:
       - explode: false
@@ -1493,8 +1571,9 @@ paths:
           format: date-time
           type: string
         style: form
-      - description: The window's end. Defaults to now. A window is at most 30 days
-          (else 400 range_too_long).
+      - description: "The window's end. Defaults to now. A window is at most 30 days,\
+          \ or the workspace's retention when longer (the floor's days while one is\
+          \ in force; 1.41.0); else 400 range_too_long."
         explode: true
         in: query
         name: to
@@ -1517,9 +1596,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1606,8 +1685,9 @@ paths:
           format: date-time
           type: string
         style: form
-      - description: The window's end. Defaults to now. A window is at most 30 days
-          (else 400 range_too_long).
+      - description: "The window's end. Defaults to now. A window is at most 30 days,\
+          \ or the workspace's retention when longer (the floor's days while one is\
+          \ in force; 1.41.0); else 400 range_too_long."
         explode: true
         in: query
         name: to
@@ -1641,9 +1721,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1729,9 +1809,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -1795,9 +1875,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2006,9 +2086,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2108,9 +2188,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2200,9 +2280,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2341,9 +2421,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2581,9 +2661,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2662,9 +2742,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -2941,9 +3021,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3013,9 +3093,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3236,9 +3316,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3329,9 +3409,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3408,9 +3488,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3676,9 +3756,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -3928,9 +4008,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4182,9 +4262,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4343,9 +4423,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4493,9 +4573,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4580,9 +4660,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4759,9 +4839,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -4849,9 +4929,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5155,9 +5235,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5331,9 +5411,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5413,9 +5493,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5519,9 +5599,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5607,9 +5687,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5729,9 +5809,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -5862,9 +5942,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6162,9 +6242,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6254,9 +6334,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6339,9 +6419,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6495,9 +6575,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6598,9 +6678,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6701,9 +6781,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6811,9 +6891,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -6926,9 +7006,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -7016,9 +7096,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -7120,9 +7200,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -7202,9 +7282,9 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`); the read names no\
             \ project and the key is not limited to one (`project_required`); or the\
-            \ window is over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request\
-            \ names no workspace (`workspace_required`), or a key it makes names no\
-            \ project (`project_required`)."
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
         "401":
           content:
             application/json:
@@ -7408,8 +7488,9 @@ components:
         type: string
       style: form
     to:
-      description: The window's end. Defaults to now. A window is at most 30 days
-        (else 400 range_too_long).
+      description: "The window's end. Defaults to now. A window is at most 30 days,\
+        \ or the workspace's retention when longer (the floor's days while one is\
+        \ in force; 1.41.0); else 400 range_too_long."
       explode: true
       in: query
       name: to
@@ -7519,8 +7600,9 @@ components:
             $ref: "#/components/schemas/Error"
       description: "The request is not valid (`bad_request`); the read names no project\
         \ and the key is not limited to one (`project_required`); or the window is\
-        \ over 30 days (`range_too_long`). 1.34.0: a CLI sign-in's request names no\
-        \ workspace (`workspace_required`), or a key it makes names no project (`project_required`)."
+        \ longer than 30 days and the workspace's retention (`range_too_long`). 1.34.0:\
+        \ a CLI sign-in's request names no workspace (`workspace_required`), or a\
+        \ key it makes names no project (`project_required`)."
     NotFound:
       content:
         application/json:
@@ -8740,6 +8822,54 @@ components:
       required:
       - url
       type: object
+    RetentionFloor:
+      description: "While a shortened retention's floor is in force (1.41.0): traces\
+        \ stored before `changedAt` are kept `days` days, until `until`. What is stored\
+        \ after the change has the workspace's retention."
+      properties:
+        days:
+          format: int64
+          minimum: 1
+          type: integer
+        changedAt:
+          format: date-time
+          type: string
+        until:
+          format: date-time
+          type: string
+      required:
+      - changedAt
+      - days
+      - until
+      type: object
+    RetentionAddon:
+      description: The longer-retention add-on as it is now (1.41.0).
+      example:
+        days: 1
+        retentionDays: 6
+        retentionFloor: {}
+      properties:
+        days:
+          description: The add-on's days as Stripe now has it (90 or 365); 30 for
+            none.
+          format: int64
+          minimum: 1
+          type: integer
+        retentionDays:
+          description: The workspace's retention for what is stored from now.
+          format: int64
+          type: integer
+        retentionFloor:
+          allOf:
+          - $ref: "#/components/schemas/RetentionFloor"
+          description: The floor while it is in force; null otherwise.
+          nullable: true
+          type: object
+      required:
+      - days
+      - retentionDays
+      - retentionFloor
+      type: object
     WorkspaceUsage:
       description: A workspace's plan and usage (1.40.0). `plan` is the workspace's
         plan and `effectivePlan` the plan whose limits apply (`free` while a Team
@@ -8768,45 +8898,47 @@ components:
         resubscribe: true
         pastDueSince: 2000-01-23T04:56:07.000+00:00
         lapsesAt: 2000-01-23T04:56:07.000+00:00
+        retentionAddonDays: 3
+        retentionFloor: {}
         days:
         - day: 2000-01-23
-          spans: 3
-          bytesLive: 2
+          spans: 2
+          bytesLive: 4
           spansRefused:
-            key: 4
-          runs: 7
+            key: 7
+          runs: 1
           outputs: 1
           scores: 1
         - day: 2000-01-23
-          spans: 3
-          bytesLive: 2
+          spans: 2
+          bytesLive: 4
           spansRefused:
-            key: 4
-          runs: 7
+            key: 7
+          runs: 1
           outputs: 1
           scores: 1
         - day: 2000-01-23
-          spans: 3
-          bytesLive: 2
+          spans: 2
+          bytesLive: 4
           spansRefused:
-            key: 4
-          runs: 7
+            key: 7
+          runs: 1
           outputs: 1
           scores: 1
         - day: 2000-01-23
-          spans: 3
-          bytesLive: 2
+          spans: 2
+          bytesLive: 4
           spansRefused:
-            key: 4
-          runs: 7
+            key: 7
+          runs: 1
           outputs: 1
           scores: 1
         - day: 2000-01-23
-          spans: 3
-          bytesLive: 2
+          spans: 2
+          bytesLive: 4
           spansRefused:
-            key: 4
-          runs: 7
+            key: 7
+          runs: 1
           outputs: 1
           scores: 1
       properties:
@@ -8871,6 +9003,21 @@ components:
             \ limits; present with it."
           format: date-time
           type: string
+        retentionAddonDays:
+          description: "1.41.0. A paid Team's longer-retention add-on, 90 or 365 days\
+            \ (`limits.retentionDays` is raised to it while Team's limits apply);\
+            \ null for none. Optional: absent from an older api."
+          format: int64
+          nullable: true
+          type: integer
+        retentionFloor:
+          allOf:
+          - $ref: "#/components/schemas/RetentionFloor"
+          description: "1.41.0. While a shortened retention's floor is in force, traces\
+            \ stored before `changedAt` are kept `days` days, until `until`; null\
+            \ otherwise. Optional: absent from an older api."
+          nullable: true
+          type: object
         days:
           items:
             $ref: "#/components/schemas/UsageDay"
@@ -8903,11 +9050,11 @@ components:
       description: "A workspace's usage for one UTC day, as recorded each hour (1.40.0)."
       example:
         day: 2000-01-23
-        spans: 3
-        bytesLive: 2
+        spans: 2
+        bytesLive: 4
         spansRefused:
-          key: 4
-        runs: 7
+          key: 7
+        runs: 1
         outputs: 1
         scores: 1
       properties:
@@ -13449,6 +13596,20 @@ components:
           maxLength: 200
           minLength: 1
           type: string
+      type: object
+    setRetentionAddon_request:
+      properties:
+        days:
+          description: "The retention, in days, for what is stored from now. 30 is\
+            \ Team's own (no add-on)."
+          enum:
+          - 30
+          - 90
+          - 365
+          format: int64
+          type: integer
+      required:
+      - days
       type: object
     searchTraces_200_response:
       example:

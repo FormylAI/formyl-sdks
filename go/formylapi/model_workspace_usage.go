@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.40.0
+API version: 1.41.0
 Contact: support@formyl.ai
 */
 
@@ -48,6 +48,10 @@ type WorkspaceUsage struct {
 	PastDueSince *time.Time `json:"pastDueSince,omitempty"`
 	// 14 days after `pastDueSince`, when an unpaid Team gets Free's limits; present with it.
 	LapsesAt *time.Time `json:"lapsesAt,omitempty"`
+	// 1.41.0. A paid Team's longer-retention add-on, 90 or 365 days (`limits.retentionDays` is raised to it while Team's limits apply); null for none. Optional: absent from an older api.
+	RetentionAddonDays NullableInt64 `json:"retentionAddonDays,omitempty"`
+	// 1.41.0. While a shortened retention's floor is in force, traces stored before `changedAt` are kept `days` days, until `until`; null otherwise. Optional: absent from an older api.
+	RetentionFloor NullableRetentionFloor `json:"retentionFloor,omitempty"`
 	Days []UsageDay `json:"days"`
 	AdditionalProperties map[string]interface{}
 }
@@ -463,6 +467,90 @@ func (o *WorkspaceUsage) SetLapsesAt(v time.Time) {
 	o.LapsesAt = &v
 }
 
+// GetRetentionAddonDays returns the RetentionAddonDays field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WorkspaceUsage) GetRetentionAddonDays() int64 {
+	if o == nil || IsNil(o.RetentionAddonDays.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.RetentionAddonDays.Get()
+}
+
+// GetRetentionAddonDaysOk returns a tuple with the RetentionAddonDays field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WorkspaceUsage) GetRetentionAddonDaysOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RetentionAddonDays.Get(), o.RetentionAddonDays.IsSet()
+}
+
+// HasRetentionAddonDays returns a boolean if a field has been set.
+func (o *WorkspaceUsage) HasRetentionAddonDays() bool {
+	if o != nil && o.RetentionAddonDays.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRetentionAddonDays gets a reference to the given NullableInt64 and assigns it to the RetentionAddonDays field.
+func (o *WorkspaceUsage) SetRetentionAddonDays(v int64) {
+	o.RetentionAddonDays.Set(&v)
+}
+// SetRetentionAddonDaysNil sets the value for RetentionAddonDays to be an explicit nil
+func (o *WorkspaceUsage) SetRetentionAddonDaysNil() {
+	o.RetentionAddonDays.Set(nil)
+}
+
+// UnsetRetentionAddonDays ensures that no value is present for RetentionAddonDays, not even an explicit nil
+func (o *WorkspaceUsage) UnsetRetentionAddonDays() {
+	o.RetentionAddonDays.Unset()
+}
+
+// GetRetentionFloor returns the RetentionFloor field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WorkspaceUsage) GetRetentionFloor() RetentionFloor {
+	if o == nil || IsNil(o.RetentionFloor.Get()) {
+		var ret RetentionFloor
+		return ret
+	}
+	return *o.RetentionFloor.Get()
+}
+
+// GetRetentionFloorOk returns a tuple with the RetentionFloor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WorkspaceUsage) GetRetentionFloorOk() (*RetentionFloor, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RetentionFloor.Get(), o.RetentionFloor.IsSet()
+}
+
+// HasRetentionFloor returns a boolean if a field has been set.
+func (o *WorkspaceUsage) HasRetentionFloor() bool {
+	if o != nil && o.RetentionFloor.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRetentionFloor gets a reference to the given NullableRetentionFloor and assigns it to the RetentionFloor field.
+func (o *WorkspaceUsage) SetRetentionFloor(v RetentionFloor) {
+	o.RetentionFloor.Set(&v)
+}
+// SetRetentionFloorNil sets the value for RetentionFloor to be an explicit nil
+func (o *WorkspaceUsage) SetRetentionFloorNil() {
+	o.RetentionFloor.Set(nil)
+}
+
+// UnsetRetentionFloor ensures that no value is present for RetentionFloor, not even an explicit nil
+func (o *WorkspaceUsage) UnsetRetentionFloor() {
+	o.RetentionFloor.Unset()
+}
+
 // GetDays returns the Days field value
 func (o *WorkspaceUsage) GetDays() []UsageDay {
 	if o == nil {
@@ -515,6 +603,12 @@ func (o WorkspaceUsage) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.LapsesAt) {
 		toSerialize["lapsesAt"] = o.LapsesAt
+	}
+	if o.RetentionAddonDays.IsSet() {
+		toSerialize["retentionAddonDays"] = o.RetentionAddonDays.Get()
+	}
+	if o.RetentionFloor.IsSet() {
+		toSerialize["retentionFloor"] = o.RetentionFloor.Get()
 	}
 	toSerialize["days"] = o.Days
 
@@ -588,6 +682,8 @@ func (o *WorkspaceUsage) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "resubscribe")
 		delete(additionalProperties, "pastDueSince")
 		delete(additionalProperties, "lapsesAt")
+		delete(additionalProperties, "retentionAddonDays")
+		delete(additionalProperties, "retentionFloor")
 		delete(additionalProperties, "days")
 		o.AdditionalProperties = additionalProperties
 	}

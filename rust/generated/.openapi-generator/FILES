@@ -160,6 +160,8 @@ docs/Repricing.md
 docs/RepricingChange.md
 docs/RepricingListing.md
 docs/RepricingPrice.md
+docs/RetentionAddon.md
+docs/RetentionFloor.md
 docs/ReviewItem.md
 docs/ReviewItemOneOf.md
 docs/ReviewItemOneOf1.md
@@ -196,6 +198,7 @@ docs/ScoresRefused.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
+docs/SetRetentionAddonRequest.md
 docs/SpanView.md
 docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
@@ -381,6 +384,8 @@ src/models/repricing.rs
 src/models/repricing_change.rs
 src/models/repricing_listing.rs
 src/models/repricing_price.rs
+src/models/retention_addon.rs
+src/models/retention_floor.rs
 src/models/review_item.rs
 src/models/review_item_one_of.rs
 src/models/review_item_one_of_1.rs
@@ -417,6 +422,7 @@ src/models/scores_refused.rs
 src/models/search_traces_200_response.rs
 src/models/set_email_choice_request.rs
 src/models/set_prompt_label_request.rs
+src/models/set_retention_addon_request.rs
 src/models/span_view.rs
 src/models/submit_verdict_409_response.rs
 src/models/submit_verdict_422_response.rs

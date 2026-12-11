@@ -80,6 +80,7 @@ Method | HTTP request | Description
 [**set_email_choice**](DefaultApi.md#set_email_choice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
 [**set_price**](DefaultApi.md#set_price) | **PUT** /v1/prices | Set the workspace's own price for a model, from a date
 [**set_prompt_label**](DefaultApi.md#set_prompt_label) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version
+[**set_retention_addon**](DefaultApi.md#set_retention_addon) | **PUT** /v1/workspace/billing/retention | Set the workspace's longer-retention add-on (an owner's session only)
 [**skip_review_item**](DefaultApi.md#skip_review_item) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 [**submit_verdict**](DefaultApi.md#submit_verdict) | **POST** /v1/review-items/{itemId}/verdict | The item's verdict, recorded once
 [**unarchive_scorer**](DefaultApi.md#unarchive_scorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
@@ -1102,7 +1103,7 @@ Name | Type | Description  | Required | Notes
 > models::GetConversation200Response get_conversation(conversation_id, project, from, to)
 One conversation and its traces, oldest first
 
-Needs the `read` scope. Looked for over the last 30 days unless a window is given; at most 1,000 traces are listed.
+Needs the `read` scope. Looked for as far back as the workspace keeps traces (at least the last 30 days; 1.41.0) unless a window is given; at most 1,000 traces are listed.
 
 ### Parameters
 
@@ -1112,7 +1113,7 @@ Name | Type | Description  | Required | Notes
 **conversation_id** | **String** |  | [required] |
 **project** | Option<**String**> | The project's slug. Required, except for a key limited to one project (then that one). |  |
 **from** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. |  |
-**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). |  |
+**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. |  |
 
 ### Return type
 
@@ -1291,7 +1292,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **project** | Option<**String**> | The project's slug. Required, except for a key limited to one project (then that one). |  |
 **from** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. |  |
-**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). |  |
+**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. |  |
 **bucket** | Option<**String**> |  |  |[default to hour]
 
 ### Return type
@@ -1568,7 +1569,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **trace_id** | **String** |  | [required] |
 **project** | Option<**String**> | The project's slug. Required, except for a key limited to one project (then that one). |  |
-**start_us** | Option<**i64**> | The trace's start (its TraceSummary's startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. |  |
+**start_us** | Option<**i64**> | The trace's start (its TraceSummary's startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the workspace's retention (at least 30 days; 1.41.0). |  |
 
 ### Return type
 
@@ -1723,7 +1724,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **project** | Option<**String**> | The project's slug. Required, except for a key limited to one project (then that one). |  |
 **from** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. |  |
-**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). |  |
+**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. |  |
 **limit** | Option<**i64**> |  |  |[default to 50]
 **cursor** | Option<**String**> | The previous page's nextCursor. |  |
 
@@ -2318,7 +2319,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **project** | Option<**String**> | The project's slug. Required, except for a key limited to one project (then that one). |  |
 **from** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. |  |
-**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). |  |
+**to** | Option<**chrono::DateTime<chrono::FixedOffset>**> | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. |  |
 **status** | Option<**String**> | error is a trace with at least one span in error; ok one with none. |  |
 **model** | Option<**String**> | A model the trace called. |  |
 **tool** | Option<**String**> | A tool the trace called. |  |
@@ -2427,6 +2428,36 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**models::PromptLabel**](PromptLabel.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## set_retention_addon
+
+> models::RetentionAddon set_retention_addon(set_retention_addon_request)
+Set the workspace's longer-retention add-on (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps what is stored from now 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**set_retention_addon_request** | [**SetRetentionAddonRequest**](SetRetentionAddonRequest.md) |  | [required] |
+
+### Return type
+
+[**models::RetentionAddon**](RetentionAddon.md)
 
 ### Authorization
 

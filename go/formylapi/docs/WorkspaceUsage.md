@@ -19,6 +19,8 @@ Name | Type | Description | Notes
 **Resubscribe** | **bool** | Past due or lapsed, and the subscription is over: a new checkout gives Team back, not a card in the billing portal. | 
 **PastDueSince** | Pointer to **time.Time** | When a payment first failed; present while past due or lapsed. | [optional] 
 **LapsesAt** | Pointer to **time.Time** | 14 days after &#x60;pastDueSince&#x60;, when an unpaid Team gets Free&#39;s limits; present with it. | [optional] 
+**RetentionAddonDays** | Pointer to **NullableInt64** | 1.41.0. A paid Team&#39;s longer-retention add-on, 90 or 365 days (&#x60;limits.retentionDays&#x60; is raised to it while Team&#39;s limits apply); null for none. Optional: absent from an older api. | [optional] 
+**RetentionFloor** | Pointer to [**NullableRetentionFloor**](RetentionFloor.md) | 1.41.0. While a shortened retention&#39;s floor is in force, traces stored before &#x60;changedAt&#x60; are kept &#x60;days&#x60; days, until &#x60;until&#x60;; null otherwise. Optional: absent from an older api. | [optional] 
 **Days** | [**[]UsageDay**](UsageDay.md) |  | 
 
 ## Methods
@@ -360,6 +362,76 @@ SetLapsesAt sets LapsesAt field to given value.
 
 HasLapsesAt returns a boolean if a field has been set.
 
+### GetRetentionAddonDays
+
+`func (o *WorkspaceUsage) GetRetentionAddonDays() int64`
+
+GetRetentionAddonDays returns the RetentionAddonDays field if non-nil, zero value otherwise.
+
+### GetRetentionAddonDaysOk
+
+`func (o *WorkspaceUsage) GetRetentionAddonDaysOk() (*int64, bool)`
+
+GetRetentionAddonDaysOk returns a tuple with the RetentionAddonDays field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetentionAddonDays
+
+`func (o *WorkspaceUsage) SetRetentionAddonDays(v int64)`
+
+SetRetentionAddonDays sets RetentionAddonDays field to given value.
+
+### HasRetentionAddonDays
+
+`func (o *WorkspaceUsage) HasRetentionAddonDays() bool`
+
+HasRetentionAddonDays returns a boolean if a field has been set.
+
+### SetRetentionAddonDaysNil
+
+`func (o *WorkspaceUsage) SetRetentionAddonDaysNil(b bool)`
+
+ SetRetentionAddonDaysNil sets the value for RetentionAddonDays to be an explicit nil
+
+### UnsetRetentionAddonDays
+`func (o *WorkspaceUsage) UnsetRetentionAddonDays()`
+
+UnsetRetentionAddonDays ensures that no value is present for RetentionAddonDays, not even an explicit nil
+### GetRetentionFloor
+
+`func (o *WorkspaceUsage) GetRetentionFloor() RetentionFloor`
+
+GetRetentionFloor returns the RetentionFloor field if non-nil, zero value otherwise.
+
+### GetRetentionFloorOk
+
+`func (o *WorkspaceUsage) GetRetentionFloorOk() (*RetentionFloor, bool)`
+
+GetRetentionFloorOk returns a tuple with the RetentionFloor field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetentionFloor
+
+`func (o *WorkspaceUsage) SetRetentionFloor(v RetentionFloor)`
+
+SetRetentionFloor sets RetentionFloor field to given value.
+
+### HasRetentionFloor
+
+`func (o *WorkspaceUsage) HasRetentionFloor() bool`
+
+HasRetentionFloor returns a boolean if a field has been set.
+
+### SetRetentionFloorNil
+
+`func (o *WorkspaceUsage) SetRetentionFloorNil(b bool)`
+
+ SetRetentionFloorNil sets the value for RetentionFloor to be an explicit nil
+
+### UnsetRetentionFloor
+`func (o *WorkspaceUsage) UnsetRetentionFloor()`
+
+UnsetRetentionFloor ensures that no value is present for RetentionFloor, not even an explicit nil
 ### GetDays
 
 `func (o *WorkspaceUsage) GetDays() []UsageDay`

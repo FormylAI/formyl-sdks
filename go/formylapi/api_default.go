@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.40.0
+API version: 1.41.0
 Contact: support@formyl.ai
 */
 
@@ -5516,7 +5516,7 @@ func (r ApiGetConversationRequest) From(from time.Time) ApiGetConversationReques
 	return r
 }
 
-// The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long).
+// The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long.
 func (r ApiGetConversationRequest) To(to time.Time) ApiGetConversationRequest {
 	r.to = &to
 	return r
@@ -5529,7 +5529,7 @@ func (r ApiGetConversationRequest) Execute() (*GetConversation200Response, *http
 /*
 GetConversation One conversation and its traces, oldest first
 
-Needs the `read` scope. Looked for over the last 30 days unless a window is given; at most 1,000 traces are listed.
+Needs the `read` scope. Looked for as far back as the workspace keeps traces (at least the last 30 days; 1.41.0) unless a window is given; at most 1,000 traces are listed.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param conversationId
@@ -6409,7 +6409,7 @@ func (r ApiGetOverviewRequest) From(from time.Time) ApiGetOverviewRequest {
 	return r
 }
 
-// The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long).
+// The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long.
 func (r ApiGetOverviewRequest) To(to time.Time) ApiGetOverviewRequest {
 	r.to = &to
 	return r
@@ -7777,7 +7777,7 @@ func (r ApiGetTraceRequest) Project(project string) ApiGetTraceRequest {
 	return r
 }
 
-// The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention.
+// The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the workspace&#39;s retention (at least 30 days; 1.41.0).
 func (r ApiGetTraceRequest) StartUs(startUs int64) ApiGetTraceRequest {
 	r.startUs = &startUs
 	return r
@@ -8578,7 +8578,7 @@ func (r ApiListConversationsRequest) From(from time.Time) ApiListConversationsRe
 	return r
 }
 
-// The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long).
+// The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long.
 func (r ApiListConversationsRequest) To(to time.Time) ApiListConversationsRequest {
 	r.to = &to
 	return r
@@ -11718,7 +11718,7 @@ func (r ApiSearchTracesRequest) From(from time.Time) ApiSearchTracesRequest {
 	return r
 }
 
-// The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long).
+// The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long.
 func (r ApiSearchTracesRequest) To(to time.Time) ApiSearchTracesRequest {
 	r.to = &to
 	return r
@@ -12442,6 +12442,170 @@ func (a *DefaultAPIService) SetPromptLabelExecute(r ApiSetPromptLabelRequest) (*
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v PromptRefused
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiSetRetentionAddonRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	setRetentionAddonRequest *SetRetentionAddonRequest
+}
+
+func (r ApiSetRetentionAddonRequest) SetRetentionAddonRequest(setRetentionAddonRequest SetRetentionAddonRequest) ApiSetRetentionAddonRequest {
+	r.setRetentionAddonRequest = &setRetentionAddonRequest
+	return r
+}
+
+func (r ApiSetRetentionAddonRequest) Execute() (*RetentionAddon, *http.Response, error) {
+	return r.ApiService.SetRetentionAddonExecute(r)
+}
+
+/*
+SetRetentionAddon Set the workspace's longer-retention add-on (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps what is stored from now 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiSetRetentionAddonRequest
+*/
+func (a *DefaultAPIService) SetRetentionAddon(ctx context.Context) ApiSetRetentionAddonRequest {
+	return ApiSetRetentionAddonRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return RetentionAddon
+func (a *DefaultAPIService) SetRetentionAddonExecute(r ApiSetRetentionAddonRequest) (*RetentionAddon, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *RetentionAddon
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.SetRetentionAddon")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/workspace/billing/retention"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.setRetentionAddonRequest == nil {
+		return localVarReturnValue, nil, reportError("setRetentionAddonRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.setRetentionAddonRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

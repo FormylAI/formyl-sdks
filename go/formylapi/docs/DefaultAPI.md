@@ -80,6 +80,7 @@ Method | HTTP request | Description
 [**SetEmailChoice**](DefaultAPI.md#SetEmailChoice) | **Put** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
 [**SetPrice**](DefaultAPI.md#SetPrice) | **Put** /v1/prices | Set the workspace&#39;s own price for a model, from a date
 [**SetPromptLabel**](DefaultAPI.md#SetPromptLabel) | **Put** /v1/prompts/{name}/labels/{label} | Point a label at a version
+[**SetRetentionAddon**](DefaultAPI.md#SetRetentionAddon) | **Put** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only)
 [**SkipReviewItem**](DefaultAPI.md#SkipReviewItem) | **Post** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 [**SubmitVerdict**](DefaultAPI.md#SubmitVerdict) | **Post** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once
 [**UnarchiveScorer**](DefaultAPI.md#UnarchiveScorer) | **Post** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
@@ -2397,7 +2398,7 @@ func main() {
 	conversationId := "conversationId_example" // string | 
 	project := "project_example" // string | The project's slug. Required, except for a key limited to one project (then that one). (optional)
 	from := time.Now() // time.Time | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. (optional)
-	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). (optional)
+	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -2429,7 +2430,7 @@ Name | Type | Description  | Notes
 
  **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | 
  **from** | **time.Time** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | 
- **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | 
+ **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | 
 
 ### Return type
 
@@ -2812,7 +2813,7 @@ import (
 func main() {
 	project := "project_example" // string | The project's slug. Required, except for a key limited to one project (then that one). (optional)
 	from := time.Now() // time.Time | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. (optional)
-	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). (optional)
+	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. (optional)
 	bucket := "bucket_example" // string |  (optional) (default to "hour")
 
 	configuration := openapiclient.NewConfiguration()
@@ -2840,7 +2841,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | 
  **from** | **time.Time** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | 
- **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | 
+ **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | 
  **bucket** | **string** |  | [default to &quot;hour&quot;]
 
 ### Return type
@@ -3450,7 +3451,7 @@ import (
 func main() {
 	traceId := "traceId_example" // string | 
 	project := "project_example" // string | The project's slug. Required, except for a key limited to one project (then that one). (optional)
-	startUs := int64(789) // int64 | The trace's start (its TraceSummary's startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. (optional)
+	startUs := int64(789) // int64 | The trace's start (its TraceSummary's startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the workspace's retention (at least 30 days; 1.41.0). (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -3481,7 +3482,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | 
- **startUs** | **int64** | The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. | 
+ **startUs** | **int64** | The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the workspace&#39;s retention (at least 30 days; 1.41.0). | 
 
 ### Return type
 
@@ -3806,7 +3807,7 @@ import (
 func main() {
 	project := "project_example" // string | The project's slug. Required, except for a key limited to one project (then that one). (optional)
 	from := time.Now() // time.Time | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. (optional)
-	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). (optional)
+	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. (optional)
 	limit := int64(789) // int64 |  (optional) (default to 50)
 	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
 
@@ -3835,7 +3836,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | 
  **from** | **time.Time** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | 
- **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | 
+ **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | 
  **limit** | **int64** |  | [default to 50]
  **cursor** | **string** | The previous page&#39;s nextCursor. | 
 
@@ -5137,7 +5138,7 @@ import (
 func main() {
 	project := "project_example" // string | The project's slug. Required, except for a key limited to one project (then that one). (optional)
 	from := time.Now() // time.Time | The window's start, ISO 8601 with a zone. Defaults to `to` minus 24 hours. (optional)
-	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days (else 400 range_too_long). (optional)
+	to := time.Now() // time.Time | The window's end. Defaults to now. A window is at most 30 days, or the workspace's retention when longer (the floor's days while one is in force; 1.41.0); else 400 range_too_long. (optional)
 	status := "status_example" // string | error is a trace with at least one span in error; ok one with none. (optional)
 	model := "model_example" // string | A model the trace called. (optional)
 	tool := "tool_example" // string | A tool the trace called. (optional)
@@ -5174,7 +5175,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **project** | **string** | The project&#39;s slug. Required, except for a key limited to one project (then that one). | 
  **from** | **time.Time** | The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | 
- **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | 
+ **to** | **time.Time** | The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | 
  **status** | **string** | error is a trace with at least one span in error; ok one with none. | 
  **model** | **string** | A model the trace called. | 
  **tool** | **string** | A tool the trace called. | 
@@ -5404,6 +5405,72 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PromptLabel**](PromptLabel.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SetRetentionAddon
+
+> RetentionAddon SetRetentionAddon(ctx).SetRetentionAddonRequest(setRetentionAddonRequest).Execute()
+
+Set the workspace's longer-retention add-on (an owner's session only)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	setRetentionAddonRequest := *openapiclient.NewSetRetentionAddonRequest(int64(123)) // SetRetentionAddonRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.SetRetentionAddon(context.Background()).SetRetentionAddonRequest(setRetentionAddonRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.SetRetentionAddon``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SetRetentionAddon`: RetentionAddon
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.SetRetentionAddon`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSetRetentionAddonRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **setRetentionAddonRequest** | [**SetRetentionAddonRequest**](SetRetentionAddonRequest.md) |  | 
+
+### Return type
+
+[**RetentionAddon**](RetentionAddon.md)
 
 ### Authorization
 

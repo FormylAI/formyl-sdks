@@ -19,6 +19,8 @@ Name | Type | Description | Notes
 **resubscribe** | **bool** | Past due or lapsed, and the subscription is over: a new checkout gives Team back, not a card in the billing portal. |
 **past_due_since** | **\DateTime** | When a payment first failed; present while past due or lapsed. | [optional]
 **lapses_at** | **\DateTime** | 14 days after &#x60;pastDueSince&#x60;, when an unpaid Team gets Free&#39;s limits; present with it. | [optional]
+**retention_addon_days** | **int** | 1.41.0. A paid Team&#39;s longer-retention add-on, 90 or 365 days (&#x60;limits.retentionDays&#x60; is raised to it while Team&#39;s limits apply); null for none. Optional: absent from an older api. | [optional]
+**retention_floor** | [**\Formyl\Model\RetentionFloor**](RetentionFloor.md) | 1.41.0. While a shortened retention&#39;s floor is in force, traces stored before &#x60;changedAt&#x60; are kept &#x60;days&#x60; days, until &#x60;until&#x60;; null otherwise. Optional: absent from an older api. | [optional]
 **days** | [**\Formyl\Model\UsageDay[]**](UsageDay.md) |  |
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

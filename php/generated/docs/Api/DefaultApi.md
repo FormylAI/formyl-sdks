@@ -83,6 +83,7 @@
 | [**setEmailChoice()**](DefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
 | [**setPrice()**](DefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**setPromptLabel()**](DefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
+| [**setRetentionAddon()**](DefaultApi.md#setretentionaddon) | **PUT** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only) |
 | [**skipReviewItem()**](DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**submitVerdict()**](DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**unarchiveScorer()**](DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
@@ -1815,7 +1816,7 @@ try {
 
 One conversation and its traces, oldest first
 
-Needs the `read` scope. Looked for over the last 30 days unless a window is given; at most 1,000 traces are listed.
+Needs the `read` scope. Looked for as far back as the workspace keeps traces (at least the last 30 days; 1.41.0) unless a window is given; at most 1,000 traces are listed.
 
 ### Example
 
@@ -1845,7 +1846,7 @@ try {
 | **conversation_id** | **string**|  | |
 | **project** | **string**| The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
 | **from** | **\DateTime**| The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional] |
-| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional] |
+| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | [optional] |
 
 ### Return type
 
@@ -2151,7 +2152,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **project** | **string**| The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
 | **from** | **\DateTime**| The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional] |
-| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional] |
+| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | [optional] |
 | **bucket** | **string**|  | [optional] [default to &#39;hour&#39;] |
 
 ### Return type
@@ -2622,7 +2623,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **trace_id** | **string**|  | |
 | **project** | **string**| The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
-| **start_us** | **int**| The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the retention. | [optional] |
+| **start_us** | **int**| The trace&#39;s start (its TraceSummary&#39;s startUs), when known: the trace is then looked for in the hour around it first, rather than back from now through the workspace&#39;s retention (at least 30 days; 1.41.0). | [optional] |
 
 ### Return type
 
@@ -2885,7 +2886,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **project** | **string**| The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
 | **from** | **\DateTime**| The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional] |
-| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional] |
+| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | [optional] |
 | **limit** | **int**|  | [optional] [default to 50] |
 | **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
 
@@ -3883,7 +3884,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **project** | **string**| The project&#39;s slug. Required, except for a key limited to one project (then that one). | [optional] |
 | **from** | **\DateTime**| The window&#39;s start, ISO 8601 with a zone. Defaults to &#x60;to&#x60; minus 24 hours. | [optional] |
-| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days (else 400 range_too_long). | [optional] |
+| **to** | **\DateTime**| The window&#39;s end. Defaults to now. A window is at most 30 days, or the workspace&#39;s retention when longer (the floor&#39;s days while one is in force; 1.41.0); else 400 range_too_long. | [optional] |
 | **status** | **string**| error is a trace with at least one span in error; ok one with none. | [optional] |
 | **model** | **string**| A model the trace called. | [optional] |
 | **tool** | **string**| A tool the trace called. | [optional] |
@@ -4059,6 +4060,57 @@ try {
 ### Return type
 
 [**\Formyl\Model\PromptLabel**](../Model/PromptLabel.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `setRetentionAddon()`
+
+> `setRetentionAddon($set_retention_addon_request): \Formyl\Model\RetentionAddon`
+
+Set the workspace's longer-retention add-on (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps what is stored from now 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$set_retention_addon_request = new \Formyl\Model\SetRetentionAddonRequest(); // \Formyl\Model\SetRetentionAddonRequest
+
+try {
+    $result = $client->setRetentionAddon($set_retention_addon_request);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'setRetentionAddon: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->setRetentionAddonWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->setRetentionAddonAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **set_retention_addon_request** | [**\Formyl\Model\SetRetentionAddonRequest**](../Model/SetRetentionAddonRequest.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\RetentionAddon**](../Model/RetentionAddon.md)
 
 ### Authorization
 

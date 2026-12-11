@@ -160,6 +160,8 @@ docs/Repricing.md
 docs/RepricingChange.md
 docs/RepricingListing.md
 docs/RepricingPrice.md
+docs/RetentionAddon.md
+docs/RetentionFloor.md
 docs/ReviewItem.md
 docs/ReviewItemOneOf.md
 docs/ReviewItemOneOf1.md
@@ -196,6 +198,7 @@ docs/ScoresRefused.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
+docs/SetRetentionAddonRequest.md
 docs/SpanView.md
 docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
@@ -390,6 +393,8 @@ src/main/java/ai/formyl/model/Repricing.java
 src/main/java/ai/formyl/model/RepricingChange.java
 src/main/java/ai/formyl/model/RepricingListing.java
 src/main/java/ai/formyl/model/RepricingPrice.java
+src/main/java/ai/formyl/model/RetentionAddon.java
+src/main/java/ai/formyl/model/RetentionFloor.java
 src/main/java/ai/formyl/model/ReviewItem.java
 src/main/java/ai/formyl/model/ReviewItemOneOf.java
 src/main/java/ai/formyl/model/ReviewItemOneOf1.java
@@ -426,6 +431,7 @@ src/main/java/ai/formyl/model/ScoresRefused.java
 src/main/java/ai/formyl/model/SearchTraces200Response.java
 src/main/java/ai/formyl/model/SetEmailChoiceRequest.java
 src/main/java/ai/formyl/model/SetPromptLabelRequest.java
+src/main/java/ai/formyl/model/SetRetentionAddonRequest.java
 src/main/java/ai/formyl/model/SpanView.java
 src/main/java/ai/formyl/model/SubmitVerdict409Response.java
 src/main/java/ai/formyl/model/SubmitVerdict422Response.java

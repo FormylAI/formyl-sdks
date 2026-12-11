@@ -160,6 +160,8 @@ docs/Model/Repricing.md
 docs/Model/RepricingChange.md
 docs/Model/RepricingListing.md
 docs/Model/RepricingPrice.md
+docs/Model/RetentionAddon.md
+docs/Model/RetentionFloor.md
 docs/Model/ReviewItem.md
 docs/Model/ReviewItemOneOf.md
 docs/Model/ReviewItemOneOf1.md
@@ -194,6 +196,7 @@ docs/Model/ScoresRefused.md
 docs/Model/SearchTraces200Response.md
 docs/Model/SetEmailChoiceRequest.md
 docs/Model/SetPromptLabelRequest.md
+docs/Model/SetRetentionAddonRequest.md
 docs/Model/SpanView.md
 docs/Model/SubmitVerdict409Response.md
 docs/Model/SubmitVerdict422Response.md
@@ -380,6 +383,8 @@ lib/Model/Repricing.php
 lib/Model/RepricingChange.php
 lib/Model/RepricingListing.php
 lib/Model/RepricingPrice.php
+lib/Model/RetentionAddon.php
+lib/Model/RetentionFloor.php
 lib/Model/ReviewItem.php
 lib/Model/ReviewItemOneOf.php
 lib/Model/ReviewItemOneOf1.php
@@ -414,6 +419,7 @@ lib/Model/ScoresRefused.php
 lib/Model/SearchTraces200Response.php
 lib/Model/SetEmailChoiceRequest.php
 lib/Model/SetPromptLabelRequest.php
+lib/Model/SetRetentionAddonRequest.php
 lib/Model/SpanView.php
 lib/Model/SubmitVerdict409Response.php
 lib/Model/SubmitVerdict422Response.php

@@ -160,6 +160,8 @@ docs/models/Repricing.md
 docs/models/RepricingChange.md
 docs/models/RepricingListing.md
 docs/models/RepricingPrice.md
+docs/models/RetentionAddon.md
+docs/models/RetentionFloor.md
 docs/models/ReviewItem.md
 docs/models/ReviewItemOneOf.md
 docs/models/ReviewItemOneOf1.md
@@ -196,6 +198,7 @@ docs/models/ScoresRefused.md
 docs/models/SearchTraces200Response.md
 docs/models/SetEmailChoiceRequest.md
 docs/models/SetPromptLabelRequest.md
+docs/models/SetRetentionAddonRequest.md
 docs/models/SpanView.md
 docs/models/SubmitVerdict409Response.md
 docs/models/SubmitVerdict422Response.md
@@ -395,6 +398,8 @@ src/Formyl/Model/Repricing.cs
 src/Formyl/Model/RepricingChange.cs
 src/Formyl/Model/RepricingListing.cs
 src/Formyl/Model/RepricingPrice.cs
+src/Formyl/Model/RetentionAddon.cs
+src/Formyl/Model/RetentionFloor.cs
 src/Formyl/Model/ReviewItem.cs
 src/Formyl/Model/ReviewItemOneOf.cs
 src/Formyl/Model/ReviewItemOneOf1.cs
@@ -431,6 +436,7 @@ src/Formyl/Model/ScoresRefused.cs
 src/Formyl/Model/SearchTraces200Response.cs
 src/Formyl/Model/SetEmailChoiceRequest.cs
 src/Formyl/Model/SetPromptLabelRequest.cs
+src/Formyl/Model/SetRetentionAddonRequest.cs
 src/Formyl/Model/SpanView.cs
 src/Formyl/Model/SubmitVerdict409Response.cs
 src/Formyl/Model/SubmitVerdict422Response.cs
