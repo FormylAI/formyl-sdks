@@ -26,6 +26,7 @@ docs/AddCasesRequest.md
 docs/ApiKey.md
 docs/ApiKeyCreatedByRole.md
 docs/ApiKeyCreatedBySignIn.md
+docs/BillingSession.md
 docs/Breakdown.md
 docs/BreakdownCostPerCase.md
 docs/BreakdownOmitted.md
@@ -54,6 +55,7 @@ docs/CompletedOutput.md
 docs/ConversationSummary.md
 docs/CreateApiKey201Response.md
 docs/CreateApiKeyRequest.md
+docs/CreateCheckoutRequest.md
 docs/CreateDatasetRequest.md
 docs/CreateDatasetVersionRequest.md
 docs/CreateOutputsRequest.md
@@ -301,6 +303,7 @@ lib/formyl/models/add_cases_request.rb
 lib/formyl/models/api_key.rb
 lib/formyl/models/api_key_created_by_role.rb
 lib/formyl/models/api_key_created_by_sign_in.rb
+lib/formyl/models/billing_session.rb
 lib/formyl/models/breakdown.rb
 lib/formyl/models/breakdown_cost_per_case.rb
 lib/formyl/models/breakdown_omitted.rb
@@ -329,6 +332,7 @@ lib/formyl/models/completed_output.rb
 lib/formyl/models/conversation_summary.rb
 lib/formyl/models/create_api_key201_response.rb
 lib/formyl/models/create_api_key_request.rb
+lib/formyl/models/create_checkout_request.rb
 lib/formyl/models/create_dataset_request.rb
 lib/formyl/models/create_dataset_version_request.rb
 lib/formyl/models/create_outputs_request.rb

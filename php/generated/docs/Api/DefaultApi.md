@@ -15,6 +15,8 @@
 | [**completeOutputs()**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**createAcceptance()**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey()**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**createBillingPortal()**](DefaultApi.md#createbillingportal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
+| [**createCheckout()**](DefaultApi.md#createcheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**createDataset()**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion()**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**createOutputs()**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -495,6 +497,105 @@ try {
 ### Return type
 
 [**\Formyl\Model\CreateApiKey201Response**](../Model/CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `createBillingPortal()`
+
+> `createBillingPortal(): \Formyl\Model\BillingSession`
+
+The workspace's Stripe-hosted billing portal (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+
+try {
+    $result = $client->createBillingPortal();
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'createBillingPortal: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->createBillingPortalWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createBillingPortalAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**\Formyl\Model\BillingSession**](../Model/BillingSession.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `createCheckout()`
+
+> `createCheckout($create_checkout_request): \Formyl\Model\BillingSession`
+
+A Stripe-hosted checkout of Team for the workspace (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+// Optional, by name: create_checkout_request (see Parameters).
+
+try {
+    $result = $client->createCheckout();
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'createCheckout: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->createCheckoutWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createCheckoutAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **create_checkout_request** | [**\Formyl\Model\CreateCheckoutRequest**](../Model/CreateCheckoutRequest.md)|  | [optional] |
+
+### Return type
+
+[**\Formyl\Model\BillingSession**](../Model/BillingSession.md)
 
 ### Authorization
 

@@ -20,6 +20,10 @@ All URIs are relative to *https://api.formyl.ai*
 | [**createAcceptanceWithHttpInfo**](DefaultApi.md#createAcceptanceWithHttpInfo) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey**](DefaultApi.md#createApiKey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
 | [**createApiKeyWithHttpInfo**](DefaultApi.md#createApiKeyWithHttpInfo) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**createBillingPortal**](DefaultApi.md#createBillingPortal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
+| [**createBillingPortalWithHttpInfo**](DefaultApi.md#createBillingPortalWithHttpInfo) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
+| [**createCheckout**](DefaultApi.md#createCheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
+| [**createCheckoutWithHttpInfo**](DefaultApi.md#createCheckoutWithHttpInfo) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**createDataset**](DefaultApi.md#createDataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetWithHttpInfo**](DefaultApi.md#createDatasetWithHttpInfo) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion**](DefaultApi.md#createDatasetVersion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
@@ -1332,6 +1336,276 @@ ApiResponse<[**CreateApiKey201Response**](CreateApiKey201Response.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **createApiKeyRequest** | [**CreateApiKeyRequest**](CreateApiKeyRequest.md) |  | |
+
+
+
+## createBillingPortal
+
+> BillingSession createBillingPortal()
+
+The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only)
+
+Needs the &#x60;admin&#x60; scope, and more: a signed-in owner&#39;s session only. A member, and an API key whatever its scopes, is refused 403 &#x60;owner_required&#x60;. 1.39.0. The workspace is the session&#39;s, never one the request names. It answers the URL of the workspace&#39;s billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period&#39;s end; Stripe sends the browser back to &#x60;/workspace/billing&#x60; on the console. A past-due workspace opens it to fix its card. Refused 409 &#x60;comp_team&#x60; for a Team at no charge, and &#x60;no_billing_account&#x60; before any checkout.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        try {
+            BillingSession result = formyl.createBillingPortal();
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createBillingPortal");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The billing portal&#39;s URL, at Stripe. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace has no billing portal: &#x60;comp_team&#x60; or &#x60;no_billing_account&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;). |  -  |
+
+## createBillingPortalWithHttpInfo
+
+> ApiResponse<BillingSession> createBillingPortalWithHttpInfo()
+
+The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only)
+
+Needs the &#x60;admin&#x60; scope, and more: a signed-in owner&#39;s session only. A member, and an API key whatever its scopes, is refused 403 &#x60;owner_required&#x60;. 1.39.0. The workspace is the session&#39;s, never one the request names. It answers the URL of the workspace&#39;s billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period&#39;s end; Stripe sends the browser back to &#x60;/workspace/billing&#x60; on the console. A past-due workspace opens it to fix its card. Refused 409 &#x60;comp_team&#x60; for a Team at no charge, and &#x60;no_billing_account&#x60; before any checkout.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        try {
+            ApiResponse<BillingSession> response = formyl.createBillingPortalWithHttpInfo();
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createBillingPortal");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+ApiResponse<[**BillingSession**](BillingSession.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The billing portal&#39;s URL, at Stripe. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace has no billing portal: &#x60;comp_team&#x60; or &#x60;no_billing_account&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;). |  -  |
+
+
+## createCheckout
+
+> BillingSession createCheckout(createCheckoutRequest)
+
+A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only)
+
+Needs the &#x60;admin&#x60; scope, and more: a signed-in owner&#39;s session only. A member, and an API key whatever its scopes, is refused 403 &#x60;owner_required&#x60;. 1.39.0. The workspace is the session&#39;s, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace&#39;s billing customer, with the opening owner&#39;s address for receipts; later ones reuse it. On success Stripe sends the browser to &#x60;returnPath&#x60; with &#x60;checkout&#x3D;done&#x60; added, and on cancel to &#x60;returnPath&#x60;; both are &#x60;/workspace/billing&#x60; on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can&#39;t buy Team: &#x60;not_available&#x60; (a workspace that is part of the early access), &#x60;comp_team&#x60; (a Team at no charge), and &#x60;already_subscribed&#x60; (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        CreateCheckoutRequest createCheckoutRequest = new CreateCheckoutRequest(); // CreateCheckoutRequest | 
+        try {
+            BillingSession result = formyl.createCheckout(createCheckoutRequest);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createCheckout");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createCheckoutRequest | [**APIcreateCheckoutRequest**](DefaultApi.md#APIcreateCheckoutRequest)|-|-|
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The checkout&#39;s URL, at Stripe. |  -  |
+| **400** | The body is not an object of &#x60;returnPath&#x60; only, or &#x60;returnPath&#x60; is not a console path (&#x60;invalid_request&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace can&#39;t buy Team now: &#x60;not_available&#x60;, &#x60;comp_team&#x60; or &#x60;already_subscribed&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;); or the owner&#39;s account or a setting couldn&#39;t be read for now (&#x60;unavailable&#x60;, with Retry-After). |  * Retry-After -  <br>  |
+
+## createCheckoutWithHttpInfo
+
+> ApiResponse<BillingSession> createCheckoutWithHttpInfo(createCheckoutRequest)
+
+A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only)
+
+Needs the &#x60;admin&#x60; scope, and more: a signed-in owner&#39;s session only. A member, and an API key whatever its scopes, is refused 403 &#x60;owner_required&#x60;. 1.39.0. The workspace is the session&#39;s, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace&#39;s billing customer, with the opening owner&#39;s address for receipts; later ones reuse it. On success Stripe sends the browser to &#x60;returnPath&#x60; with &#x60;checkout&#x3D;done&#x60; added, and on cancel to &#x60;returnPath&#x60;; both are &#x60;/workspace/billing&#x60; on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can&#39;t buy Team: &#x60;not_available&#x60; (a workspace that is part of the early access), &#x60;comp_team&#x60; (a Team at no charge), and &#x60;already_subscribed&#x60; (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        CreateCheckoutRequest createCheckoutRequest = new CreateCheckoutRequest(); // CreateCheckoutRequest | 
+        try {
+            ApiResponse<BillingSession> response = formyl.createCheckoutWithHttpInfo(createCheckoutRequest);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createCheckout");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createCheckoutRequest | [**APIcreateCheckoutRequest**](DefaultApi.md#APIcreateCheckoutRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**BillingSession**](BillingSession.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The checkout&#39;s URL, at Stripe. |  -  |
+| **400** | The body is not an object of &#x60;returnPath&#x60; only, or &#x60;returnPath&#x60; is not a console path (&#x60;invalid_request&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace can&#39;t buy Team now: &#x60;not_available&#x60;, &#x60;comp_team&#x60; or &#x60;already_subscribed&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;); or the owner&#39;s account or a setting couldn&#39;t be read for now (&#x60;unavailable&#x60;, with Retry-After). |  * Retry-After -  <br>  |
+
+
+<a id="APIcreateCheckoutRequest"></a>
+## APIcreateCheckoutRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **createCheckoutRequest** | [**CreateCheckoutRequest**](CreateCheckoutRequest.md) |  | [optional] |
 
 
 

@@ -21,6 +21,7 @@ docs/Model/AddCasesFromTracesRequest.md
 docs/Model/AddCasesRequest.md
 docs/Model/ApiKey.md
 docs/Model/ApiKeyCreatedBySignIn.md
+docs/Model/BillingSession.md
 docs/Model/Breakdown.md
 docs/Model/BreakdownCostPerCase.md
 docs/Model/BreakdownOmitted.md
@@ -43,6 +44,7 @@ docs/Model/CompletedOutput.md
 docs/Model/ConversationSummary.md
 docs/Model/CreateApiKey201Response.md
 docs/Model/CreateApiKeyRequest.md
+docs/Model/CreateCheckoutRequest.md
 docs/Model/CreateDatasetRequest.md
 docs/Model/CreateDatasetVersionRequest.md
 docs/Model/CreateOutputsRequest.md
@@ -231,6 +233,7 @@ lib/Model/AddCasesFromTracesRequest.php
 lib/Model/AddCasesRequest.php
 lib/Model/ApiKey.php
 lib/Model/ApiKeyCreatedBySignIn.php
+lib/Model/BillingSession.php
 lib/Model/Breakdown.php
 lib/Model/BreakdownCostPerCase.php
 lib/Model/BreakdownOmitted.php
@@ -253,6 +256,7 @@ lib/Model/CompletedOutput.php
 lib/Model/ConversationSummary.php
 lib/Model/CreateApiKey201Response.php
 lib/Model/CreateApiKeyRequest.php
+lib/Model/CreateCheckoutRequest.php
 lib/Model/CreateDatasetRequest.php
 lib/Model/CreateDatasetVersionRequest.php
 lib/Model/CreateOutputsRequest.php

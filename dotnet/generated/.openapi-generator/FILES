@@ -21,6 +21,7 @@ docs/models/AddCasesFromTracesRequest.md
 docs/models/AddCasesRequest.md
 docs/models/ApiKey.md
 docs/models/ApiKeyCreatedBySignIn.md
+docs/models/BillingSession.md
 docs/models/Breakdown.md
 docs/models/BreakdownCostPerCase.md
 docs/models/BreakdownOmitted.md
@@ -44,6 +45,7 @@ docs/models/CompletedOutput.md
 docs/models/ConversationSummary.md
 docs/models/CreateApiKey201Response.md
 docs/models/CreateApiKeyRequest.md
+docs/models/CreateCheckoutRequest.md
 docs/models/CreateDatasetRequest.md
 docs/models/CreateDatasetVersionRequest.md
 docs/models/CreateOutputsRequest.md
@@ -247,6 +249,7 @@ src/Formyl/Model/AddCasesFromTracesRequest.cs
 src/Formyl/Model/AddCasesRequest.cs
 src/Formyl/Model/ApiKey.cs
 src/Formyl/Model/ApiKeyCreatedBySignIn.cs
+src/Formyl/Model/BillingSession.cs
 src/Formyl/Model/Breakdown.cs
 src/Formyl/Model/BreakdownCostPerCase.cs
 src/Formyl/Model/BreakdownOmitted.cs
@@ -270,6 +273,7 @@ src/Formyl/Model/CompletedOutput.cs
 src/Formyl/Model/ConversationSummary.cs
 src/Formyl/Model/CreateApiKey201Response.cs
 src/Formyl/Model/CreateApiKeyRequest.cs
+src/Formyl/Model/CreateCheckoutRequest.cs
 src/Formyl/Model/CreateDatasetRequest.cs
 src/Formyl/Model/CreateDatasetVersionRequest.cs
 src/Formyl/Model/CreateOutputsRequest.cs

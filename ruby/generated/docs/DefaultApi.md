@@ -12,6 +12,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**complete_outputs**](DefaultApi.md#complete_outputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**create_acceptance**](DefaultApi.md#create_acceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**create_api_key**](DefaultApi.md#create_api_key) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**create_billing_portal**](DefaultApi.md#create_billing_portal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
+| [**create_checkout**](DefaultApi.md#create_checkout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**create_dataset**](DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**create_dataset_version**](DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**create_outputs**](DefaultApi.md#create_outputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -511,6 +513,109 @@ end
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## create_billing_portal
+
+> <BillingSession> create_billing_portal
+
+The workspace's Stripe-hosted billing portal (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+
+begin
+  # The workspace's Stripe-hosted billing portal (an owner's session only)
+  result = client.create_billing_portal
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "create_billing_portal: #{e.code} #{e.response_body}"
+end
+```
+
+#### The create_billing_portal_with_http_info variant
+
+`client.create_billing_portal_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<BillingSession>, Integer, Hash)> create_billing_portal_with_http_info
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## create_checkout
+
+> <BillingSession> create_checkout(opts)
+
+A Stripe-hosted checkout of Team for the workspace (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+opts = {} # Optional, by name: create_checkout_request (see Parameters).
+
+begin
+  # A Stripe-hosted checkout of Team for the workspace (an owner's session only)
+  result = client.create_checkout(opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "create_checkout: #{e.code} #{e.response_body}"
+end
+```
+
+#### The create_checkout_with_http_info variant
+
+`client.create_checkout_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<BillingSession>, Integer, Hash)> create_checkout_with_http_info(opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **create_checkout_request** | [**CreateCheckoutRequest**](CreateCheckoutRequest.md) |  | [optional] |
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
 
 ### Authorization
 

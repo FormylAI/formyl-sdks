@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.38.0
+  version: 1.39.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -550,6 +550,149 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Not built yet.
       summary: Delete the workspace and everything in it (an owner only)
+  /v1/workspace/billing/checkout:
+    post:
+      description: "Needs the `admin` scope, and more: a signed-in owner's session\
+        \ only. A member, and an API key whatever its scopes, is refused 403 `owner_required`.\
+        \ 1.39.0. The workspace is the session's, never one the request names. It\
+        \ answers the URL of a checkout of Team at Stripe, where the card is given;\
+        \ formyl never sees it. The first checkout makes the workspace's billing customer,\
+        \ with the opening owner's address for receipts; later ones reuse it. On success\
+        \ Stripe sends the browser to `returnPath` with `checkout=done` added, and\
+        \ on cancel to `returnPath`; both are `/workspace/billing` on the console\
+        \ unless the body names another console path. The plan changes when Stripe\
+        \ confirms the subscription, not when this answers. Refused 409 for a workspace\
+        \ that can't buy Team: `not_available` (a workspace that is part of the early\
+        \ access), `comp_team` (a Team at no charge), and `already_subscribed` (a\
+        \ subscription that is active, trialing, past due, unpaid, paused or incomplete,\
+        \ as stored or as Stripe has it now: fix the card in the billing portal instead).\
+        \ Only the newest checkout of a workspace can be paid: one opened earlier\
+        \ is expired when another is."
+      operationId: createCheckout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createCheckout_request"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingSession"
+          description: "The checkout's URL, at Stripe."
+        "400":
+          content:
+            application/json:
+              example:
+                error: invalid_request
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The body is not an object of `returnPath` only, or `returnPath`\
+            \ is not a console path (`invalid_request`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: owner_required
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The caller is not a signed-in owner (`owner_required`), or\
+            \ a key lacks the `admin` scope (`forbidden_scope`)."
+        "409":
+          content:
+            application/json:
+              example:
+                error: already_subscribed
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The workspace can't buy Team now: `not_available`, `comp_team`\
+            \ or `already_subscribed`."
+        "503":
+          content:
+            application/json:
+              example:
+                error: billing_unavailable
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Billing is off, or Stripe failed the call (`billing_unavailable`);\
+            \ or the owner's account or a setting couldn't be read for now (`unavailable`,\
+            \ with Retry-After)."
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again (`unavailable` only).
+              explode: false
+              schema:
+                format: int64
+                type: integer
+              style: simple
+      summary: A Stripe-hosted checkout of Team for the workspace (an owner's session
+        only)
+  /v1/workspace/billing/portal:
+    post:
+      description: "Needs the `admin` scope, and more: a signed-in owner's session\
+        \ only. A member, and an API key whatever its scopes, is refused 403 `owner_required`.\
+        \ 1.39.0. The workspace is the session's, never one the request names. It\
+        \ answers the URL of the workspace's billing portal at Stripe, where an owner\
+        \ changes the card or the billing address, sees invoices, or cancels at the\
+        \ period's end; Stripe sends the browser back to `/workspace/billing` on the\
+        \ console. A past-due workspace opens it to fix its card. Refused 409 `comp_team`\
+        \ for a Team at no charge, and `no_billing_account` before any checkout."
+      operationId: createBillingPortal
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingSession"
+          description: "The billing portal's URL, at Stripe."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: owner_required
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The caller is not a signed-in owner (`owner_required`), or\
+            \ a key lacks the `admin` scope (`forbidden_scope`)."
+        "409":
+          content:
+            application/json:
+              example:
+                error: no_billing_account
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The workspace has no billing portal: `comp_team` or `no_billing_account`."
+        "503":
+          content:
+            application/json:
+              example:
+                error: billing_unavailable
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Billing is off, or Stripe failed the call (`billing_unavailable`)."
+      summary: The workspace's Stripe-hosted billing portal (an owner's session only)
   /v1/deletions/{deletionId}:
     get:
       description: "Needs no particular scope: any key or session of the workspace.\
@@ -8389,6 +8532,18 @@ components:
       required:
       - error
       type: object
+    BillingSession:
+      description: A page at Stripe to send the browser to (1.39.0). It lives a short
+        while; ask for another each time.
+      example:
+        url: https://openapi-generator.tech
+      properties:
+        url:
+          format: uri
+          type: string
+      required:
+      - url
+      type: object
     Scope:
       enum:
       - ingest
@@ -12755,6 +12910,16 @@ components:
           $ref: "#/components/schemas/getSetup_200_response_steps"
       required:
       - steps
+      type: object
+    createCheckout_request:
+      properties:
+        returnPath:
+          description: "The console path Stripe sends the browser back to, in place\
+            \ of `/workspace/billing`: it starts with `/` and not `//`, with no scheme,\
+            \ backslash or control character. Anything else is 400 `invalid_request`."
+          maxLength: 200
+          minLength: 1
+          type: string
       type: object
     searchTraces_200_response:
       example:

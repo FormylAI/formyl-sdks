@@ -12,6 +12,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**CompleteOutputs**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**CreateAcceptance**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**CreateApiKey**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**CreateBillingPortal**](DefaultApi.md#createbillingportal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
+| [**CreateCheckout**](DefaultApi.md#createcheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**CreateDataset**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**CreateDatasetVersion**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**CreateOutputs**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -643,6 +645,139 @@ public static class CreateApiKeyExample
 | **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is over 30 days (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createbillingportal"></a>
+# **CreateBillingPortal**
+> Task&lt;ICreateBillingPortalApiResponse&gt; CreateBillingPortalAsync(System.Threading.CancellationToken cancellationToken = default)
+
+The workspace's Stripe-hosted billing portal (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateBillingPortalExample
+{
+    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateBillingPortalApiResponse response = await formyl.CreateBillingPortalAsync(cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**BillingSession**](../models/BillingSession.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The billing portal&#39;s URL, at Stripe. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace has no billing portal: &#x60;comp_team&#x60; or &#x60;no_billing_account&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="createcheckout"></a>
+# **CreateCheckout**
+> Task&lt;ICreateCheckoutApiResponse&gt; CreateCheckoutAsync(Option<CreateCheckoutRequest> createCheckoutRequest = default, System.Threading.CancellationToken cancellationToken = default)
+
+A Stripe-hosted checkout of Team for the workspace (an owner's session only)
+
+Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class CreateCheckoutExample
+{
+    public static async Task RunAsync(Option<CreateCheckoutRequest> createCheckoutRequest = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        ICreateCheckoutApiResponse response = await formyl.CreateCheckoutAsync(createCheckoutRequest, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createCheckoutRequest** | [**CreateCheckoutRequest**](../models/CreateCheckoutRequest.md) |  | [optional]  |
+
+### Return type
+
+[**BillingSession**](../models/BillingSession.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The checkout&#39;s URL, at Stripe. |  -  |
+| **400** | The body is not an object of &#x60;returnPath&#x60; only, or &#x60;returnPath&#x60; is not a console path (&#x60;invalid_request&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
+| **409** | The workspace can&#39;t buy Team now: &#x60;not_available&#x60;, &#x60;comp_team&#x60; or &#x60;already_subscribed&#x60;. |  -  |
+| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;); or the owner&#39;s account or a setting couldn&#39;t be read for now (&#x60;unavailable&#x60;, with Retry-After). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

@@ -12,6 +12,8 @@ Method | HTTP request | Description
 [**CompleteOutputs**](DefaultAPI.md#CompleteOutputs) | **Put** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 [**CreateAcceptance**](DefaultAPI.md#CreateAcceptance) | **Post** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 [**CreateApiKey**](DefaultAPI.md#CreateApiKey) | **Post** /v1/api-keys | Make an API key; the secret is shown once
+[**CreateBillingPortal**](DefaultAPI.md#CreateBillingPortal) | **Post** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only)
+[**CreateCheckout**](DefaultAPI.md#CreateCheckout) | **Post** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only)
 [**CreateDataset**](DefaultAPI.md#CreateDataset) | **Post** /v1/datasets | Make a dataset, with version 1, an empty draft
 [**CreateDatasetVersion**](DefaultAPI.md#CreateDatasetVersion) | **Post** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
 [**CreateOutputs**](DefaultAPI.md#CreateOutputs) | **Post** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -643,6 +645,133 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateBillingPortal
+
+> BillingSession CreateBillingPortal(ctx).Execute()
+
+The workspace's Stripe-hosted billing portal (an owner's session only)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.CreateBillingPortal(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateBillingPortal``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateBillingPortal`: BillingSession
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateBillingPortal`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateBillingPortalRequest struct via the builder pattern
+
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateCheckout
+
+> BillingSession CreateCheckout(ctx).CreateCheckoutRequest(createCheckoutRequest).Execute()
+
+A Stripe-hosted checkout of Team for the workspace (an owner's session only)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	createCheckoutRequest := *openapiclient.NewCreateCheckoutRequest() // CreateCheckoutRequest |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.CreateCheckout(context.Background()).CreateCheckoutRequest(createCheckoutRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateCheckout``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateCheckout`: BillingSession
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateCheckout`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateCheckoutRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **createCheckoutRequest** | [**CreateCheckoutRequest**](CreateCheckoutRequest.md) |  | 
+
+### Return type
+
+[**BillingSession**](BillingSession.md)
 
 ### Authorization
 

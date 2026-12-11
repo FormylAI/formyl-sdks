@@ -20,6 +20,7 @@ docs/AddCasesFromTracesRequest.md
 docs/AddCasesRequest.md
 docs/ApiKey.md
 docs/ApiKeyCreatedBySignIn.md
+docs/BillingSession.md
 docs/Breakdown.md
 docs/BreakdownCostPerCase.md
 docs/BreakdownOmitted.md
@@ -42,6 +43,7 @@ docs/CompletedOutput.md
 docs/ConversationSummary.md
 docs/CreateApiKey201Response.md
 docs/CreateApiKeyRequest.md
+docs/CreateCheckoutRequest.md
 docs/CreateDatasetRequest.md
 docs/CreateDatasetVersionRequest.md
 docs/CreateOutputsRequest.md
@@ -242,6 +244,7 @@ src/main/java/ai/formyl/model/AddCasesFromTracesRequest.java
 src/main/java/ai/formyl/model/AddCasesRequest.java
 src/main/java/ai/formyl/model/ApiKey.java
 src/main/java/ai/formyl/model/ApiKeyCreatedBySignIn.java
+src/main/java/ai/formyl/model/BillingSession.java
 src/main/java/ai/formyl/model/Breakdown.java
 src/main/java/ai/formyl/model/BreakdownCostPerCase.java
 src/main/java/ai/formyl/model/BreakdownOmitted.java
@@ -264,6 +267,7 @@ src/main/java/ai/formyl/model/CompletedOutput.java
 src/main/java/ai/formyl/model/ConversationSummary.java
 src/main/java/ai/formyl/model/CreateApiKey201Response.java
 src/main/java/ai/formyl/model/CreateApiKeyRequest.java
+src/main/java/ai/formyl/model/CreateCheckoutRequest.java
 src/main/java/ai/formyl/model/CreateDatasetRequest.java
 src/main/java/ai/formyl/model/CreateDatasetVersionRequest.java
 src/main/java/ai/formyl/model/CreateOutputsRequest.java
