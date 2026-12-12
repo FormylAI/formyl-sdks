@@ -19,7 +19,7 @@ module Formyl
     # The add-on's days as Stripe now has it (90 or 365); 30 for none.
     attr_accessor :days
 
-    # The workspace's retention for what is stored from now.
+    # The workspace's retention, in days. A longer one applies to every trace still stored.
     attr_accessor :retention_days
 
     # The floor while it is in force; null otherwise.

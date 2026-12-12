@@ -86,7 +86,7 @@ public class RetentionAddon {
   }
 
   /**
-   * The workspace&#39;s retention for what is stored from now.
+   * The workspace&#39;s retention, in days. A longer one applies to every trace still stored.
    * @return retentionDays
    */
   @javax.annotation.Nonnull

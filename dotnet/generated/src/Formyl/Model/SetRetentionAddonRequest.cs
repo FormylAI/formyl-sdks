@@ -35,7 +35,7 @@ namespace Formyl.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="SetRetentionAddonRequest" /> class.
         /// </summary>
-        /// <param name="days">The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).</param>
+        /// <param name="days">The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).</param>
         [JsonConstructor]
         public SetRetentionAddonRequest(DaysEnum days)
         {
@@ -46,9 +46,9 @@ namespace Formyl.Model
         partial void OnCreated();
 
         /// <summary>
-        /// The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).
+        /// The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).
         /// </summary>
-        /// <value>The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).</value>
+        /// <value>The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).</value>
         public enum DaysEnum : long
         {
             /// <summary>
@@ -130,9 +130,9 @@ namespace Formyl.Model
         }
 
         /// <summary>
-        /// The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).
+        /// The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).
         /// </summary>
-        /// <value>The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).</value>
+        /// <value>The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).</value>
         [JsonPropertyName("days")]
         public DaysEnum Days { get; set; }
 

@@ -38,7 +38,7 @@ import ai.formyl.client.ApiClient;
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
 public class SetRetentionAddonRequest {
   /**
-   * The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).
+   * The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).
    */
   public enum DaysEnum {
     NUMBER_30(30l),
@@ -89,7 +89,7 @@ public class SetRetentionAddonRequest {
   }
 
   /**
-   * The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on).
+   * The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on).
    * @return days
    */
   @javax.annotation.Nonnull

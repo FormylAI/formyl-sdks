@@ -358,7 +358,7 @@ class RetentionAddon implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets retention_days
      *
-     * @param int $retention_days The workspace's retention for what is stored from now.
+     * @param int $retention_days The workspace's retention, in days. A longer one applies to every trace still stored.
      *
      * @return self
      */

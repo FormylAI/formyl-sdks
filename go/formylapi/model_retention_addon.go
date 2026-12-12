@@ -23,7 +23,7 @@ var _ MappedNullable = &RetentionAddon{}
 type RetentionAddon struct {
 	// The add-on's days as Stripe now has it (90 or 365); 30 for none.
 	Days int64 `json:"days"`
-	// The workspace's retention for what is stored from now.
+	// The workspace's retention, in days. A longer one applies to every trace still stored.
 	RetentionDays int64 `json:"retentionDays"`
 	// The floor while it is in force; null otherwise.
 	RetentionFloor NullableRetentionFloor `json:"retentionFloor"`

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SetRetentionAddonRequest {
-    /// The retention, in days, for what is stored from now. 30 is Team's own (no add-on).
+    /// The retention, in days. A longer one applies to every trace still stored. 30 is Team's own (no add-on).
     #[serde(rename = "days")]
     pub days: Days,
 }
@@ -25,7 +25,7 @@ impl SetRetentionAddonRequest {
         }
     }
 }
-/// The retention, in days, for what is stored from now. 30 is Team's own (no add-on).
+/// The retention, in days. A longer one applies to every trace still stored. 30 is Team's own (no add-on).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum Days {
     #[serde(rename = "30")]

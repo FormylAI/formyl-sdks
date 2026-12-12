@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Days** | **int64** | The retention, in days, for what is stored from now. 30 is Team&#39;s own (no add-on). | 
+**Days** | **int64** | The retention, in days. A longer one applies to every trace still stored. 30 is Team&#39;s own (no add-on). | 
 
 ## Methods
 

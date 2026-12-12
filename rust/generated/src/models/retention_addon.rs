@@ -17,7 +17,7 @@ pub struct RetentionAddon {
     /// The add-on's days as Stripe now has it (90 or 365); 30 for none.
     #[serde(rename = "days")]
     pub days: i64,
-    /// The workspace's retention for what is stored from now.
+    /// The workspace's retention, in days. A longer one applies to every trace still stored.
     #[serde(rename = "retentionDays")]
     pub retention_days: i64,
     /// The floor while it is in force; null otherwise.

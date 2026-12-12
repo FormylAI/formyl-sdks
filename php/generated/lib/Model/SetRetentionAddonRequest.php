@@ -334,7 +334,7 @@ class SetRetentionAddonRequest implements ModelInterface, ArrayAccess, \JsonSeri
     /**
      * Sets days
      *
-     * @param int $days The retention, in days, for what is stored from now. 30 is Team's own (no add-on).
+     * @param int $days The retention, in days. A longer one applies to every trace still stored. 30 is Team's own (no add-on).
      *
      * @return self
      */

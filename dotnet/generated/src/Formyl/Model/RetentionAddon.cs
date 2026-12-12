@@ -36,7 +36,7 @@ namespace Formyl.Model
         /// Initializes a new instance of the <see cref="RetentionAddon" /> class.
         /// </summary>
         /// <param name="days">The add-on&#39;s days as Stripe now has it (90 or 365); 30 for none.</param>
-        /// <param name="retentionDays">The workspace&#39;s retention for what is stored from now.</param>
+        /// <param name="retentionDays">The workspace&#39;s retention, in days. A longer one applies to every trace still stored.</param>
         /// <param name="retentionFloor">The floor while it is in force; null otherwise.</param>
         [JsonConstructor]
         public RetentionAddon(long days, long retentionDays, RetentionFloor? retentionFloor = default)
@@ -57,9 +57,9 @@ namespace Formyl.Model
         public long Days { get; set; }
 
         /// <summary>
-        /// The workspace&#39;s retention for what is stored from now.
+        /// The workspace&#39;s retention, in days. A longer one applies to every trace still stored.
         /// </summary>
-        /// <value>The workspace&#39;s retention for what is stored from now.</value>
+        /// <value>The workspace&#39;s retention, in days. A longer one applies to every trace still stored.</value>
         [JsonPropertyName("retentionDays")]
         public long RetentionDays { get; set; }
 

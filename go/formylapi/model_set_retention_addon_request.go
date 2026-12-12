@@ -21,7 +21,7 @@ var _ MappedNullable = &SetRetentionAddonRequest{}
 
 // SetRetentionAddonRequest struct for SetRetentionAddonRequest
 type SetRetentionAddonRequest struct {
-	// The retention, in days, for what is stored from now. 30 is Team's own (no add-on).
+	// The retention, in days. A longer one applies to every trace still stored. 30 is Team's own (no add-on).
 	Days int64 `json:"days"`
 	AdditionalProperties map[string]interface{}
 }
