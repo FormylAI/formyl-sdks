@@ -12,6 +12,7 @@
 |**billing** | **DeletionStep** |  |  [optional] |
 |**records** | **DeletionStep** |  |  |
 |**clerk** | **DeletionStep** |  |  [optional] |
+|**analytics** | **DeletionStep** |  |  [optional] |
 
 
 

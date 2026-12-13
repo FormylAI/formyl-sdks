@@ -9,4 +9,5 @@
 | **billing** | [**DeletionStep**](DeletionStep.md) |  | [optional] |
 | **records** | [**DeletionStep**](DeletionStep.md) |  |  |
 | **clerk** | [**DeletionStep**](DeletionStep.md) |  | [optional] |
+| **analytics** | [**DeletionStep**](DeletionStep.md) |  | [optional] |
 

@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.42.1
+API version: 1.43.0
 Contact: support@formyl.ai
 */
 
@@ -27,6 +27,8 @@ type Me struct {
 	UserId NullableString `json:"userId"`
 	Key *MeKey `json:"key,omitempty"`
 	SignIn *MeSignIn `json:"signIn,omitempty"`
+	// 1.43.0. For a session: whether the console sends its page views and events to formyl's product analytics (PostHog), with the Clerk user and the workspace's public ID and nothing else. False until formyl turns analytics on, and always for a workspace formyl's own checks use. Absent for an API key and a CLI sign-in.
+	Analytics *bool `json:"analytics,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -190,6 +192,38 @@ func (o *Me) SetSignIn(v MeSignIn) {
 	o.SignIn = &v
 }
 
+// GetAnalytics returns the Analytics field value if set, zero value otherwise.
+func (o *Me) GetAnalytics() bool {
+	if o == nil || IsNil(o.Analytics) {
+		var ret bool
+		return ret
+	}
+	return *o.Analytics
+}
+
+// GetAnalyticsOk returns a tuple with the Analytics field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Me) GetAnalyticsOk() (*bool, bool) {
+	if o == nil || IsNil(o.Analytics) {
+		return nil, false
+	}
+	return o.Analytics, true
+}
+
+// HasAnalytics returns a boolean if a field has been set.
+func (o *Me) HasAnalytics() bool {
+	if o != nil && !IsNil(o.Analytics) {
+		return true
+	}
+
+	return false
+}
+
+// SetAnalytics gets a reference to the given bool and assigns it to the Analytics field.
+func (o *Me) SetAnalytics(v bool) {
+	o.Analytics = &v
+}
+
 func (o Me) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -208,6 +242,9 @@ func (o Me) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.SignIn) {
 		toSerialize["signIn"] = o.SignIn
+	}
+	if !IsNil(o.Analytics) {
+		toSerialize["analytics"] = o.Analytics
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -259,6 +296,7 @@ func (o *Me) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "userId")
 		delete(additionalProperties, "key")
 		delete(additionalProperties, "signIn")
+		delete(additionalProperties, "analytics")
 		o.AdditionalProperties = additionalProperties
 	}
 

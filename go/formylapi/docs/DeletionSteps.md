@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **Billing** | Pointer to [**DeletionStep**](DeletionStep.md) |  | [optional] 
 **Records** | [**DeletionStep**](DeletionStep.md) |  | 
 **Clerk** | Pointer to [**DeletionStep**](DeletionStep.md) |  | [optional] 
+**Analytics** | Pointer to [**DeletionStep**](DeletionStep.md) |  | [optional] 
 
 ## Methods
 
@@ -138,6 +139,31 @@ SetClerk sets Clerk field to given value.
 `func (o *DeletionSteps) HasClerk() bool`
 
 HasClerk returns a boolean if a field has been set.
+
+### GetAnalytics
+
+`func (o *DeletionSteps) GetAnalytics() DeletionStep`
+
+GetAnalytics returns the Analytics field if non-nil, zero value otherwise.
+
+### GetAnalyticsOk
+
+`func (o *DeletionSteps) GetAnalyticsOk() (*DeletionStep, bool)`
+
+GetAnalyticsOk returns a tuple with the Analytics field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAnalytics
+
+`func (o *DeletionSteps) SetAnalytics(v DeletionStep)`
+
+SetAnalytics sets Analytics field to given value.
+
+### HasAnalytics
+
+`func (o *DeletionSteps) HasAnalytics() bool`
+
+HasAnalytics returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

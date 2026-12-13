@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.42.1
+API version: 1.43.0
 Contact: support@formyl.ai
 */
 
@@ -26,6 +26,7 @@ type DeletionSteps struct {
 	Billing *DeletionStep `json:"billing,omitempty"`
 	Records DeletionStep `json:"records"`
 	Clerk *DeletionStep `json:"clerk,omitempty"`
+	Analytics *DeletionStep `json:"analytics,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -187,6 +188,38 @@ func (o *DeletionSteps) SetClerk(v DeletionStep) {
 	o.Clerk = &v
 }
 
+// GetAnalytics returns the Analytics field value if set, zero value otherwise.
+func (o *DeletionSteps) GetAnalytics() DeletionStep {
+	if o == nil || IsNil(o.Analytics) {
+		var ret DeletionStep
+		return ret
+	}
+	return *o.Analytics
+}
+
+// GetAnalyticsOk returns a tuple with the Analytics field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeletionSteps) GetAnalyticsOk() (*DeletionStep, bool) {
+	if o == nil || IsNil(o.Analytics) {
+		return nil, false
+	}
+	return o.Analytics, true
+}
+
+// HasAnalytics returns a boolean if a field has been set.
+func (o *DeletionSteps) HasAnalytics() bool {
+	if o != nil && !IsNil(o.Analytics) {
+		return true
+	}
+
+	return false
+}
+
+// SetAnalytics gets a reference to the given DeletionStep and assigns it to the Analytics field.
+func (o *DeletionSteps) SetAnalytics(v DeletionStep) {
+	o.Analytics = &v
+}
+
 func (o DeletionSteps) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -205,6 +238,9 @@ func (o DeletionSteps) ToMap() (map[string]interface{}, error) {
 	toSerialize["records"] = o.Records
 	if !IsNil(o.Clerk) {
 		toSerialize["clerk"] = o.Clerk
+	}
+	if !IsNil(o.Analytics) {
+		toSerialize["analytics"] = o.Analytics
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -256,6 +292,7 @@ func (o *DeletionSteps) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "billing")
 		delete(additionalProperties, "records")
 		delete(additionalProperties, "clerk")
+		delete(additionalProperties, "analytics")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.42.1
+  version: 1.43.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -9253,6 +9253,7 @@ components:
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           prefix: prefix
           expiresAt: 2000-01-23T04:56:07.000+00:00
+        analytics: true
       properties:
         workspace:
           $ref: "#/components/schemas/Me_workspace"
@@ -9266,6 +9267,13 @@ components:
           $ref: "#/components/schemas/Me_key"
         signIn:
           $ref: "#/components/schemas/Me_signIn"
+        analytics:
+          description: "1.43.0. For a session: whether the console sends its page\
+            \ views and events to formyl's product analytics (PostHog), with the Clerk\
+            \ user and the workspace's public ID and nothing else. False until formyl\
+            \ turns analytics on, and always for a workspace formyl's own checks use.\
+            \ Absent for an API key and a CLI sign-in."
+          type: boolean
       required:
       - role
       - userId
@@ -9387,6 +9395,7 @@ components:
           billing: null
           records: null
           clerk: null
+          analytics: null
       properties:
         id:
           format: uuid
@@ -15531,6 +15540,7 @@ components:
         billing: null
         records: null
         clerk: null
+        analytics: null
       properties:
         files:
           $ref: "#/components/schemas/DeletionStep"
@@ -15541,6 +15551,8 @@ components:
         records:
           $ref: "#/components/schemas/DeletionStep"
         clerk:
+          $ref: "#/components/schemas/DeletionStep"
+        analytics:
           $ref: "#/components/schemas/DeletionStep"
       required:
       - files
