@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.44.0
+  version: 1.45.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -2814,12 +2814,13 @@ paths:
     post:
       description: "Owners only: a signed-in owner, or an `admin` key that an owner\
         \ made (403 `owner_required`; a key without `admin` is 403 `forbidden_scope`,\
-        \ a key limited to another project 403 `forbidden_project`). An archived scorer\
-        \ is left out of listScorers unless `archived=true`, and createRun refuses\
-        \ it (422 `scorer_archived`). Scorers are never deleted: the runs made before\
-        \ keep it, with their scores, their check scoring and their comparisons. Idempotent:\
-        \ archiving an archived scorer answers it as it is, `archivedAt` the first\
-        \ time (1.14.0)."
+        \ a key limited to another project 403 `forbidden_project`), while its maker\
+        \ is still an owner (403 `key_creator_not_owner` once they are a member or\
+        \ have left, 1.45.0). An archived scorer is left out of listScorers unless\
+        \ `archived=true`, and createRun refuses it (422 `scorer_archived`). Scorers\
+        \ are never deleted: the runs made before keep it, with their scores, their\
+        \ check scoring and their comparisons. Idempotent: archiving an archived scorer\
+        \ answers it as it is, `archivedAt` the first time (1.14.0)."
       operationId: archiveScorer
       parameters:
       - explode: false
@@ -5558,11 +5559,12 @@ paths:
       description: "Owners only: a signed-in owner, or an `admin` key of the whole\
         \ workspace that an owner made (403 `owner_required`; a key without `admin`\
         \ is 403 `forbidden_scope`, a key limited to a project 403 `forbidden_project`,\
-        \ as prices are the workspace's). The price is the (provider, model)'s next\
-        \ version. It applies to the workspace's calls of the model (its exact name,\
-        \ an alias, or the name with a trailing date suffix removed; `provider` as\
-        \ the trace shows it, such as `openai` or `vllm`, or the vendor's name, such\
-        \ as `google` for any of Google's) that start at or after `effectiveFrom`,\
+        \ as prices are the workspace's), while its maker is still an owner (403 `key_creator_not_owner`\
+        \ once they are a member or have left, 1.45.0). The price is the (provider,\
+        \ model)'s next version. It applies to the workspace's calls of the model\
+        \ (its exact name, an alias, or the name with a trailing date suffix removed;\
+        \ `provider` as the trace shows it, such as `openai` or `vllm`, or the vendor's\
+        \ name, such as `google` for any of Google's) that start at or after `effectiveFrom`,\
         \ in place of the built-in table, until a version from a later date starts.\
         \ Of the versions whose `effectiveFrom` a call's start has reached, the latest\
         \ date applies, so a correction back-dated to an earlier date does not replace\
@@ -5906,21 +5908,23 @@ paths:
       description: "Owners only: a signed-in owner, or an `admin` key of the whole\
         \ workspace that an owner made (403 `owner_required`; a key without `admin`\
         \ is 403 `forbidden_scope`, a key limited to a project 403 `forbidden_project`,\
-        \ as provider keys are the workspace's). A model key is pasted in the console:\
-        \ a CLI sign-in is 403 `session_required` (1.34.0). The key is encrypted under\
-        \ the workspace's own data key (AES-256-GCM; the data key made and kept encrypted\
-        \ by KMS) and never answered again: the answer, and every list, has its last\
-        \ four characters only. `openai_compatible` needs `baseUrl`, an HTTPS endpoint\
-        \ (its `/models` and `/chat/completions` are called under it) at a public\
-        \ address, checked when saved (422 `base_url_required` without one; 422 `endpoint_refused`\
-        \ with `reason` `not_https`, `blocked_address`, `unresolvable` or `invalid_url`);\
-        \ every other provider refuses one (422 `base_url_not_allowed`). A name is\
-        \ unique in the workspace (409 `name_taken`). At most 20 keys a workspace\
-        \ (422 `limit_provider_keys`, with `limit`). While formyl can't reach its\
-        \ key service the answer is 503 `unavailable` and nothing is saved; when the\
-        \ endpoint's lookup fails for now (EAI_AGAIN: the resolver, not the host,\
-        \ failed), 503 `provider_unavailable` (1.36.0), as `checkProviderKey` answers\
-        \ it, and nothing is saved. Both carry Retry-After: send it again then."
+        \ as provider keys are the workspace's), while its maker is still an owner\
+        \ (403 `key_creator_not_owner` once they are a member or have left, 1.45.0).\
+        \ A model key is pasted in the console: a CLI sign-in is 403 `session_required`\
+        \ (1.34.0). The key is encrypted under the workspace's own data key (AES-256-GCM;\
+        \ the data key made and kept encrypted by KMS) and never answered again: the\
+        \ answer, and every list, has its last four characters only. `openai_compatible`\
+        \ needs `baseUrl`, an HTTPS endpoint (its `/models` and `/chat/completions`\
+        \ are called under it) at a public address, checked when saved (422 `base_url_required`\
+        \ without one; 422 `endpoint_refused` with `reason` `not_https`, `blocked_address`,\
+        \ `unresolvable` or `invalid_url`); every other provider refuses one (422\
+        \ `base_url_not_allowed`). A name is unique in the workspace (409 `name_taken`).\
+        \ At most 20 keys a workspace (422 `limit_provider_keys`, with `limit`). While\
+        \ formyl can't reach its key service the answer is 503 `unavailable` and nothing\
+        \ is saved; when the endpoint's lookup fails for now (EAI_AGAIN: the resolver,\
+        \ not the host, failed), 503 `provider_unavailable` (1.36.0), as `checkProviderKey`\
+        \ answers it, and nothing is saved. Both carry Retry-After: send it again\
+        \ then."
       operationId: createProviderKey
       requestBody:
         content:
