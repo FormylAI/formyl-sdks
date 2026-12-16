@@ -89,14 +89,6 @@ pub struct CreateApiKeyParams {
     pub create_api_key_request: models::CreateApiKeyRequest
 }
 
-/// struct for passing parameters to the method [`create_checkout`]
-#[derive(Clone, Debug)]
-// Default when every required field is a string: all() is true, any() false.
-#[cfg_attr(all(all()), derive(Default))]
-pub struct CreateCheckoutParams {
-    pub create_checkout_request: Option<models::CreateCheckoutRequest>
-}
-
 /// struct for passing parameters to the method [`create_dataset`]
 #[derive(Clone, Debug)]
 // Default when every required field is a string: all() is true, any() false.
@@ -737,14 +729,6 @@ pub struct SetPromptLabelParams {
     pub project: Option<String>
 }
 
-/// struct for passing parameters to the method [`set_retention_addon`]
-#[derive(Clone, Debug)]
-// Default when every required field is a string: all() is true, any() false.
-#[cfg_attr(all(any(), all()), derive(Default))]
-pub struct SetRetentionAddonParams {
-    pub set_retention_addon_request: models::SetRetentionAddonRequest
-}
-
 /// struct for passing parameters to the method [`skip_review_item`]
 #[derive(Clone, Debug)]
 // Default when every required field is a string: all() is true, any() false.
@@ -874,29 +858,6 @@ pub enum CreateApiKeyError {
     Status400(models::Error),
     Status401(models::Error),
     Status403(models::Error),
-    UnknownValue(serde_json::Value),
-}
-
-/// struct for typed errors of method [`create_billing_portal`]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum CreateBillingPortalError {
-    Status401(models::Error),
-    Status403(models::Error),
-    Status409(models::Error),
-    Status503(models::Error),
-    UnknownValue(serde_json::Value),
-}
-
-/// struct for typed errors of method [`create_checkout`]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum CreateCheckoutError {
-    Status400(models::Error),
-    Status401(models::Error),
-    Status403(models::Error),
-    Status409(models::Error),
-    Status503(models::Error),
     UnknownValue(serde_json::Value),
 }
 
@@ -1121,16 +1082,6 @@ pub enum DeleteTraceError {
     Status401(models::Error),
     Status403(models::Error),
     Status404(models::Error),
-    Status501(models::Error),
-    UnknownValue(serde_json::Value),
-}
-
-/// struct for typed errors of method [`delete_workspace`]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum DeleteWorkspaceError {
-    Status401(models::Error),
-    Status403(models::Error),
     Status501(models::Error),
     UnknownValue(serde_json::Value),
 }
@@ -1632,18 +1583,6 @@ pub enum SetPromptLabelError {
     UnknownValue(serde_json::Value),
 }
 
-/// struct for typed errors of method [`set_retention_addon`]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum SetRetentionAddonError {
-    Status400(models::Error),
-    Status401(models::Error),
-    Status403(models::Error),
-    Status409(models::Error),
-    Status503(models::Error),
-    UnknownValue(serde_json::Value),
-}
-
 /// struct for typed errors of method [`skip_review_item`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -2064,98 +2003,6 @@ pub async fn create_api_key(configuration: &configuration::Configuration, params
             _ => None,
         }
         .or_else(|| serde_json::from_str(&content).ok().map(CreateApiKeyError::UnknownValue));
-        Err(Error::ResponseError(ResponseContent { status, content, entity }))
-    }
-}
-
-/// Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
-pub async fn create_billing_portal(configuration: &configuration::Configuration) -> Result<models::BillingSession, Error<CreateBillingPortalError>> {
-
-    let uri_str = format!("{}/v1/workspace/billing/portal", configuration.base_path);
-    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
-
-    if let Some(ref user_agent) = configuration.user_agent {
-        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
-    }
-    if let Some(ref token) = configuration.bearer_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
-
-    let req = req_builder.build()?;
-    let resp = configuration.client.execute(req).await?;
-
-    let status = resp.status();
-    let content_type = resp
-        .headers()
-        .get("content-type")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("application/octet-stream");
-    let content_type = super::ContentType::from(content_type);
-
-    if !status.is_client_error() && !status.is_server_error() {
-        let content = resp.text().await?;
-        match content_type {
-            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
-            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::BillingSession`"))),
-            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::BillingSession`")))),
-        }
-    } else {
-        let content = resp.text().await?;
-        let entity: Option<CreateBillingPortalError> = match status.as_u16() {
-            401 => serde_json::from_str(&content).ok().map(CreateBillingPortalError::Status401),
-            403 => serde_json::from_str(&content).ok().map(CreateBillingPortalError::Status403),
-            409 => serde_json::from_str(&content).ok().map(CreateBillingPortalError::Status409),
-            503 => serde_json::from_str(&content).ok().map(CreateBillingPortalError::Status503),
-            _ => None,
-        }
-        .or_else(|| serde_json::from_str(&content).ok().map(CreateBillingPortalError::UnknownValue));
-        Err(Error::ResponseError(ResponseContent { status, content, entity }))
-    }
-}
-
-/// Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
-pub async fn create_checkout(configuration: &configuration::Configuration, params: CreateCheckoutParams) -> Result<models::BillingSession, Error<CreateCheckoutError>> {
-
-    let uri_str = format!("{}/v1/workspace/billing/checkout", configuration.base_path);
-    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
-
-    if let Some(ref user_agent) = configuration.user_agent {
-        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
-    }
-    if let Some(ref token) = configuration.bearer_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
-    req_builder = req_builder.json(&params.create_checkout_request);
-
-    let req = req_builder.build()?;
-    let resp = configuration.client.execute(req).await?;
-
-    let status = resp.status();
-    let content_type = resp
-        .headers()
-        .get("content-type")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("application/octet-stream");
-    let content_type = super::ContentType::from(content_type);
-
-    if !status.is_client_error() && !status.is_server_error() {
-        let content = resp.text().await?;
-        match content_type {
-            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
-            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::BillingSession`"))),
-            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::BillingSession`")))),
-        }
-    } else {
-        let content = resp.text().await?;
-        let entity: Option<CreateCheckoutError> = match status.as_u16() {
-            400 => serde_json::from_str(&content).ok().map(CreateCheckoutError::Status400),
-            401 => serde_json::from_str(&content).ok().map(CreateCheckoutError::Status401),
-            403 => serde_json::from_str(&content).ok().map(CreateCheckoutError::Status403),
-            409 => serde_json::from_str(&content).ok().map(CreateCheckoutError::Status409),
-            503 => serde_json::from_str(&content).ok().map(CreateCheckoutError::Status503),
-            _ => None,
-        }
-        .or_else(|| serde_json::from_str(&content).ok().map(CreateCheckoutError::UnknownValue));
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }
@@ -2983,50 +2830,6 @@ pub async fn delete_trace(configuration: &configuration::Configuration, params: 
             _ => None,
         }
         .or_else(|| serde_json::from_str(&content).ok().map(DeleteTraceError::UnknownValue));
-        Err(Error::ResponseError(ResponseContent { status, content, entity }))
-    }
-}
-
-/// An owner's session only: a member, and any API key whatever its scopes, is refused with 403 `owner_required`. From then on the workspace answers 403 `workspace_deleting` to everything but `getMe` and `getDeletion`, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the `clerk` step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no `clerk` step. A workspace with a billing account has its billing closed before its records go (the `billing` step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
-pub async fn delete_workspace(configuration: &configuration::Configuration) -> Result<models::Deletion, Error<DeleteWorkspaceError>> {
-
-    let uri_str = format!("{}/v1/workspace", configuration.base_path);
-    let mut req_builder = configuration.client.request(reqwest::Method::DELETE, &uri_str);
-
-    if let Some(ref user_agent) = configuration.user_agent {
-        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
-    }
-    if let Some(ref token) = configuration.bearer_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
-
-    let req = req_builder.build()?;
-    let resp = configuration.client.execute(req).await?;
-
-    let status = resp.status();
-    let content_type = resp
-        .headers()
-        .get("content-type")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("application/octet-stream");
-    let content_type = super::ContentType::from(content_type);
-
-    if !status.is_client_error() && !status.is_server_error() {
-        let content = resp.text().await?;
-        match content_type {
-            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
-            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::Deletion`"))),
-            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::Deletion`")))),
-        }
-    } else {
-        let content = resp.text().await?;
-        let entity: Option<DeleteWorkspaceError> = match status.as_u16() {
-            401 => serde_json::from_str(&content).ok().map(DeleteWorkspaceError::Status401),
-            403 => serde_json::from_str(&content).ok().map(DeleteWorkspaceError::Status403),
-            501 => serde_json::from_str(&content).ok().map(DeleteWorkspaceError::Status501),
-            _ => None,
-        }
-        .or_else(|| serde_json::from_str(&content).ok().map(DeleteWorkspaceError::UnknownValue));
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }
@@ -5346,53 +5149,6 @@ pub async fn set_prompt_label(configuration: &configuration::Configuration, para
             _ => None,
         }
         .or_else(|| serde_json::from_str(&content).ok().map(SetPromptLabelError::UnknownValue));
-        Err(Error::ResponseError(ResponseContent { status, content, entity }))
-    }
-}
-
-/// Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps every trace still stored, and every later one, 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
-pub async fn set_retention_addon(configuration: &configuration::Configuration, params: SetRetentionAddonParams) -> Result<models::RetentionAddon, Error<SetRetentionAddonError>> {
-
-    let uri_str = format!("{}/v1/workspace/billing/retention", configuration.base_path);
-    let mut req_builder = configuration.client.request(reqwest::Method::PUT, &uri_str);
-
-    if let Some(ref user_agent) = configuration.user_agent {
-        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
-    }
-    if let Some(ref token) = configuration.bearer_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
-    req_builder = req_builder.json(&params.set_retention_addon_request);
-
-    let req = req_builder.build()?;
-    let resp = configuration.client.execute(req).await?;
-
-    let status = resp.status();
-    let content_type = resp
-        .headers()
-        .get("content-type")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("application/octet-stream");
-    let content_type = super::ContentType::from(content_type);
-
-    if !status.is_client_error() && !status.is_server_error() {
-        let content = resp.text().await?;
-        match content_type {
-            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
-            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::RetentionAddon`"))),
-            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::RetentionAddon`")))),
-        }
-    } else {
-        let content = resp.text().await?;
-        let entity: Option<SetRetentionAddonError> = match status.as_u16() {
-            400 => serde_json::from_str(&content).ok().map(SetRetentionAddonError::Status400),
-            401 => serde_json::from_str(&content).ok().map(SetRetentionAddonError::Status401),
-            403 => serde_json::from_str(&content).ok().map(SetRetentionAddonError::Status403),
-            409 => serde_json::from_str(&content).ok().map(SetRetentionAddonError::Status409),
-            503 => serde_json::from_str(&content).ok().map(SetRetentionAddonError::Status503),
-            _ => None,
-        }
-        .or_else(|| serde_json::from_str(&content).ok().map(SetRetentionAddonError::UnknownValue));
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }

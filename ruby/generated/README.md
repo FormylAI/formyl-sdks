@@ -62,8 +62,6 @@ Class | Method | HTTP request | Description
 *Formyl::DefaultApi* | [**complete_outputs**](docs/DefaultApi.md#complete_outputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 *Formyl::DefaultApi* | [**create_acceptance**](docs/DefaultApi.md#create_acceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 *Formyl::DefaultApi* | [**create_api_key**](docs/DefaultApi.md#create_api_key) | **POST** /v1/api-keys | Make an API key; the secret is shown once
-*Formyl::DefaultApi* | [**create_billing_portal**](docs/DefaultApi.md#create_billing_portal) | **POST** /v1/workspace/billing/portal | The workspace's Stripe-hosted billing portal (an owner's session only)
-*Formyl::DefaultApi* | [**create_checkout**](docs/DefaultApi.md#create_checkout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner's session only)
 *Formyl::DefaultApi* | [**create_dataset**](docs/DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft
 *Formyl::DefaultApi* | [**create_dataset_version**](docs/DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset's next version, a draft, empty or a copy of another version's cases
 *Formyl::DefaultApi* | [**create_outputs**](docs/DefaultApi.md#create_outputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -83,7 +81,6 @@ Class | Method | HTTP request | Description
 *Formyl::DefaultApi* | [**delete_provider_key**](docs/DefaultApi.md#delete_provider_key) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key
 *Formyl::DefaultApi* | [**delete_run**](docs/DefaultApi.md#delete_run) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores
 *Formyl::DefaultApi* | [**delete_trace**](docs/DefaultApi.md#delete_trace) | **DELETE** /v1/traces/{traceId} | Delete one trace
-*Formyl::DefaultApi* | [**delete_workspace**](docs/DefaultApi.md#delete_workspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only)
 *Formyl::DefaultApi* | [**finish_run**](docs/DefaultApi.md#finish_run) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed
 *Formyl::DefaultApi* | [**get_case_comparison**](docs/DefaultApi.md#get_case_comparison) | **GET** /v1/comparisons/cases | One scorer's cases in a baseline and a candidate run, by how much they changed
 *Formyl::DefaultApi* | [**get_comparison**](docs/DefaultApi.md#get_comparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
@@ -130,7 +127,6 @@ Class | Method | HTTP request | Description
 *Formyl::DefaultApi* | [**set_email_choice**](docs/DefaultApi.md#set_email_choice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
 *Formyl::DefaultApi* | [**set_price**](docs/DefaultApi.md#set_price) | **PUT** /v1/prices | Set the workspace's own price for a model, from a date
 *Formyl::DefaultApi* | [**set_prompt_label**](docs/DefaultApi.md#set_prompt_label) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version
-*Formyl::DefaultApi* | [**set_retention_addon**](docs/DefaultApi.md#set_retention_addon) | **PUT** /v1/workspace/billing/retention | Set the workspace's longer-retention add-on (an owner's session only)
 *Formyl::DefaultApi* | [**skip_review_item**](docs/DefaultApi.md#skip_review_item) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 *Formyl::DefaultApi* | [**submit_verdict**](docs/DefaultApi.md#submit_verdict) | **POST** /v1/review-items/{itemId}/verdict | The item's verdict, recorded once
 *Formyl::DefaultApi* | [**unarchive_scorer**](docs/DefaultApi.md#unarchive_scorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
@@ -166,7 +162,6 @@ Class | Method | HTTP request | Description
  - [Formyl::ApiKey](docs/ApiKey.md)
  - [Formyl::ApiKeyCreatedByRole](docs/ApiKeyCreatedByRole.md)
  - [Formyl::ApiKeyCreatedBySignIn](docs/ApiKeyCreatedBySignIn.md)
- - [Formyl::BillingSession](docs/BillingSession.md)
  - [Formyl::Breakdown](docs/Breakdown.md)
  - [Formyl::BreakdownCostPerCase](docs/BreakdownCostPerCase.md)
  - [Formyl::BreakdownOmitted](docs/BreakdownOmitted.md)
@@ -195,7 +190,6 @@ Class | Method | HTTP request | Description
  - [Formyl::ConversationSummary](docs/ConversationSummary.md)
  - [Formyl::CreateApiKey201Response](docs/CreateApiKey201Response.md)
  - [Formyl::CreateApiKeyRequest](docs/CreateApiKeyRequest.md)
- - [Formyl::CreateCheckoutRequest](docs/CreateCheckoutRequest.md)
  - [Formyl::CreateDatasetRequest](docs/CreateDatasetRequest.md)
  - [Formyl::CreateDatasetVersionRequest](docs/CreateDatasetVersionRequest.md)
  - [Formyl::CreateOutputsRequest](docs/CreateOutputsRequest.md)
@@ -344,7 +338,6 @@ Class | Method | HTTP request | Description
  - [Formyl::RepricingListing](docs/RepricingListing.md)
  - [Formyl::RepricingPrice](docs/RepricingPrice.md)
  - [Formyl::RepricingStatus](docs/RepricingStatus.md)
- - [Formyl::RetentionAddon](docs/RetentionAddon.md)
  - [Formyl::RetentionFloor](docs/RetentionFloor.md)
  - [Formyl::ReviewItem](docs/ReviewItem.md)
  - [Formyl::ReviewItemOneOf](docs/ReviewItemOneOf.md)
@@ -388,8 +381,6 @@ Class | Method | HTTP request | Description
  - [Formyl::SearchTraces200Response](docs/SearchTraces200Response.md)
  - [Formyl::SetEmailChoiceRequest](docs/SetEmailChoiceRequest.md)
  - [Formyl::SetPromptLabelRequest](docs/SetPromptLabelRequest.md)
- - [Formyl::SetRetentionAddonRequest](docs/SetRetentionAddonRequest.md)
- - [Formyl::SetRetentionAddonRequestDays](docs/SetRetentionAddonRequestDays.md)
  - [Formyl::SpanView](docs/SpanView.md)
  - [Formyl::SpanViewDialect](docs/SpanViewDialect.md)
  - [Formyl::SpanViewKind](docs/SpanViewKind.md)

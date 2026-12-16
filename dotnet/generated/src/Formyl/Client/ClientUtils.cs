@@ -248,8 +248,6 @@ namespace Formyl.Client
                 return ScorerKindValueConverter.ToJsonValue(scorerKind);
             if (obj is ScoresRefused.ErrorEnum scoresRefusedErrorEnum)
                 return ScoresRefused.ErrorEnumToJsonValue(scoresRefusedErrorEnum);
-            if (obj is SetRetentionAddonRequest.DaysEnum setRetentionAddonRequestDaysEnum)
-                return SetRetentionAddonRequest.DaysEnumToJsonValue(setRetentionAddonRequestDaysEnum).ToString();
             if (obj is SpanView.KindEnum spanViewKindEnum)
                 return SpanView.KindEnumToJsonValue(spanViewKindEnum);
             if (obj is SpanView.StatusEnum spanViewStatusEnum)

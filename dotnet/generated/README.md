@@ -48,8 +48,6 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**CompleteOutputs**](docs//apisDefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 *DefaultApi* | [**CreateAcceptance**](docs//apisDefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 *DefaultApi* | [**CreateApiKey**](docs//apisDefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once
-*DefaultApi* | [**CreateBillingPortal**](docs//apisDefaultApi.md#createbillingportal) | **POST** /v1/workspace/billing/portal | The workspace's Stripe-hosted billing portal (an owner's session only)
-*DefaultApi* | [**CreateCheckout**](docs//apisDefaultApi.md#createcheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner's session only)
 *DefaultApi* | [**CreateDataset**](docs//apisDefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft
 *DefaultApi* | [**CreateDatasetVersion**](docs//apisDefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset's next version, a draft, empty or a copy of another version's cases
 *DefaultApi* | [**CreateOutputs**](docs//apisDefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -69,7 +67,6 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**DeleteProviderKey**](docs//apisDefaultApi.md#deleteproviderkey) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key
 *DefaultApi* | [**DeleteRun**](docs//apisDefaultApi.md#deleterun) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores
 *DefaultApi* | [**DeleteTrace**](docs//apisDefaultApi.md#deletetrace) | **DELETE** /v1/traces/{traceId} | Delete one trace
-*DefaultApi* | [**DeleteWorkspace**](docs//apisDefaultApi.md#deleteworkspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only)
 *DefaultApi* | [**FinishRun**](docs//apisDefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed
 *DefaultApi* | [**GetCaseComparison**](docs//apisDefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer's cases in a baseline and a candidate run, by how much they changed
 *DefaultApi* | [**GetComparison**](docs//apisDefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
@@ -116,7 +113,6 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**SetEmailChoice**](docs//apisDefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
 *DefaultApi* | [**SetPrice**](docs//apisDefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace's own price for a model, from a date
 *DefaultApi* | [**SetPromptLabel**](docs//apisDefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version
-*DefaultApi* | [**SetRetentionAddon**](docs//apisDefaultApi.md#setretentionaddon) | **PUT** /v1/workspace/billing/retention | Set the workspace's longer-retention add-on (an owner's session only)
 *DefaultApi* | [**SkipReviewItem**](docs//apisDefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 *DefaultApi* | [**SubmitVerdict**](docs//apisDefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item's verdict, recorded once
 *DefaultApi* | [**UnarchiveScorer**](docs//apisDefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
@@ -147,7 +143,6 @@ Class | Method | HTTP request | Description
  - [Model.AddCasesRequest](docs//modelsAddCasesRequest.md)
  - [Model.ApiKey](docs//modelsApiKey.md)
  - [Model.ApiKeyCreatedBySignIn](docs//modelsApiKeyCreatedBySignIn.md)
- - [Model.BillingSession](docs//modelsBillingSession.md)
  - [Model.Breakdown](docs//modelsBreakdown.md)
  - [Model.BreakdownCostPerCase](docs//modelsBreakdownCostPerCase.md)
  - [Model.BreakdownOmitted](docs//modelsBreakdownOmitted.md)
@@ -171,7 +166,6 @@ Class | Method | HTTP request | Description
  - [Model.ConversationSummary](docs//modelsConversationSummary.md)
  - [Model.CreateApiKey201Response](docs//modelsCreateApiKey201Response.md)
  - [Model.CreateApiKeyRequest](docs//modelsCreateApiKeyRequest.md)
- - [Model.CreateCheckoutRequest](docs//modelsCreateCheckoutRequest.md)
  - [Model.CreateDatasetRequest](docs//modelsCreateDatasetRequest.md)
  - [Model.CreateDatasetVersionRequest](docs//modelsCreateDatasetVersionRequest.md)
  - [Model.CreateOutputsRequest](docs//modelsCreateOutputsRequest.md)
@@ -286,7 +280,6 @@ Class | Method | HTTP request | Description
  - [Model.RepricingChange](docs//modelsRepricingChange.md)
  - [Model.RepricingListing](docs//modelsRepricingListing.md)
  - [Model.RepricingPrice](docs//modelsRepricingPrice.md)
- - [Model.RetentionAddon](docs//modelsRetentionAddon.md)
  - [Model.RetentionFloor](docs//modelsRetentionFloor.md)
  - [Model.ReviewItem](docs//modelsReviewItem.md)
  - [Model.ReviewItemOneOf](docs//modelsReviewItemOneOf.md)
@@ -324,7 +317,6 @@ Class | Method | HTTP request | Description
  - [Model.SearchTraces200Response](docs//modelsSearchTraces200Response.md)
  - [Model.SetEmailChoiceRequest](docs//modelsSetEmailChoiceRequest.md)
  - [Model.SetPromptLabelRequest](docs//modelsSetPromptLabelRequest.md)
- - [Model.SetRetentionAddonRequest](docs//modelsSetRetentionAddonRequest.md)
  - [Model.SpanView](docs//modelsSpanView.md)
  - [Model.SubmitVerdict409Response](docs//modelsSubmitVerdict409Response.md)
  - [Model.SubmitVerdict422Response](docs//modelsSubmitVerdict422Response.md)

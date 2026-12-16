@@ -15,8 +15,6 @@
 | [**completeOutputs()**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**createAcceptance()**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey()**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
-| [**createBillingPortal()**](DefaultApi.md#createbillingportal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
-| [**createCheckout()**](DefaultApi.md#createcheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**createDataset()**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion()**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**createOutputs()**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -36,7 +34,6 @@
 | [**deleteProviderKey()**](DefaultApi.md#deleteproviderkey) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key |
 | [**deleteRun()**](DefaultApi.md#deleterun) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores |
 | [**deleteTrace()**](DefaultApi.md#deletetrace) | **DELETE** /v1/traces/{traceId} | Delete one trace |
-| [**deleteWorkspace()**](DefaultApi.md#deleteworkspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only) |
 | [**finishRun()**](DefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**getCaseComparison()**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**getComparison()**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
@@ -83,7 +80,6 @@
 | [**setEmailChoice()**](DefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
 | [**setPrice()**](DefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**setPromptLabel()**](DefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
-| [**setRetentionAddon()**](DefaultApi.md#setretentionaddon) | **PUT** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only) |
 | [**skipReviewItem()**](DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**submitVerdict()**](DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**unarchiveScorer()**](DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
@@ -500,105 +496,6 @@ try {
 ### Return type
 
 [**\Formyl\Model\CreateApiKey201Response**](../Model/CreateApiKey201Response.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `createBillingPortal()`
-
-> `createBillingPortal(): \Formyl\Model\BillingSession`
-
-The workspace's Stripe-hosted billing portal (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-$client = Formyl\Client::fromEnv();
-
-try {
-    $result = $client->createBillingPortal();
-    print_r($result);
-} catch (Formyl\ApiException $e) {
-    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-    echo 'createBillingPortal: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
-}
-```
-
-`$client->createBillingPortalWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createBillingPortalAsync()` returns a Guzzle promise of the answer.
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**\Formyl\Model\BillingSession**](../Model/BillingSession.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `createCheckout()`
-
-> `createCheckout($create_checkout_request): \Formyl\Model\BillingSession`
-
-A Stripe-hosted checkout of Team for the workspace (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-$client = Formyl\Client::fromEnv();
-// Optional, by name: create_checkout_request (see Parameters).
-
-try {
-    $result = $client->createCheckout();
-    print_r($result);
-} catch (Formyl\ApiException $e) {
-    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-    echo 'createCheckout: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
-}
-```
-
-`$client->createCheckoutWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createCheckoutAsync()` returns a Guzzle promise of the answer.
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-| ------------- | ------------- | ------------- | ------------- |
-| **create_checkout_request** | [**\Formyl\Model\CreateCheckoutRequest**](../Model/CreateCheckoutRequest.md)|  | [optional] |
-
-### Return type
-
-[**\Formyl\Model\BillingSession**](../Model/BillingSession.md)
 
 ### Authorization
 
@@ -1576,54 +1473,6 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **trace_id** | **string**|  | |
 | **project** | **string**| The project&#39;s slug or id, for a caller whose key is not limited to one. | [optional] |
-
-### Return type
-
-[**\Formyl\Model\Deletion**](../Model/Deletion.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `deleteWorkspace()`
-
-> `deleteWorkspace(): \Formyl\Model\Deletion`
-
-Delete the workspace and everything in it (an owner only)
-
-An owner's session only: a member, and any API key whatever its scopes, is refused with 403 `owner_required`. From then on the workspace answers 403 `workspace_deleting` to everything but `getMe` and `getDeletion`, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the `clerk` step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no `clerk` step. A workspace with a billing account has its billing closed before its records go (the `billing` step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-$client = Formyl\Client::fromEnv();
-
-try {
-    $result = $client->deleteWorkspace();
-    print_r($result);
-} catch (Formyl\ApiException $e) {
-    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-    echo 'deleteWorkspace: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
-}
-```
-
-`$client->deleteWorkspaceWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->deleteWorkspaceAsync()` returns a Guzzle promise of the answer.
-
-### Parameters
-
-This endpoint does not need any parameter.
 
 ### Return type
 
@@ -4060,57 +3909,6 @@ try {
 ### Return type
 
 [**\Formyl\Model\PromptLabel**](../Model/PromptLabel.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `setRetentionAddon()`
-
-> `setRetentionAddon($set_retention_addon_request): \Formyl\Model\RetentionAddon`
-
-Set the workspace's longer-retention add-on (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps every trace still stored, and every later one, 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-$client = Formyl\Client::fromEnv();
-$set_retention_addon_request = new \Formyl\Model\SetRetentionAddonRequest(); // \Formyl\Model\SetRetentionAddonRequest
-
-try {
-    $result = $client->setRetentionAddon($set_retention_addon_request);
-    print_r($result);
-} catch (Formyl\ApiException $e) {
-    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-    echo 'setRetentionAddon: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
-}
-```
-
-`$client->setRetentionAddonWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->setRetentionAddonAsync()` returns a Guzzle promise of the answer.
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-| ------------- | ------------- | ------------- | ------------- |
-| **set_retention_addon_request** | [**\Formyl\Model\SetRetentionAddonRequest**](../Model/SetRetentionAddonRequest.md)|  | |
-
-### Return type
-
-[**\Formyl\Model\RetentionAddon**](../Model/RetentionAddon.md)
 
 ### Authorization
 

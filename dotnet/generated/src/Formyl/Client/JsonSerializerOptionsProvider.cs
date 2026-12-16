@@ -72,7 +72,6 @@ namespace Formyl.Client
             options.Converters.Add(new AddCasesRequestJsonConverter());
             options.Converters.Add(new ApiKeyJsonConverter());
             options.Converters.Add(new ApiKeyCreatedBySignInJsonConverter());
-            options.Converters.Add(new BillingSessionJsonConverter());
             options.Converters.Add(new BreakdownJsonConverter());
             options.Converters.Add(new BreakdownCostPerCaseJsonConverter());
             options.Converters.Add(new BreakdownOmittedJsonConverter());
@@ -96,7 +95,6 @@ namespace Formyl.Client
             options.Converters.Add(new ConversationSummaryJsonConverter());
             options.Converters.Add(new CreateApiKey201ResponseJsonConverter());
             options.Converters.Add(new CreateApiKeyRequestJsonConverter());
-            options.Converters.Add(new CreateCheckoutRequestJsonConverter());
             options.Converters.Add(new CreateDatasetRequestJsonConverter());
             options.Converters.Add(new CreateDatasetVersionRequestJsonConverter());
             options.Converters.Add(new CreateOutputsRequestJsonConverter());
@@ -218,7 +216,6 @@ namespace Formyl.Client
             options.Converters.Add(new RepricingChangeJsonConverter());
             options.Converters.Add(new RepricingListingJsonConverter());
             options.Converters.Add(new RepricingPriceJsonConverter());
-            options.Converters.Add(new RetentionAddonJsonConverter());
             options.Converters.Add(new RetentionFloorJsonConverter());
             options.Converters.Add(new ReviewItemJsonConverter());
             options.Converters.Add(new ReviewItemOneOfJsonConverter());
@@ -262,7 +259,6 @@ namespace Formyl.Client
             options.Converters.Add(new SearchTraces200ResponseJsonConverter());
             options.Converters.Add(new SetEmailChoiceRequestJsonConverter());
             options.Converters.Add(new SetPromptLabelRequestJsonConverter());
-            options.Converters.Add(new SetRetentionAddonRequestJsonConverter());
             options.Converters.Add(new SpanViewJsonConverter());
             options.Converters.Add(new SubmitVerdict409ResponseJsonConverter());
             options.Converters.Add(new SubmitVerdict422ResponseJsonConverter());

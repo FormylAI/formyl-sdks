@@ -26,7 +26,6 @@ docs/AddCasesRequest.md
 docs/ApiKey.md
 docs/ApiKeyCreatedByRole.md
 docs/ApiKeyCreatedBySignIn.md
-docs/BillingSession.md
 docs/Breakdown.md
 docs/BreakdownCostPerCase.md
 docs/BreakdownOmitted.md
@@ -55,7 +54,6 @@ docs/CompletedOutput.md
 docs/ConversationSummary.md
 docs/CreateApiKey201Response.md
 docs/CreateApiKeyRequest.md
-docs/CreateCheckoutRequest.md
 docs/CreateDatasetRequest.md
 docs/CreateDatasetVersionRequest.md
 docs/CreateOutputsRequest.md
@@ -205,7 +203,6 @@ docs/RepricingChange.md
 docs/RepricingListing.md
 docs/RepricingPrice.md
 docs/RepricingStatus.md
-docs/RetentionAddon.md
 docs/RetentionFloor.md
 docs/ReviewItem.md
 docs/ReviewItemOneOf.md
@@ -249,8 +246,6 @@ docs/ScoresRefusedError.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
-docs/SetRetentionAddonRequest.md
-docs/SetRetentionAddonRequestDays.md
 docs/SpanView.md
 docs/SpanViewDialect.md
 docs/SpanViewKind.md
@@ -317,7 +312,6 @@ lib/formyl/models/add_cases_request.rb
 lib/formyl/models/api_key.rb
 lib/formyl/models/api_key_created_by_role.rb
 lib/formyl/models/api_key_created_by_sign_in.rb
-lib/formyl/models/billing_session.rb
 lib/formyl/models/breakdown.rb
 lib/formyl/models/breakdown_cost_per_case.rb
 lib/formyl/models/breakdown_omitted.rb
@@ -346,7 +340,6 @@ lib/formyl/models/completed_output.rb
 lib/formyl/models/conversation_summary.rb
 lib/formyl/models/create_api_key201_response.rb
 lib/formyl/models/create_api_key_request.rb
-lib/formyl/models/create_checkout_request.rb
 lib/formyl/models/create_dataset_request.rb
 lib/formyl/models/create_dataset_version_request.rb
 lib/formyl/models/create_outputs_request.rb
@@ -495,7 +488,6 @@ lib/formyl/models/repricing_change.rb
 lib/formyl/models/repricing_listing.rb
 lib/formyl/models/repricing_price.rb
 lib/formyl/models/repricing_status.rb
-lib/formyl/models/retention_addon.rb
 lib/formyl/models/retention_floor.rb
 lib/formyl/models/review_item.rb
 lib/formyl/models/review_item_one_of.rb
@@ -539,8 +531,6 @@ lib/formyl/models/scores_refused_error.rb
 lib/formyl/models/search_traces200_response.rb
 lib/formyl/models/set_email_choice_request.rb
 lib/formyl/models/set_prompt_label_request.rb
-lib/formyl/models/set_retention_addon_request.rb
-lib/formyl/models/set_retention_addon_request_days.rb
 lib/formyl/models/span_view.rb
 lib/formyl/models/span_view_dialect.rb
 lib/formyl/models/span_view_kind.rb

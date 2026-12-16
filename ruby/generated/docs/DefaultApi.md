@@ -12,8 +12,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**complete_outputs**](DefaultApi.md#complete_outputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**create_acceptance**](DefaultApi.md#create_acceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**create_api_key**](DefaultApi.md#create_api_key) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
-| [**create_billing_portal**](DefaultApi.md#create_billing_portal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
-| [**create_checkout**](DefaultApi.md#create_checkout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**create_dataset**](DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**create_dataset_version**](DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**create_outputs**](DefaultApi.md#create_outputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -33,7 +31,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**delete_provider_key**](DefaultApi.md#delete_provider_key) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key |
 | [**delete_run**](DefaultApi.md#delete_run) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores |
 | [**delete_trace**](DefaultApi.md#delete_trace) | **DELETE** /v1/traces/{traceId} | Delete one trace |
-| [**delete_workspace**](DefaultApi.md#delete_workspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only) |
 | [**finish_run**](DefaultApi.md#finish_run) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**get_case_comparison**](DefaultApi.md#get_case_comparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**get_comparison**](DefaultApi.md#get_comparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
@@ -80,7 +77,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**set_email_choice**](DefaultApi.md#set_email_choice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
 | [**set_price**](DefaultApi.md#set_price) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**set_prompt_label**](DefaultApi.md#set_prompt_label) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
-| [**set_retention_addon**](DefaultApi.md#set_retention_addon) | **PUT** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only) |
 | [**skip_review_item**](DefaultApi.md#skip_review_item) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**submit_verdict**](DefaultApi.md#submit_verdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**unarchive_scorer**](DefaultApi.md#unarchive_scorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
@@ -516,109 +512,6 @@ end
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-
-## create_billing_portal
-
-> <BillingSession> create_billing_portal
-
-The workspace's Stripe-hosted billing portal (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
-
-### Examples
-
-```ruby
-require 'time'
-require 'formyl'
-
-client = Formyl.client
-
-begin
-  # The workspace's Stripe-hosted billing portal (an owner's session only)
-  result = client.create_billing_portal
-  p result
-rescue Formyl::ApiError => e
-  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-  puts "create_billing_portal: #{e.code} #{e.response_body}"
-end
-```
-
-#### The create_billing_portal_with_http_info variant
-
-`client.create_billing_portal_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
-
-> <Array(<BillingSession>, Integer, Hash)> create_billing_portal_with_http_info
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**BillingSession**](BillingSession.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-
-## create_checkout
-
-> <BillingSession> create_checkout(opts)
-
-A Stripe-hosted checkout of Team for the workspace (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
-
-### Examples
-
-```ruby
-require 'time'
-require 'formyl'
-
-client = Formyl.client
-opts = {} # Optional, by name: create_checkout_request (see Parameters).
-
-begin
-  # A Stripe-hosted checkout of Team for the workspace (an owner's session only)
-  result = client.create_checkout(opts)
-  p result
-rescue Formyl::ApiError => e
-  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-  puts "create_checkout: #{e.code} #{e.response_body}"
-end
-```
-
-#### The create_checkout_with_http_info variant
-
-`client.create_checkout_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
-
-> <Array(<BillingSession>, Integer, Hash)> create_checkout_with_http_info(opts)
-
-### Parameters
-
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **create_checkout_request** | [**CreateCheckoutRequest**](CreateCheckoutRequest.md) |  | [optional] |
-
-### Return type
-
-[**BillingSession**](BillingSession.md)
 
 ### Authorization
 
@@ -1634,56 +1527,6 @@ end
 | ---- | ---- | ----------- | ----- |
 | **trace_id** | **String** |  |  |
 | **project** | **String** | The project&#39;s slug or id, for a caller whose key is not limited to one. | [optional] |
-
-### Return type
-
-[**Deletion**](Deletion.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-
-## delete_workspace
-
-> <Deletion> delete_workspace
-
-Delete the workspace and everything in it (an owner only)
-
-An owner's session only: a member, and any API key whatever its scopes, is refused with 403 `owner_required`. From then on the workspace answers 403 `workspace_deleting` to everything but `getMe` and `getDeletion`, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the `clerk` step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no `clerk` step. A workspace with a billing account has its billing closed before its records go (the `billing` step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
-
-### Examples
-
-```ruby
-require 'time'
-require 'formyl'
-
-client = Formyl.client
-
-begin
-  # Delete the workspace and everything in it (an owner only)
-  result = client.delete_workspace
-  p result
-rescue Formyl::ApiError => e
-  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-  puts "delete_workspace: #{e.code} #{e.response_body}"
-end
-```
-
-#### The delete_workspace_with_http_info variant
-
-`client.delete_workspace_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
-
-> <Array(<Deletion>, Integer, Hash)> delete_workspace_with_http_info
-
-### Parameters
-
-This endpoint does not need any parameter.
 
 ### Return type
 
@@ -4212,59 +4055,6 @@ end
 ### Return type
 
 [**PromptLabel**](PromptLabel.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-
-## set_retention_addon
-
-> <RetentionAddon> set_retention_addon(set_retention_addon_request)
-
-Set the workspace's longer-retention add-on (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps every trace still stored, and every later one, 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
-
-### Examples
-
-```ruby
-require 'time'
-require 'formyl'
-
-client = Formyl.client
-set_retention_addon_request = Formyl::SetRetentionAddonRequest.new({days: Formyl::SetRetentionAddonRequestDays::N30}) # SetRetentionAddonRequest | 
-
-begin
-  # Set the workspace's longer-retention add-on (an owner's session only)
-  result = client.set_retention_addon(set_retention_addon_request)
-  p result
-rescue Formyl::ApiError => e
-  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
-  puts "set_retention_addon: #{e.code} #{e.response_body}"
-end
-```
-
-#### The set_retention_addon_with_http_info variant
-
-`client.set_retention_addon_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
-
-> <Array(<RetentionAddon>, Integer, Hash)> set_retention_addon_with_http_info(set_retention_addon_request)
-
-### Parameters
-
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **set_retention_addon_request** | [**SetRetentionAddonRequest**](SetRetentionAddonRequest.md) |  |  |
-
-### Return type
-
-[**RetentionAddon**](RetentionAddon.md)
 
 ### Authorization
 

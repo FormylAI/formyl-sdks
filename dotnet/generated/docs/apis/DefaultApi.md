@@ -12,8 +12,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**CompleteOutputs**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**CreateAcceptance**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**CreateApiKey**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
-| [**CreateBillingPortal**](DefaultApi.md#createbillingportal) | **POST** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only) |
-| [**CreateCheckout**](DefaultApi.md#createcheckout) | **POST** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only) |
 | [**CreateDataset**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**CreateDatasetVersion**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**CreateOutputs**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -33,7 +31,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**DeleteProviderKey**](DefaultApi.md#deleteproviderkey) | **DELETE** /v1/provider-keys/{providerKeyId} | Delete a provider key |
 | [**DeleteRun**](DefaultApi.md#deleterun) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores |
 | [**DeleteTrace**](DefaultApi.md#deletetrace) | **DELETE** /v1/traces/{traceId} | Delete one trace |
-| [**DeleteWorkspace**](DefaultApi.md#deleteworkspace) | **DELETE** /v1/workspace | Delete the workspace and everything in it (an owner only) |
 | [**FinishRun**](DefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**GetCaseComparison**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**GetComparison**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
@@ -80,7 +77,6 @@ All URIs are relative to *https://api.formyl.ai*
 | [**SetEmailChoice**](DefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
 | [**SetPrice**](DefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**SetPromptLabel**](DefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
-| [**SetRetentionAddon**](DefaultApi.md#setretentionaddon) | **PUT** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only) |
 | [**SkipReviewItem**](DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**SubmitVerdict**](DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**UnarchiveScorer**](DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
@@ -648,139 +644,6 @@ public static class CreateApiKeyExample
 | **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
-
-[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
-
-<a id="createbillingportal"></a>
-# **CreateBillingPortal**
-> Task&lt;ICreateBillingPortalApiResponse&gt; CreateBillingPortalAsync(System.Threading.CancellationToken cancellationToken = default)
-
-The workspace's Stripe-hosted billing portal (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of the workspace's billing portal at Stripe, where an owner changes the card or the billing address, sees invoices, or cancels at the period's end; Stripe sends the browser back to `/workspace/billing` on the console. A past-due workspace opens it to fix its card. Refused 409 `comp_team` for a Team at no charge, and `no_billing_account` before any checkout.
-
-### Example
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Formyl;
-using Formyl.Api;
-using Formyl.Client;
-using Formyl.Model;
-
-public static class CreateBillingPortalExample
-{
-    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
-    {
-        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
-        using FormylClient formyl = FormylClient.FromEnvironment();
-        ICreateBillingPortalApiResponse response = await formyl.CreateBillingPortalAsync(cancellationToken);
-        if (response.TryOk(out var result200))
-        {
-            Console.WriteLine(result200);
-            return;
-        }
-        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
-        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
-    }
-}
-```
-
-
-### Parameters
-This endpoint does not need any parameter.
-### Return type
-
-[**BillingSession**](../models/BillingSession.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | The billing portal&#39;s URL, at Stripe. |  -  |
-| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
-| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
-| **409** | The workspace has no billing portal: &#x60;comp_team&#x60; or &#x60;no_billing_account&#x60;. |  -  |
-| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;). |  -  |
-
-[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
-
-<a id="createcheckout"></a>
-# **CreateCheckout**
-> Task&lt;ICreateCheckoutApiResponse&gt; CreateCheckoutAsync(Option<CreateCheckoutRequest> createCheckoutRequest = default, System.Threading.CancellationToken cancellationToken = default)
-
-A Stripe-hosted checkout of Team for the workspace (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.39.0. The workspace is the session's, never one the request names. It answers the URL of a checkout of Team at Stripe, where the card is given; formyl never sees it. The first checkout makes the workspace's billing customer, with the opening owner's address for receipts; later ones reuse it. On success Stripe sends the browser to `returnPath` with `checkout=done` added, and on cancel to `returnPath`; both are `/workspace/billing` on the console unless the body names another console path. The plan changes when Stripe confirms the subscription, not when this answers. Refused 409 for a workspace that can't buy Team: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `already_subscribed` (a subscription that is active, trialing, past due, unpaid, paused or incomplete, as stored or as Stripe has it now: fix the card in the billing portal instead). Only the newest checkout of a workspace can be paid: one opened earlier is expired when another is.
-
-### Example
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Formyl;
-using Formyl.Api;
-using Formyl.Client;
-using Formyl.Model;
-
-public static class CreateCheckoutExample
-{
-    public static async Task RunAsync(Option<CreateCheckoutRequest> createCheckoutRequest = default, System.Threading.CancellationToken cancellationToken = default)
-    {
-        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
-        using FormylClient formyl = FormylClient.FromEnvironment();
-        ICreateCheckoutApiResponse response = await formyl.CreateCheckoutAsync(createCheckoutRequest, cancellationToken);
-        if (response.TryOk(out var result200))
-        {
-            Console.WriteLine(result200);
-            return;
-        }
-        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
-        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
-    }
-}
-```
-
-
-### Parameters
-
-| Name | Type | Description | Notes |
-|------|------|-------------|-------|
-| **createCheckoutRequest** | [**CreateCheckoutRequest**](../models/CreateCheckoutRequest.md) |  | [optional]  |
-
-### Return type
-
-[**BillingSession**](../models/BillingSession.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | The checkout&#39;s URL, at Stripe. |  -  |
-| **400** | The body is not an object of &#x60;returnPath&#x60; only, or &#x60;returnPath&#x60; is not a console path (&#x60;invalid_request&#x60;). |  -  |
-| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
-| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), or a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;). |  -  |
-| **409** | The workspace can&#39;t buy Team now: &#x60;not_available&#x60;, &#x60;comp_team&#x60; or &#x60;already_subscribed&#x60;. |  -  |
-| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;); or the owner&#39;s account or a setting couldn&#39;t be read for now (&#x60;unavailable&#x60;, with Retry-After). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -2091,69 +1954,6 @@ public static class DeleteTraceExample
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | The session has no active organization. |  -  |
 | **404** | No such thing in this workspace. |  -  |
-| **501** | Not built yet. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
-
-<a id="deleteworkspace"></a>
-# **DeleteWorkspace**
-> Task&lt;IDeleteWorkspaceApiResponse&gt; DeleteWorkspaceAsync(System.Threading.CancellationToken cancellationToken = default)
-
-Delete the workspace and everything in it (an owner only)
-
-An owner's session only: a member, and any API key whatever its scopes, is refused with 403 `owner_required`. From then on the workspace answers 403 `workspace_deleting` to everything but `getMe` and `getDeletion`, and ingest refuses its spans. The owner deleting it again (a lost answer, a second tab) gets 202 with the same deletion. Its Clerk organization is deleted last (the `clerk` step), after its files, hot-tier keys and records; a workspace with no Clerk organization has no `clerk` step. A workspace with a billing account has its billing closed before its records go (the `billing` step, 1.42.0): its last days billed and its subscription cancelled with a final invoice.
-
-### Example
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Formyl;
-using Formyl.Api;
-using Formyl.Client;
-using Formyl.Model;
-
-public static class DeleteWorkspaceExample
-{
-    public static async Task RunAsync(System.Threading.CancellationToken cancellationToken = default)
-    {
-        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
-        using FormylClient formyl = FormylClient.FromEnvironment();
-        IDeleteWorkspaceApiResponse response = await formyl.DeleteWorkspaceAsync(cancellationToken);
-        if (response.TryAccepted(out var result202))
-        {
-            Console.WriteLine(result202);
-            return;
-        }
-        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
-        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
-    }
-}
-```
-
-
-### Parameters
-This endpoint does not need any parameter.
-### Return type
-
-[**Deletion**](../models/Deletion.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **202** | The deletion has started. |  -  |
-| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
-| **403** | The caller is not an owner (&#x60;owner_required&#x60;), or has no workspace. |  -  |
 | **501** | Not built yet. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
@@ -5325,75 +5125,6 @@ public static class SetPromptLabelExample
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | The project has no prompt of that name (&#x60;unknown_prompt&#x60;; a prompt of another project or workspace, or deleted, alike), no such version (&#x60;unknown_version&#x60;) or no such label (&#x60;unknown_label&#x60;); or there is no such project (&#x60;unknown_project&#x60;). |  -  |
 | **422** | The label is malformed (&#x60;invalid_label&#x60;) or &#x60;latest&#x60; (&#x60;reserved_label&#x60;), or would be a 21st (&#x60;limit_labels&#x60;). |  -  |
-
-[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
-
-<a id="setretentionaddon"></a>
-# **SetRetentionAddon**
-> Task&lt;ISetRetentionAddonApiResponse&gt; SetRetentionAddonAsync(SetRetentionAddonRequest setRetentionAddonRequest, System.Threading.CancellationToken cancellationToken = default)
-
-Set the workspace's longer-retention add-on (an owner's session only)
-
-Needs the `admin` scope, and more: a signed-in owner's session only. A member, and an API key whatever its scopes, is refused 403 `owner_required`. 1.41.0. The workspace is the session's, never one the request names. A Team workspace keeps its traces 30 days; the add-on keeps every trace still stored, and every later one, 90 or 365 days, billed as an item of its Team subscription at Stripe, prorated. `days` 30 removes it. Shortening retention (removing the add-on, or 365 to 90) never deletes early what was stored before: that keeps the retention it was stored under, until that many days after the change (`retentionFloor`). Refused 409 for a workspace that can't have it: `not_available` (a workspace that is part of the early access), `comp_team` (a Team at no charge), and `addon_unavailable` (not a Team with a live subscription, or the add-on can't be bought yet). Setting what the workspace already has changes nothing. The answer's `days` is the add-on as Stripe now has it.
-
-### Example
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Formyl;
-using Formyl.Api;
-using Formyl.Client;
-using Formyl.Model;
-
-public static class SetRetentionAddonExample
-{
-    public static async Task RunAsync(SetRetentionAddonRequest setRetentionAddonRequest, System.Threading.CancellationToken cancellationToken = default)
-    {
-        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
-        using FormylClient formyl = FormylClient.FromEnvironment();
-        ISetRetentionAddonApiResponse response = await formyl.SetRetentionAddonAsync(setRetentionAddonRequest, cancellationToken);
-        if (response.TryOk(out var result200))
-        {
-            Console.WriteLine(result200);
-            return;
-        }
-        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
-        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
-    }
-}
-```
-
-
-### Parameters
-
-| Name | Type | Description | Notes |
-|------|------|-------------|-------|
-| **setRetentionAddonRequest** | [**SetRetentionAddonRequest**](../models/SetRetentionAddonRequest.md) |  |  |
-
-### Return type
-
-[**RetentionAddon**](../models/RetentionAddon.md)
-
-### Authorization
-
-[bearer](../../README.md#bearer)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | The add-on as it is now, and the workspace&#39;s retention. |  -  |
-| **400** | The body is not an object of &#x60;days&#x60; only, 30, 90 or 365 (&#x60;invalid_request&#x60;). |  -  |
-| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
-| **403** | The caller is not a signed-in owner (&#x60;owner_required&#x60;), a key lacks the &#x60;admin&#x60; scope (&#x60;forbidden_scope&#x60;), or the workspace is being deleted (&#x60;workspace_deleting&#x60;). |  -  |
-| **409** | The workspace can&#39;t have the add-on now: &#x60;not_available&#x60;, &#x60;comp_team&#x60; or &#x60;addon_unavailable&#x60;. |  -  |
-| **503** | Billing is off, or Stripe failed the call (&#x60;billing_unavailable&#x60;). |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

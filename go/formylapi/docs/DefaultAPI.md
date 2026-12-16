@@ -12,8 +12,6 @@ Method | HTTP request | Description
 [**CompleteOutputs**](DefaultAPI.md#CompleteOutputs) | **Put** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 [**CreateAcceptance**](DefaultAPI.md#CreateAcceptance) | **Post** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 [**CreateApiKey**](DefaultAPI.md#CreateApiKey) | **Post** /v1/api-keys | Make an API key; the secret is shown once
-[**CreateBillingPortal**](DefaultAPI.md#CreateBillingPortal) | **Post** /v1/workspace/billing/portal | The workspace&#39;s Stripe-hosted billing portal (an owner&#39;s session only)
-[**CreateCheckout**](DefaultAPI.md#CreateCheckout) | **Post** /v1/workspace/billing/checkout | A Stripe-hosted checkout of Team for the workspace (an owner&#39;s session only)
 [**CreateDataset**](DefaultAPI.md#CreateDataset) | **Post** /v1/datasets | Make a dataset, with version 1, an empty draft
 [**CreateDatasetVersion**](DefaultAPI.md#CreateDatasetVersion) | **Post** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
 [**CreateOutputs**](DefaultAPI.md#CreateOutputs) | **Post** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -33,7 +31,6 @@ Method | HTTP request | Description
 [**DeleteProviderKey**](DefaultAPI.md#DeleteProviderKey) | **Delete** /v1/provider-keys/{providerKeyId} | Delete a provider key
 [**DeleteRun**](DefaultAPI.md#DeleteRun) | **Delete** /v1/runs/{runId} | Delete a run, its outputs and their scores
 [**DeleteTrace**](DefaultAPI.md#DeleteTrace) | **Delete** /v1/traces/{traceId} | Delete one trace
-[**DeleteWorkspace**](DefaultAPI.md#DeleteWorkspace) | **Delete** /v1/workspace | Delete the workspace and everything in it (an owner only)
 [**FinishRun**](DefaultAPI.md#FinishRun) | **Post** /v1/runs/{runId}/finish | Finish a run, finished or failed
 [**GetCaseComparison**](DefaultAPI.md#GetCaseComparison) | **Get** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed
 [**GetComparison**](DefaultAPI.md#GetComparison) | **Get** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
@@ -80,7 +77,6 @@ Method | HTTP request | Description
 [**SetEmailChoice**](DefaultAPI.md#SetEmailChoice) | **Put** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
 [**SetPrice**](DefaultAPI.md#SetPrice) | **Put** /v1/prices | Set the workspace&#39;s own price for a model, from a date
 [**SetPromptLabel**](DefaultAPI.md#SetPromptLabel) | **Put** /v1/prompts/{name}/labels/{label} | Point a label at a version
-[**SetRetentionAddon**](DefaultAPI.md#SetRetentionAddon) | **Put** /v1/workspace/billing/retention | Set the workspace&#39;s longer-retention add-on (an owner&#39;s session only)
 [**SkipReviewItem**](DefaultAPI.md#SkipReviewItem) | **Post** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 [**SubmitVerdict**](DefaultAPI.md#SubmitVerdict) | **Post** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once
 [**UnarchiveScorer**](DefaultAPI.md#UnarchiveScorer) | **Post** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
@@ -648,133 +644,6 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## CreateBillingPortal
-
-> BillingSession CreateBillingPortal(ctx).Execute()
-
-The workspace's Stripe-hosted billing portal (an owner's session only)
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
-)
-
-func main() {
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.CreateBillingPortal(context.Background()).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateBillingPortal``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `CreateBillingPortal`: BillingSession
-	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateBillingPortal`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-This endpoint does not need any parameter.
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiCreateBillingPortalRequest struct via the builder pattern
-
-
-### Return type
-
-[**BillingSession**](BillingSession.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## CreateCheckout
-
-> BillingSession CreateCheckout(ctx).CreateCheckoutRequest(createCheckoutRequest).Execute()
-
-A Stripe-hosted checkout of Team for the workspace (an owner's session only)
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
-)
-
-func main() {
-	createCheckoutRequest := *openapiclient.NewCreateCheckoutRequest() // CreateCheckoutRequest |  (optional)
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.CreateCheckout(context.Background()).CreateCheckoutRequest(createCheckoutRequest).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateCheckout``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `CreateCheckout`: BillingSession
-	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateCheckout`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiCreateCheckoutRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **createCheckoutRequest** | [**CreateCheckoutRequest**](CreateCheckoutRequest.md) |  | 
-
-### Return type
-
-[**BillingSession**](BillingSession.md)
 
 ### Authorization
 
@@ -2073,67 +1942,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **project** | **string** | The project&#39;s slug or id, for a caller whose key is not limited to one. | 
-
-### Return type
-
-[**Deletion**](Deletion.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## DeleteWorkspace
-
-> Deletion DeleteWorkspace(ctx).Execute()
-
-Delete the workspace and everything in it (an owner only)
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
-)
-
-func main() {
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.DeleteWorkspace(context.Background()).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.DeleteWorkspace``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `DeleteWorkspace`: Deletion
-	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.DeleteWorkspace`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-This endpoint does not need any parameter.
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiDeleteWorkspaceRequest struct via the builder pattern
-
 
 ### Return type
 
@@ -5405,72 +5213,6 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PromptLabel**](PromptLabel.md)
-
-### Authorization
-
-[bearer](../README.md#bearer)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## SetRetentionAddon
-
-> RetentionAddon SetRetentionAddon(ctx).SetRetentionAddonRequest(setRetentionAddonRequest).Execute()
-
-Set the workspace's longer-retention add-on (an owner's session only)
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
-)
-
-func main() {
-	setRetentionAddonRequest := *openapiclient.NewSetRetentionAddonRequest(int64(123)) // SetRetentionAddonRequest | 
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.SetRetentionAddon(context.Background()).SetRetentionAddonRequest(setRetentionAddonRequest).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.SetRetentionAddon``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `SetRetentionAddon`: RetentionAddon
-	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.SetRetentionAddon`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiSetRetentionAddonRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **setRetentionAddonRequest** | [**SetRetentionAddonRequest**](SetRetentionAddonRequest.md) |  | 
-
-### Return type
-
-[**RetentionAddon**](RetentionAddon.md)
 
 ### Authorization
 

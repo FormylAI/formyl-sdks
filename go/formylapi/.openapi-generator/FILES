@@ -25,7 +25,6 @@ docs/AddCasesFromTracesRequest.md
 docs/AddCasesRequest.md
 docs/ApiKey.md
 docs/ApiKeyCreatedBySignIn.md
-docs/BillingSession.md
 docs/Breakdown.md
 docs/BreakdownCostPerCase.md
 docs/BreakdownOmitted.md
@@ -50,7 +49,6 @@ docs/CompletedOutput.md
 docs/ConversationSummary.md
 docs/CreateApiKey201Response.md
 docs/CreateApiKeyRequest.md
-docs/CreateCheckoutRequest.md
 docs/CreateDatasetRequest.md
 docs/CreateDatasetVersionRequest.md
 docs/CreateOutputsRequest.md
@@ -163,7 +161,6 @@ docs/Repricing.md
 docs/RepricingChange.md
 docs/RepricingListing.md
 docs/RepricingPrice.md
-docs/RetentionAddon.md
 docs/RetentionFloor.md
 docs/ReviewItem.md
 docs/ReviewItemOneOf.md
@@ -203,7 +200,6 @@ docs/ScoresRefused.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
-docs/SetRetentionAddonRequest.md
 docs/SpanView.md
 docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
@@ -246,7 +242,6 @@ model_add_cases_from_traces_request.go
 model_add_cases_request.go
 model_api_key.go
 model_api_key_created_by_sign_in.go
-model_billing_session.go
 model_breakdown.go
 model_breakdown_cost_per_case.go
 model_breakdown_omitted.go
@@ -271,7 +266,6 @@ model_completed_output.go
 model_conversation_summary.go
 model_create_api_key_201_response.go
 model_create_api_key_request.go
-model_create_checkout_request.go
 model_create_dataset_request.go
 model_create_dataset_version_request.go
 model_create_outputs_request.go
@@ -383,7 +377,6 @@ model_repricing.go
 model_repricing_change.go
 model_repricing_listing.go
 model_repricing_price.go
-model_retention_addon.go
 model_retention_floor.go
 model_review_item.go
 model_review_item_one_of.go
@@ -423,7 +416,6 @@ model_scores_refused.go
 model_search_traces_200_response.go
 model_set_email_choice_request.go
 model_set_prompt_label_request.go
-model_set_retention_addon_request.go
 model_span_view.go
 model_submit_verdict_409_response.go
 model_submit_verdict_422_response.go
