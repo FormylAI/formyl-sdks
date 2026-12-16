@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 **resubscribe** | **bool** | Past due or lapsed, and the subscription is over: a new checkout gives Team back, not a card in the billing portal. | 
 **past_due_since** | Option<**chrono::DateTime<chrono::FixedOffset>**> | When a payment first failed; present while past due or lapsed. | [optional]
 **lapses_at** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 14 days after `pastDueSince`, when an unpaid Team gets Free's limits; present with it. | [optional]
-**retention_addon_days** | Option<**i64**> | 1.41.0. A paid Team's longer-retention add-on, 90 or 365 days (`limits.retentionDays` is raised to it while Team's limits apply); null for none. Optional: absent from an older api. | [optional]
+**retention_addon_days** | Option<**i64**> | 1.41.0. A paid Team's longer-retention add-on, or a Team at no charge's longer retention (1.46.0), 90 or 365 days (`limits.retentionDays` is raised to it while Team's limits apply); null for none. Optional: absent from an older api. | [optional]
 **retention_floor** | Option<[**models::RetentionFloor**](RetentionFloor.md)> | 1.41.0. While a shortened retention's floor is in force, traces stored before `changedAt` are kept `days` days, until `until`; null otherwise. Optional: absent from an older api. | [optional]
 **days** | [**Vec<models::UsageDay>**](UsageDay.md) |  | 
 

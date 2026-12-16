@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.45.0
+API version: 1.46.0
 Contact: support@formyl.ai
 */
 
@@ -48,7 +48,7 @@ type WorkspaceUsage struct {
 	PastDueSince *time.Time `json:"pastDueSince,omitempty"`
 	// 14 days after `pastDueSince`, when an unpaid Team gets Free's limits; present with it.
 	LapsesAt *time.Time `json:"lapsesAt,omitempty"`
-	// 1.41.0. A paid Team's longer-retention add-on, 90 or 365 days (`limits.retentionDays` is raised to it while Team's limits apply); null for none. Optional: absent from an older api.
+	// 1.41.0. A paid Team's longer-retention add-on, or a Team at no charge's longer retention (1.46.0), 90 or 365 days (`limits.retentionDays` is raised to it while Team's limits apply); null for none. Optional: absent from an older api.
 	RetentionAddonDays NullableInt64 `json:"retentionAddonDays,omitempty"`
 	// 1.41.0. While a shortened retention's floor is in force, traces stored before `changedAt` are kept `days` days, until `until`; null otherwise. Optional: absent from an older api.
 	RetentionFloor NullableRetentionFloor `json:"retentionFloor,omitempty"`

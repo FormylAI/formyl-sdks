@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.45.0
+  version: 1.46.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -8705,9 +8705,10 @@ components:
           format: date-time
           type: string
         retentionAddonDays:
-          description: "1.41.0. A paid Team's longer-retention add-on, 90 or 365 days\
-            \ (`limits.retentionDays` is raised to it while Team's limits apply);\
-            \ null for none. Optional: absent from an older api."
+          description: "1.41.0. A paid Team's longer-retention add-on, or a Team at\
+            \ no charge's longer retention (1.46.0), 90 or 365 days (`limits.retentionDays`\
+            \ is raised to it while Team's limits apply); null for none. Optional:\
+            \ absent from an older api."
           format: int64
           nullable: true
           type: integer
