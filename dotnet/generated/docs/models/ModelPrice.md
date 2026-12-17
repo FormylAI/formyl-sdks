@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **Model** | **string** |  | 
 **LastSeenUs** | **long** | The latest start of a trace part that called it (UTC microseconds); null when not used. | 
 **Price** | [**Price**](Price.md) | The price a call of it would be priced by now; null when none applies. | 
+**Machines** | [**List&lt;ModelMachine&gt;**](ModelMachine.md) | (1.50.0) The workspace&#39;s live machines serving the model by the prices rule (listComputeMachines), by name: while one runs, a call of the model is priced by its time once its hour settles, not by &#x60;price&#x60; (which prices the calls outside every period). Absent when no machine serves it. | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

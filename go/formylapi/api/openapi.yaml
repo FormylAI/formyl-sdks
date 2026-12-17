@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.49.0
+  version: 1.50.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -9016,6 +9016,32 @@ components:
           effectiveFrom: 2000-01-23T04:56:07.000+00:00
           checkedAt: 2000-01-23
           sourceUrl: sourceUrl
+        machines:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          hourlyUsd: 1.4894159098541704
+          hourlyMicros: 6
+          running: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          hourlyUsd: 1.4894159098541704
+          hourlyMicros: 6
+          running: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          hourlyUsd: 1.4894159098541704
+          hourlyMicros: 6
+          running: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          hourlyUsd: 1.4894159098541704
+          hourlyMicros: 6
+          running: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          hourlyUsd: 1.4894159098541704
+          hourlyMicros: 6
+          running: true
       properties:
         provider:
           description: As the calls named it; null when they named none.
@@ -9054,6 +9080,16 @@ components:
           items:
             $ref: "#/components/schemas/Price"
           type: array
+        machines:
+          description: "(1.50.0) The workspace's live machines serving the model by\
+            \ the prices rule (listComputeMachines), by name: while one runs, a call\
+            \ of the model is priced by its time once its hour settles, not by `price`\
+            \ (which prices the calls outside every period). Absent when no machine\
+            \ serves it."
+          items:
+            $ref: "#/components/schemas/ModelMachine"
+          maxItems: 10
+          type: array
       required:
       - calls
       - lastSeenUs
@@ -9063,6 +9099,40 @@ components:
       - source
       - unpricedCalls
       - upcoming
+      type: object
+    ModelMachine:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        hourlyUsd: 1.4894159098541704
+        hourlyMicros: 6
+        running: true
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        hourlyUsd:
+          description: "The rate of its period running now, else of its latest period;\
+            \ null when it has none."
+          format: double
+          nullable: true
+          type: number
+        hourlyMicros:
+          description: The same rate in micros an hour.
+          format: int64
+          nullable: true
+          type: integer
+        running:
+          description: A period of it runs now.
+          type: boolean
+      required:
+      - hourlyMicros
+      - hourlyUsd
+      - id
+      - name
+      - running
       type: object
     Repricing:
       example:
@@ -9427,6 +9497,32 @@ components:
             effectiveFrom: 2000-01-23T04:56:07.000+00:00
             checkedAt: 2000-01-23
             sourceUrl: sourceUrl
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
         - provider: provider
           model: model
           calls: 6
@@ -9483,6 +9579,32 @@ components:
             effectiveFrom: 2000-01-23T04:56:07.000+00:00
             checkedAt: 2000-01-23
             sourceUrl: sourceUrl
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
         - provider: provider
           model: model
           calls: 6
@@ -9539,6 +9661,32 @@ components:
             effectiveFrom: 2000-01-23T04:56:07.000+00:00
             checkedAt: 2000-01-23
             sourceUrl: sourceUrl
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
         - provider: provider
           model: model
           calls: 6
@@ -9595,6 +9743,32 @@ components:
             effectiveFrom: 2000-01-23T04:56:07.000+00:00
             checkedAt: 2000-01-23
             sourceUrl: sourceUrl
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
         - provider: provider
           model: model
           calls: 6
@@ -9651,6 +9825,32 @@ components:
             effectiveFrom: 2000-01-23T04:56:07.000+00:00
             checkedAt: 2000-01-23
             sourceUrl: sourceUrl
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            hourlyUsd: 1.4894159098541704
+            hourlyMicros: 6
+            running: true
       properties:
         days:
           description: How far back the models used are read (30).
@@ -14125,6 +14325,13 @@ components:
         cutOriginalBytes: 3
         dialect: genai
         orphan: true
+        compute:
+          status: status
+          machines:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
         children:
         - null
         - null
@@ -14258,6 +14465,8 @@ components:
           description: Its parent is not among the trace's spans; it is shown at the
             root.
           type: boolean
+        compute:
+          $ref: "#/components/schemas/SpanCompute"
         children:
           items:
             $ref: "#/components/schemas/SpanView"
@@ -14293,6 +14502,64 @@ components:
       - status
       - statusMessage
       - toolName
+      type: object
+    SpanCompute:
+      description: "(1.50.0) How a machine the workspace rents by the hour prices\
+        \ the call (docs/design/2026-12-16-compute-cost.md): only on a model call\
+        \ a machine prices, absent on every other span (and on a span stored before\
+        \ formyl recorded it). Its `costMicros`, `priced` and `priceSource` say what\
+        \ they always have: a pending or too-long call is unpriced (`none`), a settled\
+        \ or wrapped one is priced by the workspace (`workspace`, no version)."
+      example:
+        status: status
+        machines:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+      properties:
+        status:
+          description: "A plain string, not an enum, so that it can gain values: an\
+            \ SDK that refuses an unknown enum value would break on a new one. Its\
+            \ values now: `pending`: its hour is not settled yet, so it has no cost\
+            \ yet (never an estimate); its hour settles about 2 h 25 min after the\
+            \ hour ends. `settled`: its cost is its share of the machine's running\
+            \ cost, split equally among the calls in flight each moment. `wrapped`:\
+            \ cost 0, as the same request is charged on another span of it (the model\
+            \ call inside it, or the reported cost around it). `too_long`: a call\
+            \ over an hour on a machine, left unpriced (its time is the machine's\
+            \ own line). More values may come: read one you don't know by the span's\
+            \ `priced` and `costMicros`. A value this version of formyl does not know\
+            \ is left out of the answer with the whole `compute`."
+          type: string
+        machines:
+          description: "The live machines whose time prices it: those serving its\
+            \ model by the prices rule, and those sharing a pool with them, with a\
+            \ period overlapping the call; the machines serving its model first, then\
+            \ by name. Empty when none does now (a machine deleted or a period changed\
+            \ since, whose calls are settled again) or when formyl could not read\
+            \ them for this answer."
+          items:
+            $ref: "#/components/schemas/SpanMachine"
+          type: array
+      required:
+      - machines
+      - status
+      type: object
+    SpanMachine:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+      properties:
+        id:
+          description: The machine (listComputeMachines).
+          format: uuid
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
       type: object
     ConversationSummary:
       example:
@@ -15500,6 +15767,13 @@ components:
           cutOriginalBytes: 3
           dialect: genai
           orphan: true
+          compute:
+            status: status
+            machines:
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
           children:
           - null
           - null
@@ -15538,6 +15812,13 @@ components:
           cutOriginalBytes: 3
           dialect: genai
           orphan: true
+          compute:
+            status: status
+            machines:
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
           children:
           - null
           - null

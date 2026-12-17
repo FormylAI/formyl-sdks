@@ -129,6 +129,7 @@ docs/MeSignIn.md
 docs/MeWorkspace.md
 docs/MetricComparison.md
 docs/ModelBreakdown.md
+docs/ModelMachine.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
@@ -230,6 +231,8 @@ docs/ScoresRefused.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
+docs/SpanCompute.md
+docs/SpanMachine.md
 docs/SpanView.md
 docs/SubmitVerdict409Response.md
 docs/SubmitVerdict422Response.md
@@ -384,6 +387,7 @@ src/models/me_workspace.rs
 src/models/metric_comparison.rs
 src/models/mod.rs
 src/models/model_breakdown.rs
+src/models/model_machine.rs
 src/models/model_price.rs
 src/models/model_totals.rs
 src/models/model_usage.rs
@@ -485,6 +489,8 @@ src/models/scores_refused.rs
 src/models/search_traces_200_response.rs
 src/models/set_email_choice_request.rs
 src/models/set_prompt_label_request.rs
+src/models/span_compute.rs
+src/models/span_machine.rs
 src/models/span_view.rs
 src/models/submit_verdict_409_response.rs
 src/models/submit_verdict_422_response.rs

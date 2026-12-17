@@ -15,6 +15,7 @@
 |**source** | **PriceSource** |  |  |
 |**price** | [**Price**](Price.md) | The price a call of it would be priced by now; null when none applies. |  |
 |**upcoming** | [**List&lt;Price&gt;**](Price.md) | The workspace&#39;s own versions set for a later date that will price a call of the model, each from its &#x60;effectiveFrom&#x60;, soonest first. |  |
+|**machines** | [**List&lt;ModelMachine&gt;**](ModelMachine.md) | (1.50.0) The workspace&#39;s live machines serving the model by the prices rule (listComputeMachines), by name: while one runs, a call of the model is priced by its time once its hour settles, not by &#x60;price&#x60; (which prices the calls outside every period). Absent when no machine serves it. |  [optional] |
 
 
 

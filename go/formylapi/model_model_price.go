@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.49.0
+API version: 1.50.0
 Contact: support@formyl.ai
 */
 
@@ -35,6 +35,8 @@ type ModelPrice struct {
 	Price NullablePrice `json:"price"`
 	// The workspace's own versions set for a later date that will price a call of the model, each from its `effectiveFrom`, soonest first.
 	Upcoming []Price `json:"upcoming"`
+	// (1.50.0) The workspace's live machines serving the model by the prices rule (listComputeMachines), by name: while one runs, a call of the model is priced by its time once its hour settles, not by `price` (which prices the calls outside every period). Absent when no machine serves it.
+	Machines []ModelMachine `json:"machines,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -265,6 +267,38 @@ func (o *ModelPrice) SetUpcoming(v []Price) {
 	o.Upcoming = v
 }
 
+// GetMachines returns the Machines field value if set, zero value otherwise.
+func (o *ModelPrice) GetMachines() []ModelMachine {
+	if o == nil || IsNil(o.Machines) {
+		var ret []ModelMachine
+		return ret
+	}
+	return o.Machines
+}
+
+// GetMachinesOk returns a tuple with the Machines field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelPrice) GetMachinesOk() ([]ModelMachine, bool) {
+	if o == nil || IsNil(o.Machines) {
+		return nil, false
+	}
+	return o.Machines, true
+}
+
+// HasMachines returns a boolean if a field has been set.
+func (o *ModelPrice) HasMachines() bool {
+	if o != nil && !IsNil(o.Machines) {
+		return true
+	}
+
+	return false
+}
+
+// SetMachines gets a reference to the given []ModelMachine and assigns it to the Machines field.
+func (o *ModelPrice) SetMachines(v []ModelMachine) {
+	o.Machines = v
+}
+
 func (o ModelPrice) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -283,6 +317,9 @@ func (o ModelPrice) ToMap() (map[string]interface{}, error) {
 	toSerialize["source"] = o.Source
 	toSerialize["price"] = o.Price.Get()
 	toSerialize["upcoming"] = o.Upcoming
+	if !IsNil(o.Machines) {
+		toSerialize["machines"] = o.Machines
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -341,6 +378,7 @@ func (o *ModelPrice) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "source")
 		delete(additionalProperties, "price")
 		delete(additionalProperties, "upcoming")
+		delete(additionalProperties, "machines")
 		o.AdditionalProperties = additionalProperties
 	}
 

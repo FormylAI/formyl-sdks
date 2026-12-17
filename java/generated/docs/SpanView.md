@@ -38,6 +38,7 @@
 |**cutOriginalBytes** | **Long** |  |  |
 |**dialect** | [**DialectEnum**](#DialectEnum) |  |  |
 |**orphan** | **Boolean** | Its parent is not among the trace&#39;s spans; it is shown at the root. |  |
+|**compute** | [**SpanCompute**](SpanCompute.md) |  |  [optional] |
 |**children** | [**List&lt;SpanView&gt;**](SpanView.md) |  |  |
 
 

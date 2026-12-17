@@ -129,6 +129,7 @@ docs/models/MeSignIn.md
 docs/models/MeWorkspace.md
 docs/models/MetricComparison.md
 docs/models/ModelBreakdown.md
+docs/models/ModelMachine.md
 docs/models/ModelPrice.md
 docs/models/ModelTotals.md
 docs/models/ModelUsage.md
@@ -230,6 +231,8 @@ docs/models/ScoresRefused.md
 docs/models/SearchTraces200Response.md
 docs/models/SetEmailChoiceRequest.md
 docs/models/SetPromptLabelRequest.md
+docs/models/SpanCompute.md
+docs/models/SpanMachine.md
 docs/models/SpanView.md
 docs/models/SubmitVerdict409Response.md
 docs/models/SubmitVerdict422Response.md
@@ -398,6 +401,7 @@ src/Formyl/Model/MeSignIn.cs
 src/Formyl/Model/MeWorkspace.cs
 src/Formyl/Model/MetricComparison.cs
 src/Formyl/Model/ModelBreakdown.cs
+src/Formyl/Model/ModelMachine.cs
 src/Formyl/Model/ModelPrice.cs
 src/Formyl/Model/ModelTotals.cs
 src/Formyl/Model/ModelUsage.cs
@@ -499,6 +503,8 @@ src/Formyl/Model/ScoresRefused.cs
 src/Formyl/Model/SearchTraces200Response.cs
 src/Formyl/Model/SetEmailChoiceRequest.cs
 src/Formyl/Model/SetPromptLabelRequest.cs
+src/Formyl/Model/SpanCompute.cs
+src/Formyl/Model/SpanMachine.cs
 src/Formyl/Model/SpanView.cs
 src/Formyl/Model/SubmitVerdict409Response.cs
 src/Formyl/Model/SubmitVerdict422Response.cs

@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **Source** | [**PriceSource**](PriceSource.md) |  | 
 **Price** | [**NullablePrice**](Price.md) | The price a call of it would be priced by now; null when none applies. | 
 **Upcoming** | [**[]Price**](Price.md) | The workspace&#39;s own versions set for a later date that will price a call of the model, each from its &#x60;effectiveFrom&#x60;, soonest first. | 
+**Machines** | Pointer to [**[]ModelMachine**](ModelMachine.md) | (1.50.0) The workspace&#39;s live machines serving the model by the prices rule (listComputeMachines), by name: while one runs, a call of the model is priced by its time once its hour settles, not by &#x60;price&#x60; (which prices the calls outside every period). Absent when no machine serves it. | [optional] 
 
 ## Methods
 
@@ -231,6 +232,31 @@ and a boolean to check if the value has been set.
 
 SetUpcoming sets Upcoming field to given value.
 
+
+### GetMachines
+
+`func (o *ModelPrice) GetMachines() []ModelMachine`
+
+GetMachines returns the Machines field if non-nil, zero value otherwise.
+
+### GetMachinesOk
+
+`func (o *ModelPrice) GetMachinesOk() (*[]ModelMachine, bool)`
+
+GetMachinesOk returns a tuple with the Machines field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMachines
+
+`func (o *ModelPrice) SetMachines(v []ModelMachine)`
+
+SetMachines sets Machines field to given value.
+
+### HasMachines
+
+`func (o *ModelPrice) HasMachines() bool`
+
+HasMachines returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

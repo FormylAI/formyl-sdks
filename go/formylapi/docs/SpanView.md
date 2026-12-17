@@ -35,6 +35,7 @@ Name | Type | Description | Notes
 **CutOriginalBytes** | **NullableInt64** |  | 
 **Dialect** | **string** |  | 
 **Orphan** | **bool** | Its parent is not among the trace&#39;s spans; it is shown at the root. | 
+**Compute** | Pointer to [**SpanCompute**](SpanCompute.md) |  | [optional] 
 **Children** | [**[]SpanView**](SpanView.md) |  | 
 
 ## Methods
@@ -855,6 +856,31 @@ and a boolean to check if the value has been set.
 
 SetOrphan sets Orphan field to given value.
 
+
+### GetCompute
+
+`func (o *SpanView) GetCompute() SpanCompute`
+
+GetCompute returns the Compute field if non-nil, zero value otherwise.
+
+### GetComputeOk
+
+`func (o *SpanView) GetComputeOk() (*SpanCompute, bool)`
+
+GetComputeOk returns a tuple with the Compute field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCompute
+
+`func (o *SpanView) SetCompute(v SpanCompute)`
+
+SetCompute sets Compute field to given value.
+
+### HasCompute
+
+`func (o *SpanView) HasCompute() bool`
+
+HasCompute returns a boolean if a field has been set.
 
 ### GetChildren
 

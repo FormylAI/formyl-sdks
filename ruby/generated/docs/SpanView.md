@@ -35,5 +35,6 @@
 | **cut_original_bytes** | **Integer** |  |  |
 | **dialect** | [**SpanViewDialect**](SpanViewDialect.md) |  |  |
 | **orphan** | **Boolean** | Its parent is not among the trace&#39;s spans; it is shown at the root. |  |
+| **compute** | [**SpanCompute**](SpanCompute.md) |  | [optional] |
 | **children** | [**Array&lt;SpanView&gt;**](SpanView.md) |  |  |
 

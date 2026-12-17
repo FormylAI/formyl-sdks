@@ -154,6 +154,7 @@ docs/MetricComparison.md
 docs/MetricComparisonDirection.md
 docs/ModelBreakdown.md
 docs/ModelCase.md
+docs/ModelMachine.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
@@ -282,6 +283,8 @@ docs/ScoresRefusedError.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
+docs/SpanCompute.md
+docs/SpanMachine.md
 docs/SpanView.md
 docs/SpanViewDialect.md
 docs/SpanViewKind.md
@@ -475,6 +478,7 @@ lib/formyl/models/metric_comparison.rb
 lib/formyl/models/metric_comparison_direction.rb
 lib/formyl/models/model_breakdown.rb
 lib/formyl/models/model_case.rb
+lib/formyl/models/model_machine.rb
 lib/formyl/models/model_price.rb
 lib/formyl/models/model_totals.rb
 lib/formyl/models/model_usage.rb
@@ -603,6 +607,8 @@ lib/formyl/models/scores_refused_error.rb
 lib/formyl/models/search_traces200_response.rb
 lib/formyl/models/set_email_choice_request.rb
 lib/formyl/models/set_prompt_label_request.rb
+lib/formyl/models/span_compute.rb
+lib/formyl/models/span_machine.rb
 lib/formyl/models/span_view.rb
 lib/formyl/models/span_view_dialect.rb
 lib/formyl/models/span_view_kind.rb

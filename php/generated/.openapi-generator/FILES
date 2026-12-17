@@ -129,6 +129,7 @@ docs/Model/MeWorkspace.md
 docs/Model/MetricComparison.md
 docs/Model/ModelBreakdown.md
 docs/Model/ModelCase.md
+docs/Model/ModelMachine.md
 docs/Model/ModelPrice.md
 docs/Model/ModelTotals.md
 docs/Model/ModelUsage.md
@@ -228,6 +229,8 @@ docs/Model/ScoresRefused.md
 docs/Model/SearchTraces200Response.md
 docs/Model/SetEmailChoiceRequest.md
 docs/Model/SetPromptLabelRequest.md
+docs/Model/SpanCompute.md
+docs/Model/SpanMachine.md
 docs/Model/SpanView.md
 docs/Model/SubmitVerdict409Response.md
 docs/Model/SubmitVerdict422Response.md
@@ -383,6 +386,7 @@ lib/Model/MetricComparison.php
 lib/Model/ModelBreakdown.php
 lib/Model/ModelCase.php
 lib/Model/ModelInterface.php
+lib/Model/ModelMachine.php
 lib/Model/ModelPrice.php
 lib/Model/ModelTotals.php
 lib/Model/ModelUsage.php
@@ -482,6 +486,8 @@ lib/Model/ScoresRefused.php
 lib/Model/SearchTraces200Response.php
 lib/Model/SetEmailChoiceRequest.php
 lib/Model/SetPromptLabelRequest.php
+lib/Model/SpanCompute.php
+lib/Model/SpanMachine.php
 lib/Model/SpanView.php
 lib/Model/SubmitVerdict409Response.php
 lib/Model/SubmitVerdict422Response.php

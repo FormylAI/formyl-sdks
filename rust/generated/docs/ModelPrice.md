@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **source** | [**models::PriceSource**](PriceSource.md) |  | 
 **price** | Option<[**models::Price**](Price.md)> | The price a call of it would be priced by now; null when none applies. | 
 **upcoming** | [**Vec<models::Price>**](Price.md) | The workspace's own versions set for a later date that will price a call of the model, each from its `effectiveFrom`, soonest first. | 
+**machines** | Option<[**Vec<models::ModelMachine>**](ModelMachine.md)> | (1.50.0) The workspace's live machines serving the model by the prices rule (listComputeMachines), by name: while one runs, a call of the model is priced by its time once its hour settles, not by `price` (which prices the calls outside every period). Absent when no machine serves it. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

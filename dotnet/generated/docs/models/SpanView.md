@@ -36,6 +36,7 @@ Name | Type | Description | Notes
 **FormylCaseKey** | **string** |  | 
 **PromptVersionId** | **string** | 1.24.0. The prompt version the span names: its attribute &#x60;formyl.prompt_version&#x60;, else its resource&#39;s, when that is a UUID (lower case); else null. Never checked against api: the version may since have been deleted. | 
 **CutOriginalBytes** | **long** |  | 
+**Compute** | [**SpanCompute**](SpanCompute.md) |  | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

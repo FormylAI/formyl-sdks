@@ -35,6 +35,7 @@ Name | Type | Description | Notes
 **cut_original_bytes** | **int** |  |
 **dialect** | **string** |  |
 **orphan** | **bool** | Its parent is not among the trace&#39;s spans; it is shown at the root. |
+**compute** | [**\Formyl\Model\SpanCompute**](SpanCompute.md) |  | [optional]
 **children** | [**\Formyl\Model\SpanView[]**](SpanView.md) |  |
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

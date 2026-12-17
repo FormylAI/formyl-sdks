@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.49.0
+API version: 1.50.0
 Contact: support@formyl.ai
 */
 
@@ -58,6 +58,7 @@ type SpanView struct {
 	Dialect string `json:"dialect"`
 	// Its parent is not among the trace's spans; it is shown at the root.
 	Orphan bool `json:"orphan"`
+	Compute *SpanCompute `json:"compute,omitempty"`
 	Children []SpanView `json:"children"`
 	AdditionalProperties map[string]interface{}
 }
@@ -921,6 +922,38 @@ func (o *SpanView) SetOrphan(v bool) {
 	o.Orphan = v
 }
 
+// GetCompute returns the Compute field value if set, zero value otherwise.
+func (o *SpanView) GetCompute() SpanCompute {
+	if o == nil || IsNil(o.Compute) {
+		var ret SpanCompute
+		return ret
+	}
+	return *o.Compute
+}
+
+// GetComputeOk returns a tuple with the Compute field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SpanView) GetComputeOk() (*SpanCompute, bool) {
+	if o == nil || IsNil(o.Compute) {
+		return nil, false
+	}
+	return o.Compute, true
+}
+
+// HasCompute returns a boolean if a field has been set.
+func (o *SpanView) HasCompute() bool {
+	if o != nil && !IsNil(o.Compute) {
+		return true
+	}
+
+	return false
+}
+
+// SetCompute gets a reference to the given SpanCompute and assigns it to the Compute field.
+func (o *SpanView) SetCompute(v SpanCompute) {
+	o.Compute = &v
+}
+
 // GetChildren returns the Children field value
 func (o *SpanView) GetChildren() []SpanView {
 	if o == nil {
@@ -990,6 +1023,9 @@ func (o SpanView) ToMap() (map[string]interface{}, error) {
 	toSerialize["cutOriginalBytes"] = o.CutOriginalBytes.Get()
 	toSerialize["dialect"] = o.Dialect
 	toSerialize["orphan"] = o.Orphan
+	if !IsNil(o.Compute) {
+		toSerialize["compute"] = o.Compute
+	}
 	toSerialize["children"] = o.Children
 
 	for key, value := range o.AdditionalProperties {
@@ -1094,6 +1130,7 @@ func (o *SpanView) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "cutOriginalBytes")
 		delete(additionalProperties, "dialect")
 		delete(additionalProperties, "orphan")
+		delete(additionalProperties, "compute")
 		delete(additionalProperties, "children")
 		o.AdditionalProperties = additionalProperties
 	}

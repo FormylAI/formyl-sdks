@@ -35,6 +35,7 @@ Name | Type | Description | Notes
 **cut_original_bytes** | Option<**i64**> |  | 
 **dialect** | **Dialect** |  (enum: genai, vercel, openinference, openllmetry, otel) | 
 **orphan** | **bool** | Its parent is not among the trace's spans; it is shown at the root. | 
+**compute** | Option<[**models::SpanCompute**](SpanCompute.md)> |  | [optional]
 **children** | [**Vec<models::SpanView>**](SpanView.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
