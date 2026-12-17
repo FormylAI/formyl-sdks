@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.47.0
+  version: 1.48.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -81,10 +81,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -200,10 +201,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -267,10 +269,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -318,10 +321,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -387,10 +391,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -444,10 +449,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -495,10 +501,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -579,10 +586,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -683,10 +691,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -926,10 +935,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1109,10 +1119,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1239,10 +1250,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1358,10 +1370,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1483,10 +1496,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1571,10 +1585,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1637,10 +1652,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1704,10 +1720,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1771,10 +1788,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1848,10 +1866,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -1950,10 +1969,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2042,10 +2062,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2183,10 +2204,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2306,10 +2328,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2423,10 +2446,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2504,10 +2528,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2597,10 +2622,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2658,10 +2684,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2784,10 +2811,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2856,10 +2884,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -2941,10 +2970,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3001,10 +3031,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3079,10 +3110,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3172,10 +3204,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3251,10 +3284,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3372,10 +3406,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3519,10 +3554,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3633,10 +3669,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3771,10 +3808,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -3877,10 +3915,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4025,10 +4064,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4186,10 +4226,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4336,10 +4377,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4423,10 +4465,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4501,10 +4544,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4602,10 +4646,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4692,10 +4737,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4770,10 +4816,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4834,10 +4881,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4902,10 +4950,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -4998,10 +5047,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5084,10 +5134,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5174,10 +5225,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5256,10 +5308,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5363,10 +5416,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5451,10 +5505,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5512,10 +5567,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5573,10 +5629,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5593,6 +5650,805 @@ paths:
           description: "The workspace sent 100 reports in the last day (`too_many_reports`,\
             \ with `limit`)."
       summary: "Tell formyl a built-in price is wrong, or missing"
+  /v1/compute/machines:
+    get:
+      description: "Needs the `read` scope (1.48.0). The workspace's live machines,\
+        \ by name: a machine a team rents by the hour to serve its own models, the\
+        \ models it serves (`{provider, model}`, matched to calls as a workspace price\
+        \ is: the model as sent, an alias, or the model without a trailing date suffix)\
+        \ and when it ran, each running period with its hourly rate. Each carries\
+        \ its last 100 periods, newest first (`morePeriods` when it has more: listComputePeriods\
+        \ pages them). A key limited to a project may read it, as listPrices (machines\
+        \ are the workspace's). A machine's calls are not priced by it yet: a later\
+        \ version shares its hourly cost among the calls in flight on it, once each\
+        \ hour has closed."
+      operationId: listComputeMachines
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listComputeMachines_200_response"
+          description: The machines.
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+      summary: "The workspace's machines rented by the hour, each with its models\
+        \ and latest periods"
+    post:
+      description: "Owners only: a signed-in owner, or an `admin` key of the whole\
+        \ workspace that an owner made, while its maker is still an owner, as setPrice\
+        \ (403 `owner_required`, `key_creator_not_owner`, `forbidden_scope`, or `forbidden_project`\
+        \ for a key limited to a project) (1.48.0). A name is unique among the workspace's\
+        \ machines (409 `name_taken`). A workspace has at most 50 machines (422 `too_many_machines`),\
+        \ a machine serves 1 to 20 models, and a model is served by at most 10 machines,\
+        \ counting each whose models claim its calls by the prices rule (422 `too_many_machines_for_model`,\
+        \ naming it). A period starts no earlier than the workspace's retained data\
+        \ and no later than a day from now (422 `period_out_of_range`, with `earliest`\
+        \ and `latest`), and ends after it starts (422 `invalid_period`); without\
+        \ `to` it is running now. 201 with the machine and the times whose calls are\
+        \ settled again (`resettles`): its period's, and when it joins a pool (machines\
+        \ whose models claim one call share their cost), every period of the pool's\
+        \ machines; null when neither."
+      operationId: createComputeMachine
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComputeMachineInput"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputeMachineChange"
+          description: "The machine, as made."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "409":
+          content:
+            application/json:
+              example:
+                error: name_taken
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Another of the workspace's machines has the name (`name_taken`),\
+            \ or the period would overlap another of the machine's (`period_overlap`,\
+            \ naming it in `periodId`)."
+        "422":
+          content:
+            application/json:
+              example:
+                error: too_many_machines
+                limit: 50
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Over a cap, with `limit`: the workspace's machines (`too_many_machines`,\
+            \ 50), a machine's periods (`too_many_periods`, 2,000), or the machines\
+            \ serving one model (`too_many_machines_for_model`, 10, naming `provider`\
+            \ and `model`); a period that starts before the workspace's retained data\
+            \ or more than a day from now (`period_out_of_range`, with `earliest`\
+            \ and `latest`), or ends before it starts (`invalid_period`)."
+      summary: "Add a machine the workspace rents by the hour, with its first running\
+        \ period"
+  /v1/compute/machines/{machineId}:
+    delete:
+      description: "Owners only, as createComputeMachine (1.48.0). The machine and\
+        \ its periods stop applying, and the calls of every period of every machine\
+        \ in its pool are settled again (the pool may split without it; `resettles`,\
+        \ null when they had none). Its settled hours stay in getComputeUsage. 404\
+        \ for a machine that isn't one of the workspace's live machines."
+      operationId: deleteComputeMachine
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputeResettled"
+          description: Deleted.
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: Delete a machine; its periods stop applying
+    patch:
+      description: "Owners only, as createComputeMachine (1.48.0). `models`, when\
+        \ given, replaces the list. A change of models settles again the calls of\
+        \ every period of every machine in its pool before the change and after it\
+        \ (the pools it leaves and joins split their cost anew; `resettles`); a new\
+        \ name alone changes no cost (`resettles` null). 404 for a machine that isn't\
+        \ one of the workspace's live machines."
+      operationId: updateComputeMachine
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComputeMachineUpdate"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputeMachineChange"
+          description: "The machine, as changed."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+        "409":
+          content:
+            application/json:
+              example:
+                error: name_taken
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Another of the workspace's machines has the name (`name_taken`),\
+            \ or the period would overlap another of the machine's (`period_overlap`,\
+            \ naming it in `periodId`)."
+        "422":
+          content:
+            application/json:
+              example:
+                error: too_many_machines
+                limit: 50
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Over a cap, with `limit`: the workspace's machines (`too_many_machines`,\
+            \ 50), a machine's periods (`too_many_periods`, 2,000), or the machines\
+            \ serving one model (`too_many_machines_for_model`, 10, naming `provider`\
+            \ and `model`); a period that starts before the workspace's retained data\
+            \ or more than a day from now (`period_out_of_range`, with `earliest`\
+            \ and `latest`), or ends before it starts (`invalid_period`)."
+      summary: "Rename a machine, or change the models it serves"
+  /v1/compute/machines/{machineId}/periods:
+    get:
+      description: "Needs the `read` scope (1.48.0). Every period of one of the workspace's\
+        \ live machines, newest first (by `from`), `limit` a page; follow `nextCursor`\
+        \ until it is null. 404 for a machine that isn't one of the workspace's live\
+        \ machines."
+      operationId: listComputePeriods
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          format: int64
+          maximum: 200
+          minimum: 1
+          type: integer
+        style: form
+      - description: The previous page's nextCursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listComputePeriods_200_response"
+          description: A page of the periods.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: "A machine's running periods, newest first"
+    post:
+      description: "Owners only, as createComputeMachine (1.48.0). A machine's periods\
+        \ never overlap (409 `period_overlap`, naming the period it would overlap);\
+        \ a machine has at most 2,000 (422 `too_many_periods`). The bounds as createComputeMachine's\
+        \ period. A new rate is a new period: end the running one (updateComputePeriod's\
+        \ `to`) and add one from then. 201 with the period and the times whose calls\
+        \ are settled again (`resettles`)."
+      operationId: addComputePeriod
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComputePeriodInput"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputePeriodChange"
+          description: "The period, as added."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+        "409":
+          content:
+            application/json:
+              example:
+                error: name_taken
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Another of the workspace's machines has the name (`name_taken`),\
+            \ or the period would overlap another of the machine's (`period_overlap`,\
+            \ naming it in `periodId`)."
+        "422":
+          content:
+            application/json:
+              example:
+                error: too_many_machines
+                limit: 50
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Over a cap, with `limit`: the workspace's machines (`too_many_machines`,\
+            \ 50), a machine's periods (`too_many_periods`, 2,000), or the machines\
+            \ serving one model (`too_many_machines_for_model`, 10, naming `provider`\
+            \ and `model`); a period that starts before the workspace's retained data\
+            \ or more than a day from now (`period_out_of_range`, with `earliest`\
+            \ and `latest`), or ends before it starts (`invalid_period`)."
+      summary: "Add a time a machine ran, or runs from now, with its hourly rate"
+  /v1/compute/machines/{machineId}/periods/{periodId}:
+    delete:
+      description: "Owners only, as createComputeMachine (1.48.0). The period stops\
+        \ applying, and its calls are settled again (`resettles`). 404 as updateComputePeriod."
+      operationId: deleteComputePeriod
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: periodId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputeResettled"
+          description: Deleted.
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: Delete a period; its calls are priced as if the machine hadn't run
+        then
+    patch:
+      description: "Owners only, as createComputeMachine (1.48.0). Each field given\
+        \ replaces the period's; `to` null is running now. A new `from` is held to\
+        \ the bounds of a new period's; the period still may not overlap another (409\
+        \ `period_overlap`). The calls of the old range and the new are settled again\
+        \ (`resettles`; null when nothing changed). 404 for a period that isn't one\
+        \ of the machine's, or a machine that isn't one of the workspace's live machines."
+      operationId: updateComputePeriod
+      parameters:
+      - description: A machine of the workspace (listComputeMachines).
+        explode: false
+        in: path
+        name: machineId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: periodId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComputePeriodUpdate"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputePeriodChange"
+          description: "The period, as changed."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+        "409":
+          content:
+            application/json:
+              example:
+                error: name_taken
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Another of the workspace's machines has the name (`name_taken`),\
+            \ or the period would overlap another of the machine's (`period_overlap`,\
+            \ naming it in `periodId`)."
+        "422":
+          content:
+            application/json:
+              example:
+                error: too_many_machines
+                limit: 50
+              schema:
+                $ref: "#/components/schemas/ComputeRefusal"
+          description: "Over a cap, with `limit`: the workspace's machines (`too_many_machines`,\
+            \ 50), a machine's periods (`too_many_periods`, 2,000), or the machines\
+            \ serving one model (`too_many_machines_for_model`, 10, naming `provider`\
+            \ and `model`); a period that starts before the workspace's retained data\
+            \ or more than a day from now (`period_out_of_range`, with `earliest`\
+            \ and `latest`), or ends before it starts (`invalid_period`)."
+      summary: "Change a period's start, end or rate; a machine stopped now is its\
+        \ period's `to` set to now"
+  /v1/compute/usage:
+    get:
+      description: "Needs the `read` scope (1.48.0). From the hours settled (each\
+        \ machine's hour is settled once the hour after it has closed), per machine\
+        \ per day (UTC): its running cost, and how it went (shared into calls, reported\
+        \ by calls that sent their own cost, of calls longer than an hour that stay\
+        \ unpriced, and idle: running is their sum exactly), and the calls settled,\
+        \ too long, and of its models outside every period. Each machine's totals,\
+        \ and each pool's: machines whose models can claim one call by the prices\
+        \ rule (the exact model, an alias, or the name without its date suffix, as\
+        \ listPrices matches, so `qwen` and `qwen-2026-01-01` are one pool), directly\
+        \ or through another, share their cost over the calls of every model they\
+        \ serve. `settledThrough` is the end of the workspace's latest settled hour,\
+        \ or null: how far settling has reached, not that every hour before it is\
+        \ settled as things now stand, since hours a change queued to settle again\
+        \ (`resettles`) keep their earlier figures until they are. The workspace's\
+        \ live machines are listed, and a deleted one with hours in the days; `days`\
+        \ holds the days with settled hours. `callsPending` is null until formyl counts\
+        \ it. `from` and `to` are days, both included, at most 90 (400 `range_too_long`);\
+        \ by default the 7 days to today. A key limited to a project may read it,\
+        \ as listPrices."
+      operationId: getComputeUsage
+      parameters:
+      - explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputeUsage"
+          description: "The settled hours, by machine and day."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+      summary: "The workspace's machines' settled cost by day, idle time apart"
   /v1/provider-keys:
     get:
       description: "Needs the `read` scope; any member, and any key, a key limited\
@@ -5631,10 +6487,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5708,10 +6565,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5794,10 +6652,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5864,10 +6723,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -5939,10 +6799,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6008,10 +6869,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6100,10 +6962,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6185,10 +7048,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6340,10 +7204,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6444,10 +7309,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6547,10 +7413,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6657,10 +7524,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6772,10 +7640,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6862,10 +7731,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -6966,10 +7836,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -7048,10 +7919,11 @@ paths:
             \ an API key limited to one project names another project (`forbidden_project`);\
             \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
             \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-            \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-            \ take a signed-in owner or an `admin` key an owner made); or the caller\
-            \ is an API key where the operation is a person's (`person_required`:\
-            \ nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
             \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
             \ to the console refuse it (`person_required`, or `session_required`:\
             \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
@@ -7252,6 +8124,16 @@ components:
         minimum: 1
         type: integer
       style: form
+    machineId:
+      description: A machine of the workspace (listComputeMachines).
+      explode: false
+      in: path
+      name: machineId
+      required: true
+      schema:
+        format: uuid
+        type: string
+      style: simple
     cursor:
       description: The previous page's nextCursor.
       explode: true
@@ -7325,15 +8207,16 @@ components:
         \ key limited to one project names another project (`forbidden_project`);\
         \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
         \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
-        \ archiveScorer, unarchiveScorer, createProviderKey and deleteProviderKey\
-        \ take a signed-in owner or an `admin` key an owner made); or the caller is\
-        \ an API key where the operation is a person's (`person_required`: nextReviewItem,\
-        \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0:\
-        \ a CLI sign-in is a person, but these and the operations kept to the console\
-        \ refuse it (`person_required`, or `session_required`: deleteProject, the\
-        \ device codes' lookup, approval and denial, listCliSignIns, createApiKey\
-        \ asking for `admin`, createProviderKey and deleteProviderKey); its person\
-        \ isn't a member of the workspace its header names (`not_member`)."
+        \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and,\
+        \ 1.48.0, the compute machines' and periods' changes take a signed-in owner\
+        \ or an `admin` key an owner made); or the caller is an API key where the\
+        \ operation is a person's (`person_required`: nextReviewItem, submitVerdict,\
+        \ skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in\
+        \ is a person, but these and the operations kept to the console refuse it\
+        \ (`person_required`, or `session_required`: deleteProject, the device codes'\
+        \ lookup, approval and denial, listCliSignIns, createApiKey asking for `admin`,\
+        \ createProviderKey and deleteProviderKey); its person isn't a member of the\
+        \ workspace its header names (`not_member`)."
     BadRequest:
       content:
         application/json:
@@ -7344,6 +8227,30 @@ components:
         \ longer than 30 days and the workspace's retention (`range_too_long`). 1.34.0:\
         \ a CLI sign-in's request names no workspace (`workspace_required`), or a\
         \ key it makes names no project (`project_required`)."
+    ComputeConflict:
+      content:
+        application/json:
+          example:
+            error: name_taken
+          schema:
+            $ref: "#/components/schemas/ComputeRefusal"
+      description: "Another of the workspace's machines has the name (`name_taken`),\
+        \ or the period would overlap another of the machine's (`period_overlap`,\
+        \ naming it in `periodId`)."
+    ComputeRefused:
+      content:
+        application/json:
+          example:
+            error: too_many_machines
+            limit: 50
+          schema:
+            $ref: "#/components/schemas/ComputeRefusal"
+      description: "Over a cap, with `limit`: the workspace's machines (`too_many_machines`,\
+        \ 50), a machine's periods (`too_many_periods`, 2,000), or the machines serving\
+        \ one model (`too_many_machines_for_model`, 10, naming `provider` and `model`);\
+        \ a period that starts before the workspace's retained data or more than a\
+        \ day from now (`period_out_of_range`, with `earliest` and `latest`), or ends\
+        \ before it starts (`invalid_period`)."
     NotFound:
       content:
         application/json:
@@ -8541,6 +9448,610 @@ components:
       - days
       - models
       - truncated
+      type: object
+    ComputeModel:
+      description: "A model a machine serves: `provider` as the trace shows it (lowercased\
+        \ when kept), and the model, matched to a call as a workspace price is."
+      example:
+        provider: provider
+        model: model
+      properties:
+        provider:
+          maxLength: 100
+          minLength: 1
+          type: string
+        model:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+      - model
+      - provider
+      type: object
+    ComputePeriod:
+      description: "When a machine ran, and its rate. `to` null is running now."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        from: 2000-01-23T04:56:07.000+00:00
+        to: 2000-01-23T04:56:07.000+00:00
+        hourlyUsd: 0.8008281904610115
+        hourlyMicros: 6
+        createdAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        machineId:
+          format: uuid
+          type: string
+        from:
+          format: date-time
+          type: string
+        to:
+          format: date-time
+          nullable: true
+          type: string
+        hourlyUsd:
+          description: USD an hour.
+          format: double
+          type: number
+        hourlyMicros:
+          description: The same rate in micros (millionths of a dollar) an hour.
+          format: int64
+          type: integer
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - createdAt
+      - from
+      - hourlyMicros
+      - hourlyUsd
+      - id
+      - machineId
+      - to
+      type: object
+    ComputeMachine:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        models:
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        periods:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 0.8008281904610115
+          hourlyMicros: 6
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 0.8008281904610115
+          hourlyMicros: 6
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        morePeriods: true
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        models:
+          items:
+            $ref: "#/components/schemas/ComputeModel"
+          type: array
+        createdAt:
+          format: date-time
+          type: string
+        periods:
+          description: "Its last 100 periods, newest first."
+          items:
+            $ref: "#/components/schemas/ComputePeriod"
+          type: array
+        morePeriods:
+          description: It has older periods than those listed (listComputePeriods).
+          type: boolean
+      required:
+      - createdAt
+      - id
+      - models
+      - morePeriods
+      - name
+      - periods
+      type: object
+    ComputePeriodInput:
+      example:
+        from: 2000-01-23T04:56:07.000+00:00
+        to: 2000-01-23T04:56:07.000+00:00
+        hourlyUsd: 80.08281996601833
+      properties:
+        from:
+          format: date-time
+          type: string
+        to:
+          description: "When it stopped, or stops; absent or null while it runs."
+          format: date-time
+          nullable: true
+          type: string
+        hourlyUsd:
+          description: "USD an hour, to the micro."
+          format: double
+          maximum: 1000
+          minimum: 0.0000010
+          type: number
+      required:
+      - from
+      - hourlyUsd
+      type: object
+    ComputePeriodUpdate:
+      example:
+        from: 2000-01-23T04:56:07.000+00:00
+        to: 2000-01-23T04:56:07.000+00:00
+        hourlyUsd: 80.08281996601833
+      properties:
+        from:
+          format: date-time
+          type: string
+        to:
+          format: date-time
+          nullable: true
+          type: string
+        hourlyUsd:
+          format: double
+          maximum: 1000
+          minimum: 0.0000010
+          type: number
+      type: object
+    ComputeMachineInput:
+      example:
+        name: name
+        models:
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        period:
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 80.08281996601833
+      properties:
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        models:
+          items:
+            $ref: "#/components/schemas/ComputeModel"
+          maxItems: 20
+          minItems: 1
+          type: array
+        period:
+          $ref: "#/components/schemas/ComputePeriodInput"
+      required:
+      - models
+      - name
+      type: object
+    ComputeMachineUpdate:
+      example:
+        name: name
+        models:
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+      properties:
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        models:
+          items:
+            $ref: "#/components/schemas/ComputeModel"
+          maxItems: 20
+          minItems: 1
+          type: array
+      type: object
+    Resettles:
+      description: "The times whose calls a change settles again in the background,\
+        \ from no earlier than the workspace's retained data: `to` null is no end."
+      properties:
+        from:
+          format: date-time
+          type: string
+        to:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - from
+      - to
+      type: object
+    ComputeMachineChange:
+      example:
+        machine:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          models:
+          - provider: provider
+            model: model
+          - provider: provider
+            model: model
+          createdAt: 2000-01-23T04:56:07.000+00:00
+          periods:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          morePeriods: true
+        resettles: {}
+      properties:
+        machine:
+          $ref: "#/components/schemas/ComputeMachine"
+        resettles:
+          allOf:
+          - $ref: "#/components/schemas/Resettles"
+          description: Null when the change prices no call differently.
+          nullable: true
+          type: object
+      required:
+      - machine
+      - resettles
+      type: object
+    ComputePeriodChange:
+      example:
+        period:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 0.8008281904610115
+          hourlyMicros: 6
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        resettles: {}
+      properties:
+        period:
+          $ref: "#/components/schemas/ComputePeriod"
+        resettles:
+          allOf:
+          - $ref: "#/components/schemas/Resettles"
+          description: Null when the change prices no call differently.
+          nullable: true
+          type: object
+      required:
+      - period
+      - resettles
+      type: object
+    ComputeResettled:
+      example:
+        resettles: {}
+      properties:
+        resettles:
+          allOf:
+          - $ref: "#/components/schemas/Resettles"
+          description: Null when the change prices no call differently.
+          nullable: true
+          type: object
+      required:
+      - resettles
+      type: object
+    ComputeRefusal:
+      example:
+        error: error
+        limit: 0
+        provider: provider
+        model: model
+        earliest: 2000-01-23T04:56:07.000+00:00
+        latest: 2000-01-23T04:56:07.000+00:00
+        periodId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        error:
+          type: string
+        limit:
+          format: int64
+          type: integer
+        provider:
+          type: string
+        model:
+          type: string
+        earliest:
+          format: date-time
+          type: string
+        latest:
+          format: date-time
+          type: string
+        periodId:
+          format: uuid
+          type: string
+      required:
+      - error
+      type: object
+    ComputeTotals:
+      description: Costs in micros (millionths of a dollar). `runningMicros` = `sharedMicros`
+        + `reportedMicros` + `tooLongMicros` + `idleMicros`.
+      example:
+        runningMicros: 2
+        sharedMicros: 4
+        reportedMicros: 7
+        tooLongMicros: 1
+        idleMicros: 1
+        callsSettled: 1
+        callsPending: 6
+        callsTooLong: 7
+        callsOutside: 1
+      properties:
+        runningMicros:
+          description: What the machine cost while it ran.
+          format: int64
+          type: integer
+        sharedMicros:
+          description: "Shared into the calls in flight, as their cost."
+          format: int64
+          type: integer
+        reportedMicros:
+          description: "The share of calls that reported their own cost, which stands."
+          format: int64
+          type: integer
+        tooLongMicros:
+          description: "The share of calls longer than an hour, which stay unpriced."
+          format: int64
+          type: integer
+        idleMicros:
+          description: "While no call was in flight, start-up included."
+          format: int64
+          type: integer
+        callsSettled:
+          format: int64
+          type: integer
+        callsPending:
+          description: Calls to settle once their hour closes; null when not counted.
+          format: int64
+          nullable: true
+          type: integer
+        callsTooLong:
+          format: int64
+          type: integer
+        callsOutside:
+          description: "Calls of its models outside every period of the pool, priced\
+            \ as before."
+          format: int64
+          type: integer
+      required:
+      - callsOutside
+      - callsPending
+      - callsSettled
+      - callsTooLong
+      - idleMicros
+      - reportedMicros
+      - runningMicros
+      - sharedMicros
+      - tooLongMicros
+      type: object
+    ComputeUsageDay:
+      description: "One day's (UTC) settled hours of a machine, as ComputeTotals."
+      example:
+        day: 2000-01-23
+        runningMicros: 0
+        sharedMicros: 6
+        reportedMicros: 1
+        tooLongMicros: 5
+        idleMicros: 5
+        callsSettled: 2
+        callsPending: 7
+        callsTooLong: 9
+        callsOutside: 3
+      properties:
+        day:
+          format: date
+          type: string
+        runningMicros:
+          format: int64
+          type: integer
+        sharedMicros:
+          format: int64
+          type: integer
+        reportedMicros:
+          format: int64
+          type: integer
+        tooLongMicros:
+          format: int64
+          type: integer
+        idleMicros:
+          format: int64
+          type: integer
+        callsSettled:
+          format: int64
+          type: integer
+        callsPending:
+          format: int64
+          nullable: true
+          type: integer
+        callsTooLong:
+          format: int64
+          type: integer
+        callsOutside:
+          format: int64
+          type: integer
+      required:
+      - callsOutside
+      - callsPending
+      - callsSettled
+      - callsTooLong
+      - day
+      - idleMicros
+      - reportedMicros
+      - runningMicros
+      - sharedMicros
+      - tooLongMicros
+      type: object
+    ComputeUsage:
+      example:
+        from: 2000-01-23
+        to: 2000-01-23
+        settledThrough: 2000-01-23T04:56:07.000+00:00
+        machines:
+        - machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          deleted: true
+          days:
+          - day: 2000-01-23
+            runningMicros: 0
+            sharedMicros: 6
+            reportedMicros: 1
+            tooLongMicros: 5
+            idleMicros: 5
+            callsSettled: 2
+            callsPending: 7
+            callsTooLong: 9
+            callsOutside: 3
+          - day: 2000-01-23
+            runningMicros: 0
+            sharedMicros: 6
+            reportedMicros: 1
+            tooLongMicros: 5
+            idleMicros: 5
+            callsSettled: 2
+            callsPending: 7
+            callsTooLong: 9
+            callsOutside: 3
+          totals:
+            runningMicros: 2
+            sharedMicros: 4
+            reportedMicros: 7
+            tooLongMicros: 1
+            idleMicros: 1
+            callsSettled: 1
+            callsPending: 6
+            callsTooLong: 7
+            callsOutside: 1
+        - machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          deleted: true
+          days:
+          - day: 2000-01-23
+            runningMicros: 0
+            sharedMicros: 6
+            reportedMicros: 1
+            tooLongMicros: 5
+            idleMicros: 5
+            callsSettled: 2
+            callsPending: 7
+            callsTooLong: 9
+            callsOutside: 3
+          - day: 2000-01-23
+            runningMicros: 0
+            sharedMicros: 6
+            reportedMicros: 1
+            tooLongMicros: 5
+            idleMicros: 5
+            callsSettled: 2
+            callsPending: 7
+            callsTooLong: 9
+            callsOutside: 3
+          totals:
+            runningMicros: 2
+            sharedMicros: 4
+            reportedMicros: 7
+            tooLongMicros: 1
+            idleMicros: 1
+            callsSettled: 1
+            callsPending: 6
+            callsTooLong: 7
+            callsOutside: 1
+        pools:
+        - machineIds:
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          models:
+          - provider: provider
+            model: model
+          - provider: provider
+            model: model
+          totals:
+            runningMicros: 2
+            sharedMicros: 4
+            reportedMicros: 7
+            tooLongMicros: 1
+            idleMicros: 1
+            callsSettled: 1
+            callsPending: 6
+            callsTooLong: 7
+            callsOutside: 1
+        - machineIds:
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          models:
+          - provider: provider
+            model: model
+          - provider: provider
+            model: model
+          totals:
+            runningMicros: 2
+            sharedMicros: 4
+            reportedMicros: 7
+            tooLongMicros: 1
+            idleMicros: 1
+            callsSettled: 1
+            callsPending: 6
+            callsTooLong: 7
+            callsOutside: 1
+      properties:
+        from:
+          format: date
+          type: string
+        to:
+          format: date
+          type: string
+        settledThrough:
+          description: The end of the workspace's latest settled hour; null before
+            any is. Hours before it a change queued to settle again (`resettles`)
+            keep their earlier figures until they are.
+          format: date-time
+          nullable: true
+          type: string
+        machines:
+          items:
+            $ref: "#/components/schemas/ComputeUsage_machines_inner"
+          type: array
+        pools:
+          items:
+            $ref: "#/components/schemas/ComputeUsage_pools_inner"
+          type: array
+      required:
+      - from
+      - machines
+      - pools
+      - settledThrough
+      - to
       type: object
     Error:
       example:
@@ -14749,6 +16260,95 @@ components:
       - note
       - provider
       type: object
+    listComputeMachines_200_response:
+      example:
+        machines:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          models:
+          - provider: provider
+            model: model
+          - provider: provider
+            model: model
+          createdAt: 2000-01-23T04:56:07.000+00:00
+          periods:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          morePeriods: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          models:
+          - provider: provider
+            model: model
+          - provider: provider
+            model: model
+          createdAt: 2000-01-23T04:56:07.000+00:00
+          periods:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            from: 2000-01-23T04:56:07.000+00:00
+            to: 2000-01-23T04:56:07.000+00:00
+            hourlyUsd: 0.8008281904610115
+            hourlyMicros: 6
+            createdAt: 2000-01-23T04:56:07.000+00:00
+          morePeriods: true
+      properties:
+        machines:
+          items:
+            $ref: "#/components/schemas/ComputeMachine"
+          type: array
+      required:
+      - machines
+      type: object
+    listComputePeriods_200_response:
+      example:
+        periods:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 0.8008281904610115
+          hourlyMicros: 6
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+          hourlyUsd: 0.8008281904610115
+          hourlyMicros: 6
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        nextCursor: nextCursor
+      properties:
+        periods:
+          items:
+            $ref: "#/components/schemas/ComputePeriod"
+          type: array
+        nextCursor:
+          nullable: true
+          type: string
+      required:
+      - nextCursor
+      - periods
+      type: object
     listProviderKeys_200_response:
       example:
         providerKeys:
@@ -15057,6 +16657,100 @@ components:
         type: object
       example:
         aboveInputTokens: 563737666
+    ComputeUsage_machines_inner:
+      example:
+        machineId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        deleted: true
+        days:
+        - day: 2000-01-23
+          runningMicros: 0
+          sharedMicros: 6
+          reportedMicros: 1
+          tooLongMicros: 5
+          idleMicros: 5
+          callsSettled: 2
+          callsPending: 7
+          callsTooLong: 9
+          callsOutside: 3
+        - day: 2000-01-23
+          runningMicros: 0
+          sharedMicros: 6
+          reportedMicros: 1
+          tooLongMicros: 5
+          idleMicros: 5
+          callsSettled: 2
+          callsPending: 7
+          callsTooLong: 9
+          callsOutside: 3
+        totals:
+          runningMicros: 2
+          sharedMicros: 4
+          reportedMicros: 7
+          tooLongMicros: 1
+          idleMicros: 1
+          callsSettled: 1
+          callsPending: 6
+          callsTooLong: 7
+          callsOutside: 1
+      properties:
+        machineId:
+          format: uuid
+          type: string
+        name:
+          type: string
+        deleted:
+          type: boolean
+        days:
+          items:
+            $ref: "#/components/schemas/ComputeUsageDay"
+          type: array
+        totals:
+          $ref: "#/components/schemas/ComputeTotals"
+      required:
+      - days
+      - deleted
+      - machineId
+      - name
+      - totals
+      type: object
+    ComputeUsage_pools_inner:
+      example:
+        machineIds:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        models:
+        - provider: provider
+          model: model
+        - provider: provider
+          model: model
+        totals:
+          runningMicros: 2
+          sharedMicros: 4
+          reportedMicros: 7
+          tooLongMicros: 1
+          idleMicros: 1
+          callsSettled: 1
+          callsPending: 6
+          callsTooLong: 7
+          callsOutside: 1
+      properties:
+        machineIds:
+          items:
+            format: uuid
+            type: string
+          type: array
+        models:
+          items:
+            $ref: "#/components/schemas/ComputeModel"
+          type: array
+        totals:
+          $ref: "#/components/schemas/ComputeTotals"
+      required:
+      - machineIds
+      - models
+      - totals
+      type: object
     WorkspaceUsage_limits:
       example:
         includedSpans: 0

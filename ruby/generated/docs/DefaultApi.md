@@ -6,12 +6,14 @@ All URIs are relative to *https://api.formyl.ai*
 | ------ | ------------ | ----------- |
 | [**add_cases**](DefaultApi.md#add_cases) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases | Add cases to a draft version, all or none |
 | [**add_cases_from_traces**](DefaultApi.md#add_cases_from_traces) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases/from-traces | Make cases of a draft version from traces |
+| [**add_compute_period**](DefaultApi.md#add_compute_period) | **POST** /v1/compute/machines/{machineId}/periods | Add a time a machine ran, or runs from now, with its hourly rate |
 | [**archive_review_queue**](DefaultApi.md#archive_review_queue) | **POST** /v1/review-queues/{queueId}/archive | Archive a review queue |
 | [**archive_scorer**](DefaultApi.md#archive_scorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
 | [**check_provider_key**](DefaultApi.md#check_provider_key) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**complete_outputs**](DefaultApi.md#complete_outputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**create_acceptance**](DefaultApi.md#create_acceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**create_api_key**](DefaultApi.md#create_api_key) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**create_compute_machine**](DefaultApi.md#create_compute_machine) | **POST** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period |
 | [**create_dataset**](DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**create_dataset_version**](DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**create_outputs**](DefaultApi.md#create_outputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -24,6 +26,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**create_run**](DefaultApi.md#create_run) | **POST** /v1/runs | Start a run of a dataset version; the version is frozen |
 | [**create_scorer**](DefaultApi.md#create_scorer) | **POST** /v1/scorers | The scorer of a definition, made if the project has none |
 | [**delete_case**](DefaultApi.md#delete_case) | **DELETE** /v1/datasets/{datasetId}/versions/{version}/cases/{key} | Delete a case from a draft version |
+| [**delete_compute_machine**](DefaultApi.md#delete_compute_machine) | **DELETE** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying |
+| [**delete_compute_period**](DefaultApi.md#delete_compute_period) | **DELETE** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then |
 | [**delete_dataset**](DefaultApi.md#delete_dataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases |
 | [**delete_price**](DefaultApi.md#delete_price) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model |
 | [**delete_project**](DefaultApi.md#delete_project) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it |
@@ -34,6 +38,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**finish_run**](DefaultApi.md#finish_run) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**get_case_comparison**](DefaultApi.md#get_case_comparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**get_comparison**](DefaultApi.md#get_comparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
+| [**get_compute_usage**](DefaultApi.md#get_compute_usage) | **GET** /v1/compute/usage | The workspace&#39;s machines&#39; settled cost by day, idle time apart |
 | [**get_conversation**](DefaultApi.md#get_conversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
 | [**get_daily_totals**](DefaultApi.md#get_daily_totals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**get_dataset**](DefaultApi.md#get_dataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
@@ -54,6 +59,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**list_compute_machines**](DefaultApi.md#list_compute_machines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
+| [**list_compute_periods**](DefaultApi.md#list_compute_periods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**list_conversations**](DefaultApi.md#list_conversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
 | [**list_datasets**](DefaultApi.md#list_datasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
 | [**list_outputs**](DefaultApi.md#list_outputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
@@ -80,6 +87,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**skip_review_item**](DefaultApi.md#skip_review_item) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**submit_verdict**](DefaultApi.md#submit_verdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**unarchive_scorer**](DefaultApi.md#unarchive_scorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
+| [**update_compute_machine**](DefaultApi.md#update_compute_machine) | **PATCH** /v1/compute/machines/{machineId} | Rename a machine, or change the models it serves |
+| [**update_compute_period**](DefaultApi.md#update_compute_period) | **PATCH** /v1/compute/machines/{machineId}/periods/{periodId} | Change a period&#39;s start, end or rate; a machine stopped now is its period&#39;s &#x60;to&#x60; set to now |
 | [**upload_scores**](DefaultApi.md#upload_scores) | **POST** /v1/runs/{runId}/scores | Upload scores of completed outputs, all or none |
 
 
@@ -186,6 +195,61 @@ end
 ### Return type
 
 [**AddCasesFromTraces201Response**](AddCasesFromTraces201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## add_compute_period
+
+> <ComputePeriodChange> add_compute_period(machine_id, compute_period_input)
+
+Add a time a machine ran, or runs from now, with its hourly rate
+
+Owners only, as createComputeMachine (1.48.0). A machine's periods never overlap (409 `period_overlap`, naming the period it would overlap); a machine has at most 2,000 (422 `too_many_periods`). The bounds as createComputeMachine's period. A new rate is a new period: end the running one (updateComputePeriod's `to`) and add one from then. 201 with the period and the times whose calls are settled again (`resettles`).
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+compute_period_input = Formyl::ComputePeriodInput.new({from: Time.now, hourly_usd: 3.56}) # ComputePeriodInput | 
+
+begin
+  # Add a time a machine ran, or runs from now, with its hourly rate
+  result = client.add_compute_period(machine_id, compute_period_input)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "add_compute_period: #{e.code} #{e.response_body}"
+end
+```
+
+#### The add_compute_period_with_http_info variant
+
+`client.add_compute_period_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputePeriodChange>, Integer, Hash)> add_compute_period_with_http_info(machine_id, compute_period_input)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+| **compute_period_input** | [**ComputePeriodInput**](ComputePeriodInput.md) |  |  |
+
+### Return type
+
+[**ComputePeriodChange**](ComputePeriodChange.md)
 
 ### Authorization
 
@@ -512,6 +576,59 @@ end
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## create_compute_machine
+
+> <ComputeMachineChange> create_compute_machine(compute_machine_input)
+
+Add a machine the workspace rents by the hour, with its first running period
+
+Owners only: a signed-in owner, or an `admin` key of the whole workspace that an owner made, while its maker is still an owner, as setPrice (403 `owner_required`, `key_creator_not_owner`, `forbidden_scope`, or `forbidden_project` for a key limited to a project) (1.48.0). A name is unique among the workspace's machines (409 `name_taken`). A workspace has at most 50 machines (422 `too_many_machines`), a machine serves 1 to 20 models, and a model is served by at most 10 machines, counting each whose models claim its calls by the prices rule (422 `too_many_machines_for_model`, naming it). A period starts no earlier than the workspace's retained data and no later than a day from now (422 `period_out_of_range`, with `earliest` and `latest`), and ends after it starts (422 `invalid_period`); without `to` it is running now. 201 with the machine and the times whose calls are settled again (`resettles`): its period's, and when it joins a pool (machines whose models claim one call share their cost), every period of the pool's machines; null when neither.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+compute_machine_input = Formyl::ComputeMachineInput.new({name: 'name_example', models: [Formyl::ComputeModel.new({provider: 'provider_example', model: 'model_example'})]}) # ComputeMachineInput | 
+
+begin
+  # Add a machine the workspace rents by the hour, with its first running period
+  result = client.create_compute_machine(compute_machine_input)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "create_compute_machine: #{e.code} #{e.response_body}"
+end
+```
+
+#### The create_compute_machine_with_http_info variant
+
+`client.create_compute_machine_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputeMachineChange>, Integer, Hash)> create_compute_machine_with_http_info(compute_machine_input)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **compute_machine_input** | [**ComputeMachineInput**](ComputeMachineInput.md) |  |  |
+
+### Return type
+
+[**ComputeMachineChange**](ComputeMachineChange.md)
 
 ### Authorization
 
@@ -1170,6 +1287,114 @@ nil (empty response body)
 - **Accept**: application/json
 
 
+## delete_compute_machine
+
+> <ComputeResettled> delete_compute_machine(machine_id)
+
+Delete a machine; its periods stop applying
+
+Owners only, as createComputeMachine (1.48.0). The machine and its periods stop applying, and the calls of every period of every machine in its pool are settled again (the pool may split without it; `resettles`, null when they had none). Its settled hours stay in getComputeUsage. 404 for a machine that isn't one of the workspace's live machines.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+
+begin
+  # Delete a machine; its periods stop applying
+  result = client.delete_compute_machine(machine_id)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "delete_compute_machine: #{e.code} #{e.response_body}"
+end
+```
+
+#### The delete_compute_machine_with_http_info variant
+
+`client.delete_compute_machine_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputeResettled>, Integer, Hash)> delete_compute_machine_with_http_info(machine_id)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+
+### Return type
+
+[**ComputeResettled**](ComputeResettled.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## delete_compute_period
+
+> <ComputeResettled> delete_compute_period(machine_id, period_id)
+
+Delete a period; its calls are priced as if the machine hadn't run then
+
+Owners only, as createComputeMachine (1.48.0). The period stops applying, and its calls are settled again (`resettles`). 404 as updateComputePeriod.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+period_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+
+begin
+  # Delete a period; its calls are priced as if the machine hadn't run then
+  result = client.delete_compute_period(machine_id, period_id)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "delete_compute_period: #{e.code} #{e.response_body}"
+end
+```
+
+#### The delete_compute_period_with_http_info variant
+
+`client.delete_compute_period_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputeResettled>, Integer, Hash)> delete_compute_period_with_http_info(machine_id, period_id)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+| **period_id** | **String** |  |  |
+
+### Return type
+
+[**ComputeResettled**](ComputeResettled.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## delete_dataset
 
 > delete_dataset(dataset_id)
@@ -1705,6 +1930,60 @@ end
 ### Return type
 
 [**Comparison**](Comparison.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_compute_usage
+
+> <ComputeUsage> get_compute_usage(opts)
+
+The workspace's machines' settled cost by day, idle time apart
+
+Needs the `read` scope (1.48.0). From the hours settled (each machine's hour is settled once the hour after it has closed), per machine per day (UTC): its running cost, and how it went (shared into calls, reported by calls that sent their own cost, of calls longer than an hour that stay unpriced, and idle: running is their sum exactly), and the calls settled, too long, and of its models outside every period. Each machine's totals, and each pool's: machines whose models can claim one call by the prices rule (the exact model, an alias, or the name without its date suffix, as listPrices matches, so `qwen` and `qwen-2026-01-01` are one pool), directly or through another, share their cost over the calls of every model they serve. `settledThrough` is the end of the workspace's latest settled hour, or null: how far settling has reached, not that every hour before it is settled as things now stand, since hours a change queued to settle again (`resettles`) keep their earlier figures until they are. The workspace's live machines are listed, and a deleted one with hours in the days; `days` holds the days with settled hours. `callsPending` is null until formyl counts it. `from` and `to` are days, both included, at most 90 (400 `range_too_long`); by default the 7 days to today. A key limited to a project may read it, as listPrices.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+opts = {} # Optional, by name: from, to (see Parameters).
+
+begin
+  # The workspace's machines' settled cost by day, idle time apart
+  result = client.get_compute_usage(opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "get_compute_usage: #{e.code} #{e.response_body}"
+end
+```
+
+#### The get_compute_usage_with_http_info variant
+
+`client.get_compute_usage_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputeUsage>, Integer, Hash)> get_compute_usage_with_http_info(opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **from** | **Date** |  | [optional] |
+| **to** | **Date** |  | [optional] |
+
+### Return type
+
+[**ComputeUsage**](ComputeUsage.md)
 
 ### Authorization
 
@@ -2787,6 +3066,112 @@ end
 ### Return type
 
 [**ListCases200Response**](ListCases200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_compute_machines
+
+> <ListComputeMachines200Response> list_compute_machines
+
+The workspace's machines rented by the hour, each with its models and latest periods
+
+Needs the `read` scope (1.48.0). The workspace's live machines, by name: a machine a team rents by the hour to serve its own models, the models it serves (`{provider, model}`, matched to calls as a workspace price is: the model as sent, an alias, or the model without a trailing date suffix) and when it ran, each running period with its hourly rate. Each carries its last 100 periods, newest first (`morePeriods` when it has more: listComputePeriods pages them). A key limited to a project may read it, as listPrices (machines are the workspace's). A machine's calls are not priced by it yet: a later version shares its hourly cost among the calls in flight on it, once each hour has closed.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+
+begin
+  # The workspace's machines rented by the hour, each with its models and latest periods
+  result = client.list_compute_machines
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_compute_machines: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_compute_machines_with_http_info variant
+
+`client.list_compute_machines_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ListComputeMachines200Response>, Integer, Hash)> list_compute_machines_with_http_info
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ListComputeMachines200Response**](ListComputeMachines200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_compute_periods
+
+> <ListComputePeriods200Response> list_compute_periods(machine_id, opts)
+
+A machine's running periods, newest first
+
+Needs the `read` scope (1.48.0). Every period of one of the workspace's live machines, newest first (by `from`), `limit` a page; follow `nextCursor` until it is null. 404 for a machine that isn't one of the workspace's live machines.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+opts = {} # Optional, by name: limit, cursor (see Parameters).
+
+begin
+  # A machine's running periods, newest first
+  result = client.list_compute_periods(machine_id, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_compute_periods: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_compute_periods_with_http_info variant
+
+`client.list_compute_periods_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ListComputePeriods200Response>, Integer, Hash)> list_compute_periods_with_http_info(machine_id, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+| **limit** | **Integer** |  | [optional][default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**ListComputePeriods200Response**](ListComputePeriods200Response.md)
 
 ### Authorization
 
@@ -4223,6 +4608,118 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## update_compute_machine
+
+> <ComputeMachineChange> update_compute_machine(machine_id, compute_machine_update)
+
+Rename a machine, or change the models it serves
+
+Owners only, as createComputeMachine (1.48.0). `models`, when given, replaces the list. A change of models settles again the calls of every period of every machine in its pool before the change and after it (the pools it leaves and joins split their cost anew; `resettles`); a new name alone changes no cost (`resettles` null). 404 for a machine that isn't one of the workspace's live machines.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+compute_machine_update = Formyl::ComputeMachineUpdate.new # ComputeMachineUpdate | 
+
+begin
+  # Rename a machine, or change the models it serves
+  result = client.update_compute_machine(machine_id, compute_machine_update)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "update_compute_machine: #{e.code} #{e.response_body}"
+end
+```
+
+#### The update_compute_machine_with_http_info variant
+
+`client.update_compute_machine_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputeMachineChange>, Integer, Hash)> update_compute_machine_with_http_info(machine_id, compute_machine_update)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+| **compute_machine_update** | [**ComputeMachineUpdate**](ComputeMachineUpdate.md) |  |  |
+
+### Return type
+
+[**ComputeMachineChange**](ComputeMachineChange.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_compute_period
+
+> <ComputePeriodChange> update_compute_period(machine_id, period_id, compute_period_update)
+
+Change a period's start, end or rate; a machine stopped now is its period's `to` set to now
+
+Owners only, as createComputeMachine (1.48.0). Each field given replaces the period's; `to` null is running now. A new `from` is held to the bounds of a new period's; the period still may not overlap another (409 `period_overlap`). The calls of the old range and the new are settled again (`resettles`; null when nothing changed). 404 for a period that isn't one of the machine's, or a machine that isn't one of the workspace's live machines.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+machine_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | A machine of the workspace (listComputeMachines).
+period_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+compute_period_update = Formyl::ComputePeriodUpdate.new # ComputePeriodUpdate | 
+
+begin
+  # Change a period's start, end or rate; a machine stopped now is its period's `to` set to now
+  result = client.update_compute_period(machine_id, period_id, compute_period_update)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "update_compute_period: #{e.code} #{e.response_body}"
+end
+```
+
+#### The update_compute_period_with_http_info variant
+
+`client.update_compute_period_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComputePeriodChange>, Integer, Hash)> update_compute_period_with_http_info(machine_id, period_id, compute_period_update)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **machine_id** | **String** | A machine of the workspace (listComputeMachines). |  |
+| **period_id** | **String** |  |  |
+| **compute_period_update** | [**ComputePeriodUpdate**](ComputePeriodUpdate.md) |  |  |
+
+### Return type
+
+[**ComputePeriodChange**](ComputePeriodChange.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 

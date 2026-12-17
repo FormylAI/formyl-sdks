@@ -9,12 +9,14 @@
 | ------------- | ------------- | ------------- |
 | [**addCases()**](DefaultApi.md#addcases) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases | Add cases to a draft version, all or none |
 | [**addCasesFromTraces()**](DefaultApi.md#addcasesfromtraces) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases/from-traces | Make cases of a draft version from traces |
+| [**addComputePeriod()**](DefaultApi.md#addcomputeperiod) | **POST** /v1/compute/machines/{machineId}/periods | Add a time a machine ran, or runs from now, with its hourly rate |
 | [**archiveReviewQueue()**](DefaultApi.md#archivereviewqueue) | **POST** /v1/review-queues/{queueId}/archive | Archive a review queue |
 | [**archiveScorer()**](DefaultApi.md#archivescorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it |
 | [**checkProviderKey()**](DefaultApi.md#checkproviderkey) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key |
 | [**completeOutputs()**](DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none |
 | [**createAcceptance()**](DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why |
 | [**createApiKey()**](DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once |
+| [**createComputeMachine()**](DefaultApi.md#createcomputemachine) | **POST** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period |
 | [**createDataset()**](DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion()**](DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**createOutputs()**](DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
@@ -27,6 +29,8 @@
 | [**createRun()**](DefaultApi.md#createrun) | **POST** /v1/runs | Start a run of a dataset version; the version is frozen |
 | [**createScorer()**](DefaultApi.md#createscorer) | **POST** /v1/scorers | The scorer of a definition, made if the project has none |
 | [**deleteCase()**](DefaultApi.md#deletecase) | **DELETE** /v1/datasets/{datasetId}/versions/{version}/cases/{key} | Delete a case from a draft version |
+| [**deleteComputeMachine()**](DefaultApi.md#deletecomputemachine) | **DELETE** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying |
+| [**deleteComputePeriod()**](DefaultApi.md#deletecomputeperiod) | **DELETE** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then |
 | [**deleteDataset()**](DefaultApi.md#deletedataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases |
 | [**deletePrice()**](DefaultApi.md#deleteprice) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model |
 | [**deleteProject()**](DefaultApi.md#deleteproject) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it |
@@ -37,6 +41,7 @@
 | [**finishRun()**](DefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**getCaseComparison()**](DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
 | [**getComparison()**](DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric |
+| [**getComputeUsage()**](DefaultApi.md#getcomputeusage) | **GET** /v1/compute/usage | The workspace&#39;s machines&#39; settled cost by day, idle time apart |
 | [**getConversation()**](DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
 | [**getDailyTotals()**](DefaultApi.md#getdailytotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**getDataset()**](DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
@@ -57,6 +62,8 @@
 | [**listAcceptances()**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys()**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases()**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**listComputeMachines()**](DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
+| [**listComputePeriods()**](DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**listConversations()**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
 | [**listDatasets()**](DefaultApi.md#listdatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
 | [**listOutputs()**](DefaultApi.md#listoutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
@@ -83,6 +90,8 @@
 | [**skipReviewItem()**](DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue |
 | [**submitVerdict()**](DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once |
 | [**unarchiveScorer()**](DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again |
+| [**updateComputeMachine()**](DefaultApi.md#updatecomputemachine) | **PATCH** /v1/compute/machines/{machineId} | Rename a machine, or change the models it serves |
+| [**updateComputePeriod()**](DefaultApi.md#updatecomputeperiod) | **PATCH** /v1/compute/machines/{machineId}/periods/{periodId} | Change a period&#39;s start, end or rate; a machine stopped now is its period&#39;s &#x60;to&#x60; set to now |
 | [**uploadScores()**](DefaultApi.md#uploadscores) | **POST** /v1/runs/{runId}/scores | Upload scores of completed outputs, all or none |
 
 
@@ -182,6 +191,59 @@ try {
 ### Return type
 
 [**\Formyl\Model\AddCasesFromTraces201Response**](../Model/AddCasesFromTraces201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `addComputePeriod()`
+
+> `addComputePeriod($machine_id, $compute_period_input): \Formyl\Model\ComputePeriodChange`
+
+Add a time a machine ran, or runs from now, with its hourly rate
+
+Owners only, as createComputeMachine (1.48.0). A machine's periods never overlap (409 `period_overlap`, naming the period it would overlap); a machine has at most 2,000 (422 `too_many_periods`). The bounds as createComputeMachine's period. A new rate is a new period: end the running one (updateComputePeriod's `to`) and add one from then. 201 with the period and the times whose calls are settled again (`resettles`).
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+$compute_period_input = new \Formyl\Model\ComputePeriodInput(); // \Formyl\Model\ComputePeriodInput
+
+try {
+    $result = $client->addComputePeriod($machine_id, $compute_period_input);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'addComputePeriod: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->addComputePeriodWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->addComputePeriodAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+| **compute_period_input** | [**\Formyl\Model\ComputePeriodInput**](../Model/ComputePeriodInput.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\ComputePeriodChange**](../Model/ComputePeriodChange.md)
 
 ### Authorization
 
@@ -496,6 +558,57 @@ try {
 ### Return type
 
 [**\Formyl\Model\CreateApiKey201Response**](../Model/CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `createComputeMachine()`
+
+> `createComputeMachine($compute_machine_input): \Formyl\Model\ComputeMachineChange`
+
+Add a machine the workspace rents by the hour, with its first running period
+
+Owners only: a signed-in owner, or an `admin` key of the whole workspace that an owner made, while its maker is still an owner, as setPrice (403 `owner_required`, `key_creator_not_owner`, `forbidden_scope`, or `forbidden_project` for a key limited to a project) (1.48.0). A name is unique among the workspace's machines (409 `name_taken`). A workspace has at most 50 machines (422 `too_many_machines`), a machine serves 1 to 20 models, and a model is served by at most 10 machines, counting each whose models claim its calls by the prices rule (422 `too_many_machines_for_model`, naming it). A period starts no earlier than the workspace's retained data and no later than a day from now (422 `period_out_of_range`, with `earliest` and `latest`), and ends after it starts (422 `invalid_period`); without `to` it is running now. 201 with the machine and the times whose calls are settled again (`resettles`): its period's, and when it joins a pool (machines whose models claim one call share their cost), every period of the pool's machines; null when neither.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$compute_machine_input = new \Formyl\Model\ComputeMachineInput(); // \Formyl\Model\ComputeMachineInput
+
+try {
+    $result = $client->createComputeMachine($compute_machine_input);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'createComputeMachine: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->createComputeMachineWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->createComputeMachineAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **compute_machine_input** | [**\Formyl\Model\ComputeMachineInput**](../Model/ComputeMachineInput.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\ComputeMachineChange**](../Model/ComputeMachineChange.md)
 
 ### Authorization
 
@@ -1133,6 +1246,110 @@ void (empty response body)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `deleteComputeMachine()`
+
+> `deleteComputeMachine($machine_id): \Formyl\Model\ComputeResettled`
+
+Delete a machine; its periods stop applying
+
+Owners only, as createComputeMachine (1.48.0). The machine and its periods stop applying, and the calls of every period of every machine in its pool are settled again (the pool may split without it; `resettles`, null when they had none). Its settled hours stay in getComputeUsage. 404 for a machine that isn't one of the workspace's live machines.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+
+try {
+    $result = $client->deleteComputeMachine($machine_id);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'deleteComputeMachine: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->deleteComputeMachineWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->deleteComputeMachineAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+
+### Return type
+
+[**\Formyl\Model\ComputeResettled**](../Model/ComputeResettled.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `deleteComputePeriod()`
+
+> `deleteComputePeriod($machine_id, $period_id): \Formyl\Model\ComputeResettled`
+
+Delete a period; its calls are priced as if the machine hadn't run then
+
+Owners only, as createComputeMachine (1.48.0). The period stops applying, and its calls are settled again (`resettles`). 404 as updateComputePeriod.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+$period_id = 'period_id_example'; // string
+
+try {
+    $result = $client->deleteComputePeriod($machine_id, $period_id);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'deleteComputePeriod: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->deleteComputePeriodWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->deleteComputePeriodAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+| **period_id** | **string**|  | |
+
+### Return type
+
+[**\Formyl\Model\ComputeResettled**](../Model/ComputeResettled.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `deleteDataset()`
 
 > `deleteDataset($dataset_id)`
@@ -1645,6 +1862,58 @@ try {
 ### Return type
 
 [**\Formyl\Model\Comparison**](../Model/Comparison.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `getComputeUsage()`
+
+> `getComputeUsage($from, $to): \Formyl\Model\ComputeUsage`
+
+The workspace's machines' settled cost by day, idle time apart
+
+Needs the `read` scope (1.48.0). From the hours settled (each machine's hour is settled once the hour after it has closed), per machine per day (UTC): its running cost, and how it went (shared into calls, reported by calls that sent their own cost, of calls longer than an hour that stay unpriced, and idle: running is their sum exactly), and the calls settled, too long, and of its models outside every period. Each machine's totals, and each pool's: machines whose models can claim one call by the prices rule (the exact model, an alias, or the name without its date suffix, as listPrices matches, so `qwen` and `qwen-2026-01-01` are one pool), directly or through another, share their cost over the calls of every model they serve. `settledThrough` is the end of the workspace's latest settled hour, or null: how far settling has reached, not that every hour before it is settled as things now stand, since hours a change queued to settle again (`resettles`) keep their earlier figures until they are. The workspace's live machines are listed, and a deleted one with hours in the days; `days` holds the days with settled hours. `callsPending` is null until formyl counts it. `from` and `to` are days, both included, at most 90 (400 `range_too_long`); by default the 7 days to today. A key limited to a project may read it, as listPrices.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+// Optional, by name: from, to (see Parameters).
+
+try {
+    $result = $client->getComputeUsage();
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'getComputeUsage: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->getComputeUsageWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->getComputeUsageAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **from** | **\DateTime**|  | [optional] |
+| **to** | **\DateTime**|  | [optional] |
+
+### Return type
+
+[**\Formyl\Model\ComputeUsage**](../Model/ComputeUsage.md)
 
 ### Authorization
 
@@ -2687,6 +2956,108 @@ try {
 ### Return type
 
 [**\Formyl\Model\ListCases200Response**](../Model/ListCases200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `listComputeMachines()`
+
+> `listComputeMachines(): \Formyl\Model\ListComputeMachines200Response`
+
+The workspace's machines rented by the hour, each with its models and latest periods
+
+Needs the `read` scope (1.48.0). The workspace's live machines, by name: a machine a team rents by the hour to serve its own models, the models it serves (`{provider, model}`, matched to calls as a workspace price is: the model as sent, an alias, or the model without a trailing date suffix) and when it ran, each running period with its hourly rate. Each carries its last 100 periods, newest first (`morePeriods` when it has more: listComputePeriods pages them). A key limited to a project may read it, as listPrices (machines are the workspace's). A machine's calls are not priced by it yet: a later version shares its hourly cost among the calls in flight on it, once each hour has closed.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+
+try {
+    $result = $client->listComputeMachines();
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'listComputeMachines: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->listComputeMachinesWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->listComputeMachinesAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**\Formyl\Model\ListComputeMachines200Response**](../Model/ListComputeMachines200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `listComputePeriods()`
+
+> `listComputePeriods($machine_id, $limit, $cursor): \Formyl\Model\ListComputePeriods200Response`
+
+A machine's running periods, newest first
+
+Needs the `read` scope (1.48.0). Every period of one of the workspace's live machines, newest first (by `from`), `limit` a page; follow `nextCursor` until it is null. 404 for a machine that isn't one of the workspace's live machines.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+// Optional, by name: limit, cursor (see Parameters).
+
+try {
+    $result = $client->listComputePeriods($machine_id);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'listComputePeriods: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->listComputePeriodsWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->listComputePeriodsAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+| **limit** | **int**|  | [optional] [default to 50] |
+| **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\ListComputePeriods200Response**](../Model/ListComputePeriods200Response.md)
 
 ### Authorization
 
@@ -4071,6 +4442,114 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `updateComputeMachine()`
+
+> `updateComputeMachine($machine_id, $compute_machine_update): \Formyl\Model\ComputeMachineChange`
+
+Rename a machine, or change the models it serves
+
+Owners only, as createComputeMachine (1.48.0). `models`, when given, replaces the list. A change of models settles again the calls of every period of every machine in its pool before the change and after it (the pools it leaves and joins split their cost anew; `resettles`); a new name alone changes no cost (`resettles` null). 404 for a machine that isn't one of the workspace's live machines.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+$compute_machine_update = new \Formyl\Model\ComputeMachineUpdate(); // \Formyl\Model\ComputeMachineUpdate
+
+try {
+    $result = $client->updateComputeMachine($machine_id, $compute_machine_update);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'updateComputeMachine: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->updateComputeMachineWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->updateComputeMachineAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+| **compute_machine_update** | [**\Formyl\Model\ComputeMachineUpdate**](../Model/ComputeMachineUpdate.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\ComputeMachineChange**](../Model/ComputeMachineChange.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `updateComputePeriod()`
+
+> `updateComputePeriod($machine_id, $period_id, $compute_period_update): \Formyl\Model\ComputePeriodChange`
+
+Change a period's start, end or rate; a machine stopped now is its period's `to` set to now
+
+Owners only, as createComputeMachine (1.48.0). Each field given replaces the period's; `to` null is running now. A new `from` is held to the bounds of a new period's; the period still may not overlap another (409 `period_overlap`). The calls of the old range and the new are settled again (`resettles`; null when nothing changed). 404 for a period that isn't one of the machine's, or a machine that isn't one of the workspace's live machines.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$machine_id = 'machine_id_example'; // string | A machine of the workspace (listComputeMachines).
+$period_id = 'period_id_example'; // string
+$compute_period_update = new \Formyl\Model\ComputePeriodUpdate(); // \Formyl\Model\ComputePeriodUpdate
+
+try {
+    $result = $client->updateComputePeriod($machine_id, $period_id, $compute_period_update);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'updateComputePeriod: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->updateComputePeriodWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->updateComputePeriodAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **machine_id** | **string**| A machine of the workspace (listComputeMachines). | |
+| **period_id** | **string**|  | |
+| **compute_period_update** | [**\Formyl\Model\ComputePeriodUpdate**](../Model/ComputePeriodUpdate.md)|  | |
+
+### Return type
+
+[**\Formyl\Model\ComputePeriodChange**](../Model/ComputePeriodChange.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

@@ -59,12 +59,14 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *DefaultApi* | [**addCases**](docs/Api/DefaultApi.md#addcases) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases | Add cases to a draft version, all or none
 *DefaultApi* | [**addCasesFromTraces**](docs/Api/DefaultApi.md#addcasesfromtraces) | **POST** /v1/datasets/{datasetId}/versions/{version}/cases/from-traces | Make cases of a draft version from traces
+*DefaultApi* | [**addComputePeriod**](docs/Api/DefaultApi.md#addcomputeperiod) | **POST** /v1/compute/machines/{machineId}/periods | Add a time a machine ran, or runs from now, with its hourly rate
 *DefaultApi* | [**archiveReviewQueue**](docs/Api/DefaultApi.md#archivereviewqueue) | **POST** /v1/review-queues/{queueId}/archive | Archive a review queue
 *DefaultApi* | [**archiveScorer**](docs/Api/DefaultApi.md#archivescorer) | **POST** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it
 *DefaultApi* | [**checkProviderKey**](docs/Api/DefaultApi.md#checkproviderkey) | **POST** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key
 *DefaultApi* | [**completeOutputs**](docs/Api/DefaultApi.md#completeoutputs) | **PUT** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 *DefaultApi* | [**createAcceptance**](docs/Api/DefaultApi.md#createacceptance) | **POST** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 *DefaultApi* | [**createApiKey**](docs/Api/DefaultApi.md#createapikey) | **POST** /v1/api-keys | Make an API key; the secret is shown once
+*DefaultApi* | [**createComputeMachine**](docs/Api/DefaultApi.md#createcomputemachine) | **POST** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period
 *DefaultApi* | [**createDataset**](docs/Api/DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft
 *DefaultApi* | [**createDatasetVersion**](docs/Api/DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
 *DefaultApi* | [**createOutputs**](docs/Api/DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -77,6 +79,8 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**createRun**](docs/Api/DefaultApi.md#createrun) | **POST** /v1/runs | Start a run of a dataset version; the version is frozen
 *DefaultApi* | [**createScorer**](docs/Api/DefaultApi.md#createscorer) | **POST** /v1/scorers | The scorer of a definition, made if the project has none
 *DefaultApi* | [**deleteCase**](docs/Api/DefaultApi.md#deletecase) | **DELETE** /v1/datasets/{datasetId}/versions/{version}/cases/{key} | Delete a case from a draft version
+*DefaultApi* | [**deleteComputeMachine**](docs/Api/DefaultApi.md#deletecomputemachine) | **DELETE** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying
+*DefaultApi* | [**deleteComputePeriod**](docs/Api/DefaultApi.md#deletecomputeperiod) | **DELETE** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then
 *DefaultApi* | [**deleteDataset**](docs/Api/DefaultApi.md#deletedataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases
 *DefaultApi* | [**deletePrice**](docs/Api/DefaultApi.md#deleteprice) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model
 *DefaultApi* | [**deleteProject**](docs/Api/DefaultApi.md#deleteproject) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it
@@ -87,6 +91,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**finishRun**](docs/Api/DefaultApi.md#finishrun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed
 *DefaultApi* | [**getCaseComparison**](docs/Api/DefaultApi.md#getcasecomparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed
 *DefaultApi* | [**getComparison**](docs/Api/DefaultApi.md#getcomparison) | **GET** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
+*DefaultApi* | [**getComputeUsage**](docs/Api/DefaultApi.md#getcomputeusage) | **GET** /v1/compute/usage | The workspace&#39;s machines&#39; settled cost by day, idle time apart
 *DefaultApi* | [**getConversation**](docs/Api/DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first
 *DefaultApi* | [**getDailyTotals**](docs/Api/DefaultApi.md#getdailytotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model
 *DefaultApi* | [**getDataset**](docs/Api/DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions
@@ -107,6 +112,8 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**listAcceptances**](docs/Api/DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 *DefaultApi* | [**listApiKeys**](docs/Api/DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets
 *DefaultApi* | [**listCases**](docs/Api/DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
+*DefaultApi* | [**listComputeMachines**](docs/Api/DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods
+*DefaultApi* | [**listComputePeriods**](docs/Api/DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 *DefaultApi* | [**listConversations**](docs/Api/DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 *DefaultApi* | [**listDatasets**](docs/Api/DefaultApi.md#listdatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
 *DefaultApi* | [**listOutputs**](docs/Api/DefaultApi.md#listoutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
@@ -133,6 +140,8 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**skipReviewItem**](docs/Api/DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 *DefaultApi* | [**submitVerdict**](docs/Api/DefaultApi.md#submitverdict) | **POST** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once
 *DefaultApi* | [**unarchiveScorer**](docs/Api/DefaultApi.md#unarchivescorer) | **POST** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
+*DefaultApi* | [**updateComputeMachine**](docs/Api/DefaultApi.md#updatecomputemachine) | **PATCH** /v1/compute/machines/{machineId} | Rename a machine, or change the models it serves
+*DefaultApi* | [**updateComputePeriod**](docs/Api/DefaultApi.md#updatecomputeperiod) | **PATCH** /v1/compute/machines/{machineId}/periods/{periodId} | Change a period&#39;s start, end or rate; a machine stopped now is its period&#39;s &#x60;to&#x60; set to now
 *DefaultApi* | [**uploadScores**](docs/Api/DefaultApi.md#uploadscores) | **POST** /v1/runs/{runId}/scores | Upload scores of completed outputs, all or none
 
 ## Models
@@ -177,6 +186,22 @@ Class | Method | HTTP request | Description
 - [CompleteOutputs200Response](docs/Model/CompleteOutputs200Response.md)
 - [CompleteOutputsRequest](docs/Model/CompleteOutputsRequest.md)
 - [CompletedOutput](docs/Model/CompletedOutput.md)
+- [ComputeMachine](docs/Model/ComputeMachine.md)
+- [ComputeMachineChange](docs/Model/ComputeMachineChange.md)
+- [ComputeMachineInput](docs/Model/ComputeMachineInput.md)
+- [ComputeMachineUpdate](docs/Model/ComputeMachineUpdate.md)
+- [ComputeModel](docs/Model/ComputeModel.md)
+- [ComputePeriod](docs/Model/ComputePeriod.md)
+- [ComputePeriodChange](docs/Model/ComputePeriodChange.md)
+- [ComputePeriodInput](docs/Model/ComputePeriodInput.md)
+- [ComputePeriodUpdate](docs/Model/ComputePeriodUpdate.md)
+- [ComputeRefusal](docs/Model/ComputeRefusal.md)
+- [ComputeResettled](docs/Model/ComputeResettled.md)
+- [ComputeTotals](docs/Model/ComputeTotals.md)
+- [ComputeUsage](docs/Model/ComputeUsage.md)
+- [ComputeUsageDay](docs/Model/ComputeUsageDay.md)
+- [ComputeUsageMachinesInner](docs/Model/ComputeUsageMachinesInner.md)
+- [ComputeUsagePoolsInner](docs/Model/ComputeUsagePoolsInner.md)
 - [ConversationSummary](docs/Model/ConversationSummary.md)
 - [CreateApiKey201Response](docs/Model/CreateApiKey201Response.md)
 - [CreateApiKeyRequest](docs/Model/CreateApiKeyRequest.md)
@@ -213,6 +238,8 @@ Class | Method | HTTP request | Description
 - [ListAcceptances200Response](docs/Model/ListAcceptances200Response.md)
 - [ListApiKeys200Response](docs/Model/ListApiKeys200Response.md)
 - [ListCases200Response](docs/Model/ListCases200Response.md)
+- [ListComputeMachines200Response](docs/Model/ListComputeMachines200Response.md)
+- [ListComputePeriods200Response](docs/Model/ListComputePeriods200Response.md)
 - [ListConversations200Response](docs/Model/ListConversations200Response.md)
 - [ListDatasets200Response](docs/Model/ListDatasets200Response.md)
 - [ListOutputs200Response](docs/Model/ListOutputs200Response.md)
@@ -295,6 +322,7 @@ Class | Method | HTTP request | Description
 - [RepricingChange](docs/Model/RepricingChange.md)
 - [RepricingListing](docs/Model/RepricingListing.md)
 - [RepricingPrice](docs/Model/RepricingPrice.md)
+- [Resettles](docs/Model/Resettles.md)
 - [RetentionFloor](docs/Model/RetentionFloor.md)
 - [ReviewItem](docs/Model/ReviewItem.md)
 - [ReviewItemOneOf](docs/Model/ReviewItemOneOf.md)
@@ -367,7 +395,7 @@ support@formyl.ai
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `1.47.0`
+- API version: `1.48.0`
     - Package version: `0.1.0`
     - Generator version: `7.28.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

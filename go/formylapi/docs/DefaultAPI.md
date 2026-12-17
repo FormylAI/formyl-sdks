@@ -6,12 +6,14 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**AddCases**](DefaultAPI.md#AddCases) | **Post** /v1/datasets/{datasetId}/versions/{version}/cases | Add cases to a draft version, all or none
 [**AddCasesFromTraces**](DefaultAPI.md#AddCasesFromTraces) | **Post** /v1/datasets/{datasetId}/versions/{version}/cases/from-traces | Make cases of a draft version from traces
+[**AddComputePeriod**](DefaultAPI.md#AddComputePeriod) | **Post** /v1/compute/machines/{machineId}/periods | Add a time a machine ran, or runs from now, with its hourly rate
 [**ArchiveReviewQueue**](DefaultAPI.md#ArchiveReviewQueue) | **Post** /v1/review-queues/{queueId}/archive | Archive a review queue
 [**ArchiveScorer**](DefaultAPI.md#ArchiveScorer) | **Post** /v1/scorers/{scorerId}/archive | Archive a scorer, so new runs can&#39;t use it
 [**CheckProviderKey**](DefaultAPI.md#CheckProviderKey) | **Post** /v1/provider-keys/{providerKeyId}/check | Whether the provider takes the key
 [**CompleteOutputs**](DefaultAPI.md#CompleteOutputs) | **Put** /v1/runs/{runId}/outputs | Complete outputs, reserved or not, all or none
 [**CreateAcceptance**](DefaultAPI.md#CreateAcceptance) | **Post** /v1/runs/{runId}/acceptances | Record that a result of the run passed without being proven, and why
 [**CreateApiKey**](DefaultAPI.md#CreateApiKey) | **Post** /v1/api-keys | Make an API key; the secret is shown once
+[**CreateComputeMachine**](DefaultAPI.md#CreateComputeMachine) | **Post** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period
 [**CreateDataset**](DefaultAPI.md#CreateDataset) | **Post** /v1/datasets | Make a dataset, with version 1, an empty draft
 [**CreateDatasetVersion**](DefaultAPI.md#CreateDatasetVersion) | **Post** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
 [**CreateOutputs**](DefaultAPI.md#CreateOutputs) | **Post** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
@@ -24,6 +26,8 @@ Method | HTTP request | Description
 [**CreateRun**](DefaultAPI.md#CreateRun) | **Post** /v1/runs | Start a run of a dataset version; the version is frozen
 [**CreateScorer**](DefaultAPI.md#CreateScorer) | **Post** /v1/scorers | The scorer of a definition, made if the project has none
 [**DeleteCase**](DefaultAPI.md#DeleteCase) | **Delete** /v1/datasets/{datasetId}/versions/{version}/cases/{key} | Delete a case from a draft version
+[**DeleteComputeMachine**](DefaultAPI.md#DeleteComputeMachine) | **Delete** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying
+[**DeleteComputePeriod**](DefaultAPI.md#DeleteComputePeriod) | **Delete** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then
 [**DeleteDataset**](DefaultAPI.md#DeleteDataset) | **Delete** /v1/datasets/{datasetId} | Delete a dataset and its cases
 [**DeletePrice**](DefaultAPI.md#DeletePrice) | **Delete** /v1/prices | Stop using the workspace&#39;s own price for a model
 [**DeleteProject**](DefaultAPI.md#DeleteProject) | **Delete** /v1/projects/{projectId} | Delete a project and everything in it
@@ -34,6 +38,7 @@ Method | HTTP request | Description
 [**FinishRun**](DefaultAPI.md#FinishRun) | **Post** /v1/runs/{runId}/finish | Finish a run, finished or failed
 [**GetCaseComparison**](DefaultAPI.md#GetCaseComparison) | **Get** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed
 [**GetComparison**](DefaultAPI.md#GetComparison) | **Get** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
+[**GetComputeUsage**](DefaultAPI.md#GetComputeUsage) | **Get** /v1/compute/usage | The workspace&#39;s machines&#39; settled cost by day, idle time apart
 [**GetConversation**](DefaultAPI.md#GetConversation) | **Get** /v1/conversations/{conversationId} | One conversation and its traces, oldest first
 [**GetDailyTotals**](DefaultAPI.md#GetDailyTotals) | **Get** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model
 [**GetDataset**](DefaultAPI.md#GetDataset) | **Get** /v1/datasets/{datasetId} | One dataset and its versions
@@ -54,6 +59,8 @@ Method | HTTP request | Description
 [**ListAcceptances**](DefaultAPI.md#ListAcceptances) | **Get** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 [**ListApiKeys**](DefaultAPI.md#ListApiKeys) | **Get** /v1/api-keys | The workspace&#39;s API keys, never their secrets
 [**ListCases**](DefaultAPI.md#ListCases) | **Get** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
+[**ListComputeMachines**](DefaultAPI.md#ListComputeMachines) | **Get** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods
+[**ListComputePeriods**](DefaultAPI.md#ListComputePeriods) | **Get** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 [**ListConversations**](DefaultAPI.md#ListConversations) | **Get** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 [**ListDatasets**](DefaultAPI.md#ListDatasets) | **Get** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
 [**ListOutputs**](DefaultAPI.md#ListOutputs) | **Get** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
@@ -80,6 +87,8 @@ Method | HTTP request | Description
 [**SkipReviewItem**](DefaultAPI.md#SkipReviewItem) | **Post** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
 [**SubmitVerdict**](DefaultAPI.md#SubmitVerdict) | **Post** /v1/review-items/{itemId}/verdict | The item&#39;s verdict, recorded once
 [**UnarchiveScorer**](DefaultAPI.md#UnarchiveScorer) | **Post** /v1/scorers/{scorerId}/unarchive | Unarchive a scorer, so new runs can use it again
+[**UpdateComputeMachine**](DefaultAPI.md#UpdateComputeMachine) | **Patch** /v1/compute/machines/{machineId} | Rename a machine, or change the models it serves
+[**UpdateComputePeriod**](DefaultAPI.md#UpdateComputePeriod) | **Patch** /v1/compute/machines/{machineId}/periods/{periodId} | Change a period&#39;s start, end or rate; a machine stopped now is its period&#39;s &#x60;to&#x60; set to now
 [**UploadScores**](DefaultAPI.md#UploadScores) | **Post** /v1/runs/{runId}/scores | Upload scores of completed outputs, all or none
 
 
@@ -219,6 +228,79 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**AddCasesFromTraces201Response**](AddCasesFromTraces201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## AddComputePeriod
+
+> ComputePeriodChange AddComputePeriod(ctx, machineId).ComputePeriodInput(computePeriodInput).Execute()
+
+Add a time a machine ran, or runs from now, with its hourly rate
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+	computePeriodInput := *openapiclient.NewComputePeriodInput(time.Now(), float64(123)) // ComputePeriodInput | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.AddComputePeriod(context.Background(), machineId).ComputePeriodInput(computePeriodInput).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.AddComputePeriod``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `AddComputePeriod`: ComputePeriodChange
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.AddComputePeriod`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiAddComputePeriodRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **computePeriodInput** | [**ComputePeriodInput**](ComputePeriodInput.md) |  | 
+
+### Return type
+
+[**ComputePeriodChange**](ComputePeriodChange.md)
 
 ### Authorization
 
@@ -644,6 +726,72 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CreateApiKey201Response**](CreateApiKey201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateComputeMachine
+
+> ComputeMachineChange CreateComputeMachine(ctx).ComputeMachineInput(computeMachineInput).Execute()
+
+Add a machine the workspace rents by the hour, with its first running period
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	computeMachineInput := *openapiclient.NewComputeMachineInput("Name_example", []openapiclient.ComputeModel{*openapiclient.NewComputeModel("Provider_example", "Model_example")}) // ComputeMachineInput | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.CreateComputeMachine(context.Background()).ComputeMachineInput(computeMachineInput).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateComputeMachine``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateComputeMachine`: ComputeMachineChange
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateComputeMachine`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateComputeMachineRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **computeMachineInput** | [**ComputeMachineInput**](ComputeMachineInput.md) |  | 
+
+### Return type
+
+[**ComputeMachineChange**](ComputeMachineChange.md)
 
 ### Authorization
 
@@ -1479,6 +1627,149 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## DeleteComputeMachine
+
+> ComputeResettled DeleteComputeMachine(ctx, machineId).Execute()
+
+Delete a machine; its periods stop applying
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.DeleteComputeMachine(context.Background(), machineId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.DeleteComputeMachine``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DeleteComputeMachine`: ComputeResettled
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.DeleteComputeMachine`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteComputeMachineRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**ComputeResettled**](ComputeResettled.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DeleteComputePeriod
+
+> ComputeResettled DeleteComputePeriod(ctx, machineId, periodId).Execute()
+
+Delete a period; its calls are priced as if the machine hadn't run then
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+	periodId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.DeleteComputePeriod(context.Background(), machineId, periodId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.DeleteComputePeriod``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DeleteComputePeriod`: ComputeResettled
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.DeleteComputePeriod`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+**periodId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteComputePeriodRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**ComputeResettled**](ComputeResettled.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## DeleteDataset
 
 > DeleteDataset(ctx, datasetId).Execute()
@@ -2166,6 +2457,75 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Comparison**](Comparison.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetComputeUsage
+
+> ComputeUsage GetComputeUsage(ctx).From(from).To(to).Execute()
+
+The workspace's machines' settled cost by day, idle time apart
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	from := time.Now() // string |  (optional)
+	to := time.Now() // string |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetComputeUsage(context.Background()).From(from).To(to).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetComputeUsage``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetComputeUsage`: ComputeUsage
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetComputeUsage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetComputeUsageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **from** | **string** |  | 
+ **to** | **string** |  | 
+
+### Return type
+
+[**ComputeUsage**](ComputeUsage.md)
 
 ### Authorization
 
@@ -3576,6 +3936,141 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ListCases200Response**](ListCases200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListComputeMachines
+
+> ListComputeMachines200Response ListComputeMachines(ctx).Execute()
+
+The workspace's machines rented by the hour, each with its models and latest periods
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListComputeMachines(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListComputeMachines``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListComputeMachines`: ListComputeMachines200Response
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListComputeMachines`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListComputeMachinesRequest struct via the builder pattern
+
+
+### Return type
+
+[**ListComputeMachines200Response**](ListComputeMachines200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListComputePeriods
+
+> ListComputePeriods200Response ListComputePeriods(ctx, machineId).Limit(limit).Cursor(cursor).Execute()
+
+A machine's running periods, newest first
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+	limit := int64(789) // int64 |  (optional) (default to 50)
+	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListComputePeriods(context.Background(), machineId).Limit(limit).Cursor(cursor).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListComputePeriods``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListComputePeriods`: ListComputePeriods200Response
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListComputePeriods`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListComputePeriodsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **limit** | **int64** |  | [default to 50]
+ **cursor** | **string** | The previous page&#39;s nextCursor. | 
+
+### Return type
+
+[**ListComputePeriods200Response**](ListComputePeriods200Response.md)
 
 ### Authorization
 
@@ -5431,6 +5926,153 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UpdateComputeMachine
+
+> ComputeMachineChange UpdateComputeMachine(ctx, machineId).ComputeMachineUpdate(computeMachineUpdate).Execute()
+
+Rename a machine, or change the models it serves
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+	computeMachineUpdate := *openapiclient.NewComputeMachineUpdate() // ComputeMachineUpdate | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.UpdateComputeMachine(context.Background(), machineId).ComputeMachineUpdate(computeMachineUpdate).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.UpdateComputeMachine``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UpdateComputeMachine`: ComputeMachineChange
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.UpdateComputeMachine`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUpdateComputeMachineRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **computeMachineUpdate** | [**ComputeMachineUpdate**](ComputeMachineUpdate.md) |  | 
+
+### Return type
+
+[**ComputeMachineChange**](ComputeMachineChange.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UpdateComputePeriod
+
+> ComputePeriodChange UpdateComputePeriod(ctx, machineId, periodId).ComputePeriodUpdate(computePeriodUpdate).Execute()
+
+Change a period's start, end or rate; a machine stopped now is its period's `to` set to now
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	machineId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | A machine of the workspace (listComputeMachines).
+	periodId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	computePeriodUpdate := *openapiclient.NewComputePeriodUpdate() // ComputePeriodUpdate | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.UpdateComputePeriod(context.Background(), machineId, periodId).ComputePeriodUpdate(computePeriodUpdate).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.UpdateComputePeriod``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UpdateComputePeriod`: ComputePeriodChange
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.UpdateComputePeriod`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**machineId** | **string** | A machine of the workspace (listComputeMachines). | 
+**periodId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUpdateComputePeriodRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **computePeriodUpdate** | [**ComputePeriodUpdate**](ComputePeriodUpdate.md) |  | 
+
+### Return type
+
+[**ComputePeriodChange**](ComputePeriodChange.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
