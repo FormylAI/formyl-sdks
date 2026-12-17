@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.48.0
+API version: 1.49.0
 Contact: support@formyl.ai
 */
 
@@ -5010,6 +5010,300 @@ func (a *DefaultAPIService) DeleteTraceExecute(r ApiDeleteTraceRequest) (*Deleti
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 501 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiEstimateComparisonRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	baseline *string
+	candidate *string
+	limit *float64
+	scorer *string
+	metric *string
+	effect *float64
+	power *float64
+	trials *int64
+	cases *int64
+	arms *string
+}
+
+// The pilot&#39;s baseline run.
+func (r ApiEstimateComparisonRequest) Baseline(baseline string) ApiEstimateComparisonRequest {
+	r.baseline = &baseline
+	return r
+}
+
+// The pilot&#39;s candidate run (one).
+func (r ApiEstimateComparisonRequest) Candidate(candidate string) ApiEstimateComparisonRequest {
+	r.candidate = &candidate
+	return r
+}
+
+// The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
+func (r ApiEstimateComparisonRequest) Limit(limit float64) ApiEstimateComparisonRequest {
+	r.limit = &limit
+	return r
+}
+
+// The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400).
+func (r ApiEstimateComparisonRequest) Scorer(scorer string) ApiEstimateComparisonRequest {
+	r.scorer = &scorer
+	return r
+}
+
+// The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;.
+func (r ApiEstimateComparisonRequest) Metric(metric string) ApiEstimateComparisonRequest {
+	r.metric = &metric
+	return r
+}
+
+// The assumed true mean difference, candidate minus baseline, in the score&#39;s units.
+func (r ApiEstimateComparisonRequest) Effect(effect float64) ApiEstimateComparisonRequest {
+	r.effect = &effect
+	return r
+}
+
+// The share of runs of the planned size that should prove the limit.
+func (r ApiEstimateComparisonRequest) Power(power float64) ApiEstimateComparisonRequest {
+	r.power = &power
+	return r
+}
+
+// Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out.
+func (r ApiEstimateComparisonRequest) Trials(trials int64) ApiEstimateComparisonRequest {
+	r.trials = &trials
+	return r
+}
+
+// The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out.
+func (r ApiEstimateComparisonRequest) Cases(cases int64) ApiEstimateComparisonRequest {
+	r.cases = &cases
+	return r
+}
+
+// &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for).
+func (r ApiEstimateComparisonRequest) Arms(arms string) ApiEstimateComparisonRequest {
+	r.arms = &arms
+	return r
+}
+
+func (r ApiEstimateComparisonRequest) Execute() (*ComparisonEstimate, *http.Response, error) {
+	return r.ApiService.EstimateComparisonExecute(r)
+}
+
+/*
+EstimateComparison How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
+
+Needs the `read` scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 `dataset_versions_differ`), for one target (`scorer`, a number or yes/no scorer, or `metric`, an output metric or `agent_error_rate`): how many cases a run needs for the quality-limit test to prove `limit`, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don't change.
+
+**The test sized** is the gate's: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case's difference is the target's exactly as `getComparison` forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (`effect`) and a power P (`power`), the margin is m = L + δ (higher-is-better) or L - δ (lower), and the cases needed N = ceil(((z + z_P)·σ_T/m)²), at least 10, z = 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.
+
+**Cases and trials.** σ_T² = B + W_b/T_b + W_c/T_c: B the variance between cases, W each side's variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise `repeats` is unavailable (`single_trial`) and σ_T is the pilot's spread at its own trials. With `arms=both` both runs are planned at `trials`; with `arms=candidate` only the candidate is, the baseline's trials as in the pilot. `repeats` lists the cases needed at 1 to 10 trials a case, each with its cost, and `repeatingStopsHelpingAt`: the first trial count past which one more trial cuts the cases needed by less than 10%.
+
+**Ranges, never one number.** The pilot's standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded `<baseline run ID>:<candidate run ID>:estimate:<scorer ID or metric name>`); σ_T is scaled by its ends, and every count, limit and cost is given at both (`low` from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot's size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is `rough` exactly when `pilot.roughBecause` isn't empty: `few_cases` (under 30 pilot cases), `one_case_dominates` (`pilot.topCaseShare`, the largest single case's share of the differences' squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). `pilot.estimate`, `low` and `high` are the target's mean difference and 95% interval, as `getComparison` gives them. `smallestLimit.atPilot` is at the pilot's own trials.
+
+**Status** (a string; more values may come): `ok`; `not_comparable` (a label or pairwise scorer, or a target only one run has); `too_few_cases` (under 10 cases compared); `no_spread` (every case agreed, so no size can be said); `effect_beyond_limit` (m ≤ 0, or a margin so small no countable size proves it). `casesNeeded`, `smallestLimit`, `repeats` and `cost` come with `ok` only; `pilot` always.
+
+**Cost,** from the pilot's realized costs, never a guessed price, for both runs (`arms=both`, the same run twice when it is both) or the candidate's only. Agent, per output: each matched case's mean cost of its priced traced trials (the breakdown's cost per case); judges, per output: each matched case's mean over all its outputs of their priced judge calls' cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With `arms=both` each end is the sum of the two runs' 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed `ok` with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (`reason` `mostly_unpriced`) when over half of a run's agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can't be read: `no_traces` (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), `unavailable` (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (`unavailable`) if an arm's judge cost can't be formed: never taken as 0.
+
+**Limits** as `getComparison`'s, for one target: 422 `comparison_too_large` past its trial values (each run's completed outputs and the target's values only, a metric's own; `narrowWith` empty, nothing narrower to ask); 422 `unknown_scorer` when `scorer` is none of the runs' or the project's pairwise scorers; 400 `bad_request` (with a `message` and the `scorers`' IDs) when a name matches two scorers, since an estimate has one target; 503 `busy` while the pool is full.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiEstimateComparisonRequest
+*/
+func (a *DefaultAPIService) EstimateComparison(ctx context.Context) ApiEstimateComparisonRequest {
+	return ApiEstimateComparisonRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return ComparisonEstimate
+func (a *DefaultAPIService) EstimateComparisonExecute(r ApiEstimateComparisonRequest) (*ComparisonEstimate, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ComparisonEstimate
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.EstimateComparison")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/comparisons/estimate"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.baseline == nil {
+		return localVarReturnValue, nil, reportError("baseline is required and must be specified")
+	}
+	if r.candidate == nil {
+		return localVarReturnValue, nil, reportError("candidate is required and must be specified")
+	}
+	if r.limit == nil {
+		return localVarReturnValue, nil, reportError("limit is required and must be specified")
+	}
+	if *r.limit < 0 {
+		return localVarReturnValue, nil, reportError("limit must be greater than 0")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "baseline", r.baseline, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "candidate", r.candidate, "form", "")
+	if r.scorer != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "scorer", r.scorer, "form", "")
+	}
+	if r.metric != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "metric", r.metric, "form", "")
+	}
+	parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	if r.effect != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "effect", r.effect, "form", "")
+	} else {
+		var defaultValue float64 = 0
+		parameterAddToHeaderOrQuery(localVarQueryParams, "effect", defaultValue, "form", "")
+		r.effect = &defaultValue
+	}
+	if r.power != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "power", r.power, "form", "")
+	} else {
+		var defaultValue float64 = 0.8
+		parameterAddToHeaderOrQuery(localVarQueryParams, "power", defaultValue, "form", "")
+		r.power = &defaultValue
+	}
+	if r.trials != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "trials", r.trials, "form", "")
+	}
+	if r.cases != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cases", r.cases, "form", "")
+	}
+	if r.arms != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "arms", r.arms, "form", "")
+	} else {
+		var defaultValue string = "both"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "arms", defaultValue, "form", "")
+		r.arms = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v ComparisonRefused
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

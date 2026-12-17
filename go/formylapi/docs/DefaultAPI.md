@@ -35,6 +35,7 @@ Method | HTTP request | Description
 [**DeleteProviderKey**](DefaultAPI.md#DeleteProviderKey) | **Delete** /v1/provider-keys/{providerKeyId} | Delete a provider key
 [**DeleteRun**](DefaultAPI.md#DeleteRun) | **Delete** /v1/runs/{runId} | Delete a run, its outputs and their scores
 [**DeleteTrace**](DefaultAPI.md#DeleteTrace) | **Delete** /v1/traces/{traceId} | Delete one trace
+[**EstimateComparison**](DefaultAPI.md#EstimateComparison) | **Get** /v1/comparisons/estimate | How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 [**FinishRun**](DefaultAPI.md#FinishRun) | **Post** /v1/runs/{runId}/finish | Finish a run, finished or failed
 [**GetCaseComparison**](DefaultAPI.md#GetCaseComparison) | **Get** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed
 [**GetComparison**](DefaultAPI.md#GetComparison) | **Get** /v1/comparisons | Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
@@ -2237,6 +2238,90 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Deletion**](Deletion.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## EstimateComparison
+
+> ComparisonEstimate EstimateComparison(ctx).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Execute()
+
+How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	baseline := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | The pilot's baseline run.
+	candidate := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | The pilot's candidate run (one).
+	limit := float64(1.2) // float64 | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
+	scorer := "scorer_example" // string | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400). (optional)
+	metric := "metric_example" // string | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`. (optional)
+	effect := float64(1.2) // float64 | The assumed true mean difference, candidate minus baseline, in the score's units. (optional) (default to 0)
+	power := float64(1.2) // float64 | The share of runs of the planned size that should prove the limit. (optional) (default to 0.8)
+	trials := int64(789) // int64 | Planned trials a case; the candidate run's `trials` when left out. (optional)
+	cases := int64(789) // int64 | The size `smallestLimit.atCases` is given at; the dataset version's case count when left out. (optional)
+	arms := "arms_example" // string | `both`: both runs are planned (and costed) at `trials`. `candidate`: only the candidate is, the baseline kept as it was in the pilot (in CI, main's run is already paid for). (optional) (default to "both")
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.EstimateComparison(context.Background()).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.EstimateComparison``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `EstimateComparison`: ComparisonEstimate
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.EstimateComparison`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiEstimateComparisonRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **baseline** | **string** | The pilot&#39;s baseline run. | 
+ **candidate** | **string** | The pilot&#39;s candidate run (one). | 
+ **limit** | **float64** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. | 
+ **scorer** | **string** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | 
+ **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | 
+ **effect** | **float64** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [default to 0]
+ **power** | **float64** | The share of runs of the planned size that should prove the limit. | [default to 0.8]
+ **trials** | **int64** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | 
+ **cases** | **int64** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | 
+ **arms** | **string** | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [default to &quot;both&quot;]
+
+### Return type
+
+[**ComparisonEstimate**](ComparisonEstimate.md)
 
 ### Authorization
 

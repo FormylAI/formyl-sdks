@@ -66,6 +66,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**deleteRunWithHttpInfo**](DefaultApi.md#deleteRunWithHttpInfo) | **DELETE** /v1/runs/{runId} | Delete a run, its outputs and their scores |
 | [**deleteTrace**](DefaultApi.md#deleteTrace) | **DELETE** /v1/traces/{traceId} | Delete one trace |
 | [**deleteTraceWithHttpInfo**](DefaultApi.md#deleteTraceWithHttpInfo) | **DELETE** /v1/traces/{traceId} | Delete one trace |
+| [**estimateComparison**](DefaultApi.md#estimateComparison) | **GET** /v1/comparisons/estimate | How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost |
+| [**estimateComparisonWithHttpInfo**](DefaultApi.md#estimateComparisonWithHttpInfo) | **GET** /v1/comparisons/estimate | How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost |
 | [**finishRun**](DefaultApi.md#finishRun) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**finishRunWithHttpInfo**](DefaultApi.md#finishRunWithHttpInfo) | **POST** /v1/runs/{runId}/finish | Finish a run, finished or failed |
 | [**getCaseComparison**](DefaultApi.md#getCaseComparison) | **GET** /v1/comparisons/cases | One scorer&#39;s cases in a baseline and a candidate run, by how much they changed |
@@ -4743,6 +4745,181 @@ ApiResponse<[**Deletion**](Deletion.md)>
 | ------------- | ------------- | ------------- | -------------|
 | **traceId** | **String** |  | |
 | **project** | **String** | The project&#39;s slug or id, for a caller whose key is not limited to one. | [optional] |
+
+
+
+## estimateComparison
+
+> ComparisonEstimate estimateComparison(estimateComparisonRequest)
+
+How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
+
+Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | The pilot's baseline run.
+        UUID candidate = UUID.randomUUID(); // UUID | The pilot's candidate run (one).
+        BigDecimal limit = new BigDecimal(78); // BigDecimal | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
+        String scorer = "scorer_example"; // String | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400).
+        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`.
+        BigDecimal effect = new BigDecimal("0"); // BigDecimal | The assumed true mean difference, candidate minus baseline, in the score's units.
+        BigDecimal power = new BigDecimal("0.8"); // BigDecimal | The share of runs of the planned size that should prove the limit.
+        Long trials = 56L; // Long | Planned trials a case; the candidate run's `trials` when left out.
+        Long cases = 56L; // Long | The size `smallestLimit.atCases` is given at; the dataset version's case count when left out.
+        String arms = "both"; // String | `both`: both runs are planned (and costed) at `trials`. `candidate`: only the candidate is, the baseline kept as it was in the pilot (in CI, main's run is already paid for).
+        try {
+            ComparisonEstimate result = formyl.estimateComparison(baseline, candidate, limit, scorer, metric, effect, power, trials, cases, arms);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling estimateComparison");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| estimateComparisonRequest | [**APIestimateComparisonRequest**](DefaultApi.md#APIestimateComparisonRequest)|-|-|
+
+### Return type
+
+[**ComparisonEstimate**](ComparisonEstimate.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The estimate. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+## estimateComparisonWithHttpInfo
+
+> ApiResponse<ComparisonEstimate> estimateComparisonWithHttpInfo(estimateComparisonRequest)
+
+How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
+
+Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | The pilot's baseline run.
+        UUID candidate = UUID.randomUUID(); // UUID | The pilot's candidate run (one).
+        BigDecimal limit = new BigDecimal(78); // BigDecimal | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
+        String scorer = "scorer_example"; // String | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400).
+        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`.
+        BigDecimal effect = new BigDecimal("0"); // BigDecimal | The assumed true mean difference, candidate minus baseline, in the score's units.
+        BigDecimal power = new BigDecimal("0.8"); // BigDecimal | The share of runs of the planned size that should prove the limit.
+        Long trials = 56L; // Long | Planned trials a case; the candidate run's `trials` when left out.
+        Long cases = 56L; // Long | The size `smallestLimit.atCases` is given at; the dataset version's case count when left out.
+        String arms = "both"; // String | `both`: both runs are planned (and costed) at `trials`. `candidate`: only the candidate is, the baseline kept as it was in the pilot (in CI, main's run is already paid for).
+        try {
+            ApiResponse<ComparisonEstimate> response = formyl.estimateComparisonWithHttpInfo(baseline, candidate, limit, scorer, metric, effect, power, trials, cases, arms);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling estimateComparison");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| estimateComparisonRequest | [**APIestimateComparisonRequest**](DefaultApi.md#APIestimateComparisonRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**ComparisonEstimate**](ComparisonEstimate.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The estimate. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+
+<a id="APIestimateComparisonRequest"></a>
+## APIestimateComparisonRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **baseline** | **UUID** | The pilot&#39;s baseline run. | |
+| **candidate** | **UUID** | The pilot&#39;s candidate run (one). | |
+| **limit** | **BigDecimal** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. | |
+| **scorer** | **String** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | [optional] |
+| **metric** | **String** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | [optional] |
+| **effect** | **BigDecimal** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [optional] [default to 0] |
+| **power** | **BigDecimal** | The share of runs of the planned size that should prove the limit. | [optional] [default to 0.8] |
+| **trials** | **Long** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | [optional] |
+| **cases** | **Long** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | [optional] |
+| **arms** | **String** | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [optional] [default to both] [enum: both, candidate] |
 
 
 

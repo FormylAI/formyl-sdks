@@ -1,0 +1,11 @@
+# EstimateCostPart
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**estimate** | **float** |  |
+**low** | **float** |  |
+**high** | **float** |  |
+
+[[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

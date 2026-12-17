@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.48.0
+  version: 1.49.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -4277,6 +4277,227 @@ paths:
               style: simple
       summary: "One scorer's cases in a baseline and a candidate run, by how much\
         \ they changed"
+  /v1/comparisons/estimate:
+    get:
+      description: |-
+        Needs the `read` scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 `dataset_versions_differ`), for one target (`scorer`, a number or yes/no scorer, or `metric`, an output metric or `agent_error_rate`): how many cases a run needs for the quality-limit test to prove `limit`, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don't change.
+
+        **The test sized** is the gate's: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case's difference is the target's exactly as `getComparison` forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (`effect`) and a power P (`power`), the margin is m = L + δ (higher-is-better) or L - δ (lower), and the cases needed N = ceil(((z + z_P)·σ_T/m)²), at least 10, z = 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.
+
+        **Cases and trials.** σ_T² = B + W_b/T_b + W_c/T_c: B the variance between cases, W each side's variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise `repeats` is unavailable (`single_trial`) and σ_T is the pilot's spread at its own trials. With `arms=both` both runs are planned at `trials`; with `arms=candidate` only the candidate is, the baseline's trials as in the pilot. `repeats` lists the cases needed at 1 to 10 trials a case, each with its cost, and `repeatingStopsHelpingAt`: the first trial count past which one more trial cuts the cases needed by less than 10%.
+
+        **Ranges, never one number.** The pilot's standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded `<baseline run ID>:<candidate run ID>:estimate:<scorer ID or metric name>`); σ_T is scaled by its ends, and every count, limit and cost is given at both (`low` from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot's size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is `rough` exactly when `pilot.roughBecause` isn't empty: `few_cases` (under 30 pilot cases), `one_case_dominates` (`pilot.topCaseShare`, the largest single case's share of the differences' squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). `pilot.estimate`, `low` and `high` are the target's mean difference and 95% interval, as `getComparison` gives them. `smallestLimit.atPilot` is at the pilot's own trials.
+
+        **Status** (a string; more values may come): `ok`; `not_comparable` (a label or pairwise scorer, or a target only one run has); `too_few_cases` (under 10 cases compared); `no_spread` (every case agreed, so no size can be said); `effect_beyond_limit` (m ≤ 0, or a margin so small no countable size proves it). `casesNeeded`, `smallestLimit`, `repeats` and `cost` come with `ok` only; `pilot` always.
+
+        **Cost,** from the pilot's realized costs, never a guessed price, for both runs (`arms=both`, the same run twice when it is both) or the candidate's only. Agent, per output: each matched case's mean cost of its priced traced trials (the breakdown's cost per case); judges, per output: each matched case's mean over all its outputs of their priced judge calls' cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With `arms=both` each end is the sum of the two runs' 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed `ok` with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (`reason` `mostly_unpriced`) when over half of a run's agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can't be read: `no_traces` (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), `unavailable` (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (`unavailable`) if an arm's judge cost can't be formed: never taken as 0.
+
+        **Limits** as `getComparison`'s, for one target: 422 `comparison_too_large` past its trial values (each run's completed outputs and the target's values only, a metric's own; `narrowWith` empty, nothing narrower to ask); 422 `unknown_scorer` when `scorer` is none of the runs' or the project's pairwise scorers; 400 `bad_request` (with a `message` and the `scorers`' IDs) when a name matches two scorers, since an estimate has one target; 503 `busy` while the pool is full.
+      operationId: estimateComparison
+      parameters:
+      - description: The pilot's baseline run.
+        explode: true
+        in: query
+        name: baseline
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: The pilot's candidate run (one).
+        explode: true
+        in: query
+        name: candidate
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: "The target, a scorer of the runs by ID or name (a name of two\
+          \ scorers is a 400: name one by ID). Exactly one of `scorer` and `metric`\
+          \ (else 400)."
+        explode: true
+        in: query
+        name: scorer
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "The target, a numeric metric of the runs' outputs, or `agent_error_rate`.\
+          \ Its direction is the one `getComparison` gives it. A metric only one run\
+          \ carries, or neither, is `not_comparable`."
+        explode: true
+        in: query
+        name: metric
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "The limit, in the score's own units (≥ 0): the loss tolerated\
+          \ (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1,\
+          \ so 0.02 is 2 points."
+        explode: true
+        in: query
+        name: limit
+        required: true
+        schema:
+          format: double
+          minimum: 0
+          type: number
+        style: form
+      - description: "The assumed true mean difference, candidate minus baseline,\
+          \ in the score's units."
+        explode: true
+        in: query
+        name: effect
+        required: false
+        schema:
+          default: 0
+          format: double
+          type: number
+        style: form
+      - description: The share of runs of the planned size that should prove the limit.
+        explode: true
+        in: query
+        name: power
+        required: false
+        schema:
+          default: 0.8
+          format: double
+          maximum: 0.99
+          minimum: 0.5
+          type: number
+        style: form
+      - description: Planned trials a case; the candidate run's `trials` when left
+          out.
+        explode: true
+        in: query
+        name: trials
+        required: false
+        schema:
+          format: int64
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: The size `smallestLimit.atCases` is given at; the dataset version's
+          case count when left out.
+        explode: true
+        in: query
+        name: cases
+        required: false
+        schema:
+          format: int64
+          maximum: 1000000
+          minimum: 1
+          type: integer
+        style: form
+      - description: "`both`: both runs are planned (and costed) at `trials`. `candidate`:\
+          \ only the candidate is, the baseline kept as it was in the pilot (in CI,\
+          \ main's run is already paid for)."
+        explode: true
+        in: query
+        name: arms
+        required: false
+        schema:
+          default: both
+          enum:
+          - both
+          - candidate
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonEstimate"
+          description: The estimate.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: A run named is none of the workspace's (or was deleted).
+        "422":
+          content:
+            application/json:
+              example:
+                error: unknown_scorer
+                scorers:
+                - tone
+              schema:
+                $ref: "#/components/schemas/ComparisonRefused"
+          description: "The runs don't share a dataset version (`dataset_versions_differ`),\
+            \ the scorer is neither run's (`unknown_scorer`, with `scorers` as sent),\
+            \ or the runs are over `comparison_too_large`'s trial values."
+        "503":
+          content:
+            application/json:
+              example:
+                error: busy
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Other comparisons fill the pool that computes verdicts; try
+            again after Retry-After seconds (`busy`).
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again.
+              explode: false
+              schema:
+                format: int64
+                type: integer
+              style: simple
+      summary: "How many cases would prove a quality limit, the smallest limit a size\
+        \ proves, and what the run would cost"
   /v1/pairings:
     get:
       description: "Needs the `read` scope (1.19.0). Each with its counts, status\
@@ -13384,6 +13605,284 @@ components:
       required:
       - error
       type: object
+    ComparisonEstimate:
+      description: "How many cases would prove a quality limit, from a pilot comparison\
+        \ (1.49.0, `estimateComparison`). Every count, limit and cost is a range from\
+        \ the pilot's spread; `casesNeeded`, `smallestLimit`, `repeats` and `cost`\
+        \ are null unless `status` is `ok`."
+      example:
+        target:
+          scorer: {}
+          metric: metric
+          direction: direction
+          valueType: valueType
+        pilot:
+          cases: 0
+          trials:
+            baseline: 1
+            candidate: 1
+          estimate: 5.962133916683182
+          low: 5.637376656633329
+          high: 2.3021358869347655
+          sd: 7.061401241503109
+          sdLow: 9.301444243932576
+          sdHigh: 3.616076749251911
+          topCaseShare: 0.20271230230023218
+          roughBecause:
+          - roughBecause
+          - roughBecause
+          rough: true
+        assumed:
+          limit: 4.145608029883936
+          effect: 7.386281948385884
+          power: 1.2315135367772556
+          trials: 1
+          cases: 1
+          arms: arms
+        status: status
+        casesNeeded: {}
+        smallestLimit: {}
+        repeats: {}
+        cost: {}
+      properties:
+        target:
+          $ref: "#/components/schemas/ComparisonEstimate_target"
+        pilot:
+          $ref: "#/components/schemas/ComparisonEstimate_pilot"
+        assumed:
+          $ref: "#/components/schemas/ComparisonEstimate_assumed"
+        status:
+          description: "`ok`, `not_comparable`, `too_few_cases`, `no_spread` or `effect_beyond_limit`\
+            \ (m ≤ 0, or a margin so small no countable size proves it; see the operation).\
+            \ A string, so later values don't break a client: treat one you don't\
+            \ know as no estimate."
+          type: string
+        casesNeeded:
+          allOf:
+          - $ref: "#/components/schemas/EstimateCases"
+          description: The cases a run needs at the planned trials; null unless `ok`.
+          nullable: true
+          type: object
+        smallestLimit:
+          allOf:
+          - $ref: "#/components/schemas/EstimateLimits"
+          description: The smallest limit provable at the planned trials; null unless
+            `ok`.
+          nullable: true
+          type: object
+        repeats:
+          allOf:
+          - $ref: "#/components/schemas/EstimateRepeats"
+          description: The cases needed at 1 to 10 trials a case; null unless `ok`.
+          nullable: true
+          type: object
+        cost:
+          allOf:
+          - $ref: "#/components/schemas/EstimateCost"
+          description: What the planned run would cost; null unless `ok`.
+          nullable: true
+          type: object
+      required:
+      - assumed
+      - casesNeeded
+      - cost
+      - pilot
+      - repeats
+      - smallestLimit
+      - status
+      - target
+      type: object
+    EstimateScorer:
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: "#/components/schemas/ScorerKind"
+      required:
+      - id
+      - kind
+      - name
+      type: object
+    EstimateRange:
+      description: "A range, its low end from the low end of the pilot's spread."
+      properties:
+        low:
+          format: double
+          type: number
+        high:
+          format: double
+          type: number
+      required:
+      - high
+      - low
+      type: object
+    EstimateCount:
+      description: A count's range.
+      properties:
+        low:
+          format: int64
+          minimum: 0
+          type: integer
+        high:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - high
+      - low
+      type: object
+    EstimateCases:
+      description: "The cases needed, and `toAdd`, how many more the dataset needs\
+        \ (0 when it has enough)."
+      properties:
+        low:
+          format: int64
+          minimum: 10
+          type: integer
+        high:
+          format: int64
+          minimum: 10
+          type: integer
+        datasetCases:
+          description: The dataset version's cases.
+          format: int64
+          minimum: 0
+          type: integer
+        toAdd:
+          $ref: "#/components/schemas/EstimateCount"
+      required:
+      - datasetCases
+      - high
+      - low
+      - toAdd
+      type: object
+    EstimateLimits:
+      properties:
+        atCases:
+          allOf:
+          - $ref: "#/components/schemas/EstimateRange"
+          description: At `assumed.cases`; null under 10.
+          nullable: true
+          type: object
+        atPilot:
+          allOf:
+          - $ref: "#/components/schemas/EstimateRange"
+          description: At the pilot's cases and its own trials; null under 10.
+          nullable: true
+          type: object
+      required:
+      - atCases
+      - atPilot
+      type: object
+    EstimateRepeats:
+      properties:
+        available:
+          type: boolean
+        reason:
+          description: "Why repeats are unavailable: `single_trial` (fewer than 10\
+            \ cases with 2 or more usable trials on a side). A string; null when available."
+          nullable: true
+          type: string
+        options:
+          description: "Trials 1 to 10 a case, each with the cases needed and the\
+            \ cost; empty when unavailable."
+          items:
+            $ref: "#/components/schemas/EstimateRepeat"
+          type: array
+        repeatingStopsHelpingAt:
+          description: The first trial count past which one more trial cuts the cases
+            needed by less than 10% (10 if none).
+          format: int64
+          nullable: true
+          type: integer
+      required:
+      - available
+      - options
+      - reason
+      - repeatingStopsHelpingAt
+      type: object
+    EstimateRepeat:
+      properties:
+        trials:
+          format: int64
+          maximum: 10
+          minimum: 1
+          type: integer
+        cases:
+          $ref: "#/components/schemas/EstimateCount"
+        costMicros:
+          allOf:
+          - $ref: "#/components/schemas/EstimateRange"
+          description: "The run's cost at these trials, in millionths of a dollar;\
+            \ null when the cost is."
+          nullable: true
+          type: object
+      required:
+      - cases
+      - costMicros
+      - trials
+      type: object
+    EstimateCostPart:
+      description: "A per-output cost in millionths of a dollar, the mean over cases\
+        \ and its 80% interval, summed over the arms."
+      properties:
+        estimate:
+          format: double
+          type: number
+        low:
+          format: double
+          type: number
+        high:
+          format: double
+          type: number
+      required:
+      - estimate
+      - high
+      - low
+      type: object
+    EstimateCost:
+      properties:
+        arms:
+          description: "`both` or `candidate`: the runs costed."
+          type: string
+        perOutput:
+          $ref: "#/components/schemas/EstimateCost_perOutput"
+        totalMicros:
+          allOf:
+          - $ref: "#/components/schemas/EstimateRange"
+          description: "The planned run's cost, cases × trials × the per-output cost\
+            \ (the judge part only when `agentMicros` is null), the low count with\
+            \ the low cost and the high with the high; with `arms=both` its ends err\
+            \ high, as `perOutput`'s do. Null when `perOutput` is."
+          nullable: true
+          type: object
+        unpriced:
+          $ref: "#/components/schemas/EstimateCost_unpriced"
+        missingTraces:
+          allOf:
+          - $ref: "#/components/schemas/EstimateCount"
+          description: "Agent trials completed `ok` with no trace (with `no_traces`,\
+            \ every one of the untraced run's); null when traces couldn't be read\
+            \ (`unavailable`)."
+          nullable: true
+          type: object
+        reason:
+          description: "Null with the full cost; `mostly_unpriced` (no cost), `no_traces`\
+            \ or `unavailable` (the judge part only; no cost when `perOutput` is null).\
+            \ A string, so later values don't break a client."
+          nullable: true
+          type: string
+      required:
+      - arms
+      - missingTraces
+      - perOutput
+      - reason
+      - totalMicros
+      - unpriced
+      type: object
     TraceSummary:
       example:
         traceId: traceId
@@ -17340,6 +17839,215 @@ components:
       - scores
       - status
       - trial
+      type: object
+    ComparisonEstimate_target:
+      example:
+        scorer: {}
+        metric: metric
+        direction: direction
+        valueType: valueType
+      properties:
+        scorer:
+          allOf:
+          - $ref: "#/components/schemas/EstimateScorer"
+          description: The scorer sized; null for a metric.
+          nullable: true
+          type: object
+        metric:
+          description: The metric sized; null for a scorer.
+          nullable: true
+          type: string
+        direction:
+          description: "`higher_is_better` or `lower_is_better`, as `getComparison`\
+            \ gives it."
+          type: string
+        valueType:
+          description: The scorer's value type; `number` for a metric.
+          type: string
+      required:
+      - direction
+      - metric
+      - scorer
+      - valueType
+      type: object
+    ComparisonEstimate_pilot_trials:
+      description: Each run's `trials`.
+      example:
+        baseline: 1
+        candidate: 1
+      properties:
+        baseline:
+          format: int64
+          minimum: 1
+          type: integer
+        candidate:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+      - baseline
+      - candidate
+      type: object
+    ComparisonEstimate_pilot:
+      description: "The pilot comparison's numbers for the target, always answered."
+      example:
+        cases: 0
+        trials:
+          baseline: 1
+          candidate: 1
+        estimate: 5.962133916683182
+        low: 5.637376656633329
+        high: 2.3021358869347655
+        sd: 7.061401241503109
+        sdLow: 9.301444243932576
+        sdHigh: 3.616076749251911
+        topCaseShare: 0.20271230230023218
+        roughBecause:
+        - roughBecause
+        - roughBecause
+        rough: true
+      properties:
+        cases:
+          description: Cases compared (both runs have a usable trial).
+          format: int64
+          minimum: 0
+          type: integer
+        trials:
+          $ref: "#/components/schemas/ComparisonEstimate_pilot_trials"
+        estimate:
+          description: "The mean difference, candidate minus baseline."
+          format: double
+          nullable: true
+          type: number
+        low:
+          description: "Its 95% interval's low end, as `getComparison`'s verdict."
+          format: double
+          nullable: true
+          type: number
+        high:
+          description: Its 95% interval's high end.
+          format: double
+          nullable: true
+          type: number
+        sd:
+          description: The differences' standard deviation; null under 2 cases.
+          format: double
+          nullable: true
+          type: number
+        sdLow:
+          description: "Its 80% bootstrap interval's low end, floored at the spread\
+            \ one disagreeing case gives at this size when the interval's is 0."
+          format: double
+          nullable: true
+          type: number
+        sdHigh:
+          description: Its 80% bootstrap interval's high end.
+          format: double
+          nullable: true
+          type: number
+        topCaseShare:
+          description: "The largest single case's share of the differences' squared\
+            \ deviations from their mean, 0 to 1 (0 when every case agreed); null\
+            \ under 2 cases. Over 1/3, `roughBecause` has `one_case_dominates`."
+          format: double
+          maximum: 1
+          minimum: 0
+          nullable: true
+          type: number
+        roughBecause:
+          description: "Why the estimate is rough, never null: empty when it isn't.\
+            \ Each a string (more values may come): `few_cases` (under 30 pilot cases,\
+            \ none compared included), `one_case_dominates` (`topCaseShare` over 1/3)."
+          items:
+            type: string
+          type: array
+        rough:
+          description: Exactly when `roughBecause` isn't empty.
+          type: boolean
+      required:
+      - cases
+      - estimate
+      - high
+      - low
+      - rough
+      - roughBecause
+      - sd
+      - sdHigh
+      - sdLow
+      - topCaseShare
+      - trials
+      type: object
+    ComparisonEstimate_assumed:
+      description: "What the estimate assumed, defaults filled in."
+      example:
+        limit: 4.145608029883936
+        effect: 7.386281948385884
+        power: 1.2315135367772556
+        trials: 1
+        cases: 1
+        arms: arms
+      properties:
+        limit:
+          format: double
+          type: number
+        effect:
+          format: double
+          type: number
+        power:
+          format: double
+          type: number
+        trials:
+          format: int64
+          type: integer
+        cases:
+          format: int64
+          type: integer
+        arms:
+          description: '`both` or `candidate`.'
+          type: string
+      required:
+      - arms
+      - cases
+      - effect
+      - limit
+      - power
+      - trials
+      type: object
+    EstimateCost_perOutput:
+      description: "One planned output's cost (a case's one trial, each arm's summed);\
+        \ null with `mostly_unpriced`, or `unavailable` when an arm's judge cost can't\
+        \ be formed. With `arms=both` each end is the sum of the two runs' 80% ends,\
+        \ wider than an 80% interval of the sum, so it errs high."
+      nullable: true
+      properties:
+        agentMicros:
+          allOf:
+          - $ref: "#/components/schemas/EstimateCostPart"
+          description: "The agent's, from its traces; null when they can't be read."
+          nullable: true
+          type: object
+        judgeMicros:
+          $ref: "#/components/schemas/EstimateCostPart"
+      required:
+      - agentMicros
+      - judgeMicros
+      type: object
+    EstimateCost_unpriced:
+      description: "What the total leaves out, scaled to the planned outputs."
+      properties:
+        agentRuns:
+          allOf:
+          - $ref: "#/components/schemas/EstimateCount"
+          description: "Agent trials with an unpriced call; with `no_traces`, every\
+            \ completed agent trial of a run with no matched case traced (none can\
+            \ be priced). Null when traces couldn't be read (`unavailable`)."
+          nullable: true
+          type: object
+        judgeCalls:
+          $ref: "#/components/schemas/EstimateCount"
+      required:
+      - agentRuns
+      - judgeCalls
       type: object
     TraceSummary_tools_inner:
       example:
