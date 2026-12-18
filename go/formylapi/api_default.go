@@ -4172,7 +4172,7 @@ Needs the `write` scope; any member or key (1.51.0). The metric's direction is i
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param project The project's slug or ID.
- @param name The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+ @param name The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
  @return ApiDeleteMetricRequest
 */
 func (a *DefaultAPIService) DeleteMetric(ctx context.Context, project string, name string) ApiDeleteMetricRequest {
@@ -13385,7 +13385,7 @@ Needs the `write` scope; any member or key (1.51.0). Declares the metric's direc
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param project The project's slug or ID.
- @param name The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+ @param name The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
  @return ApiSetMetricRequest
 */
 func (a *DefaultAPIService) SetMetric(ctx context.Context, project string, name string) ApiSetMetricRequest {

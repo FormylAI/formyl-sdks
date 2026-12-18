@@ -9573,7 +9573,7 @@ class DefaultApi
      * Take a metric&#39;s declared direction away
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['deleteMetric'] to see the possible values for this operation
      *
      * @throws \Formyl\ApiException on non-2xx response or if the response body is not in the expected format
@@ -9591,7 +9591,7 @@ class DefaultApi
      * Take a metric&#39;s declared direction away
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['deleteMetric'] to see the possible values for this operation
      *
      * @throws \Formyl\ApiException on non-2xx response or if the response body is not in the expected format
@@ -9682,7 +9682,7 @@ class DefaultApi
      * Take a metric&#39;s declared direction away
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['deleteMetric'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
@@ -9704,7 +9704,7 @@ class DefaultApi
      * Take a metric&#39;s declared direction away
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['deleteMetric'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
@@ -9750,7 +9750,7 @@ class DefaultApi
      * Create request for operation 'deleteMetric'
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['deleteMetric'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
@@ -29639,7 +29639,7 @@ class DefaultApi
      * Declare a metric&#39;s direction in a project
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  \Formyl\Model\MetricDeclaration $metric_declaration metric_declaration (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['setMetric'] to see the possible values for this operation
      *
@@ -29659,7 +29659,7 @@ class DefaultApi
      * Declare a metric&#39;s direction in a project
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  \Formyl\Model\MetricDeclaration $metric_declaration (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['setMetric'] to see the possible values for this operation
      *
@@ -29817,7 +29817,7 @@ class DefaultApi
      * Declare a metric&#39;s direction in a project
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  \Formyl\Model\MetricDeclaration $metric_declaration (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['setMetric'] to see the possible values for this operation
      *
@@ -29840,7 +29840,7 @@ class DefaultApi
      * Declare a metric&#39;s direction in a project
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  \Formyl\Model\MetricDeclaration $metric_declaration (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['setMetric'] to see the possible values for this operation
      *
@@ -29900,7 +29900,7 @@ class DefaultApi
      * Create request for operation 'setMetric'
      *
      * @param  string $project The project&#39;s slug or ID. (required)
-     * @param  string $name The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
+     * @param  string $name The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. (required)
      * @param  \Formyl\Model\MetricDeclaration $metric_declaration (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['setMetric'] to see the possible values for this operation
      *

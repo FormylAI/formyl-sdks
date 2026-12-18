@@ -876,7 +876,7 @@ Needs the `write` scope; any member or key (1.51.0). The metric's direction is i
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **project** | **String** | The project's slug or ID. | [required] |
-**name** | **String** | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it. | [required] |
+**name** | **String** | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it. | [required] |
 
 ### Return type
 
@@ -2628,7 +2628,7 @@ Needs the `write` scope; any member or key (1.51.0). Declares the metric's direc
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **project** | **String** | The project's slug or ID. | [required] |
-**name** | **String** | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it. | [required] |
+**name** | **String** | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it. | [required] |
 **metric_declaration** | [**MetricDeclaration**](MetricDeclaration.md) |  | [required] |
 
 ### Return type

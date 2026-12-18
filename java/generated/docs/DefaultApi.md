@@ -3913,7 +3913,7 @@ public class Example {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         Formyl formyl = Formyl.fromEnv();
         String project = "project_example"; // String | The project's slug or ID.
-        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        String name = "name_example"; // String | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
         try {
             formyl.deleteMetric(project, name);
         } catch (ApiException e) {
@@ -3980,7 +3980,7 @@ public class Example {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         Formyl formyl = Formyl.fromEnv();
         String project = "project_example"; // String | The project's slug or ID.
-        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        String name = "name_example"; // String | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
         try {
             ApiResponse<Void> response = formyl.deleteMetricWithHttpInfo(project, name);
             System.out.println("Status code: " + response.getStatusCode());
@@ -4032,7 +4032,7 @@ ApiResponse<Void>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **project** | **String** | The project&#39;s slug or ID. | |
-| **name** | **String** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
+| **name** | **String** | The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
 
 
 
@@ -12107,7 +12107,7 @@ public class Example {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         Formyl formyl = Formyl.fromEnv();
         String project = "project_example"; // String | The project's slug or ID.
-        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        String name = "name_example"; // String | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
         MetricDeclaration metricDeclaration = new MetricDeclaration(); // MetricDeclaration | 
         try {
             ProjectMetric result = formyl.setMetric(project, name, metricDeclaration);
@@ -12176,7 +12176,7 @@ public class Example {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         Formyl formyl = Formyl.fromEnv();
         String project = "project_example"; // String | The project's slug or ID.
-        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        String name = "name_example"; // String | The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
         MetricDeclaration metricDeclaration = new MetricDeclaration(); // MetricDeclaration | 
         try {
             ApiResponse<ProjectMetric> response = formyl.setMetricWithHttpInfo(project, name, metricDeclaration);
@@ -12230,7 +12230,7 @@ ApiResponse<[**ProjectMetric**](ProjectMetric.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **project** | **String** | The project&#39;s slug or ID. | |
-| **name** | **String** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
+| **name** | **String** | The metric&#39;s name as outputs carry it (&#x60;tokens/s&#x60;, not &#x60;tokens%2Fs&#x60;): the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes it in the path itself. Any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
 | **metricDeclaration** | [**MetricDeclaration**](MetricDeclaration.md) |  | |
 
 

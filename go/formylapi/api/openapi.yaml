@@ -811,11 +811,12 @@ paths:
           minLength: 1
           type: string
         style: simple
-      - description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`):\
-          \ any name an output's `metrics` may carry, 1 to 200 UTF-16 code units,\
-          \ never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't\
-          \ be declared (URLs resolve them as dot segments, and they are refused 400\
-          \ `bad_request`): rename such a metric to declare it."
+      - description: "The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`):\
+          \ the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes\
+          \ it in the path itself. Any name an output's `metrics` may carry, 1 to\
+          \ 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`.\
+          \ `.` and `..` can't be declared (URLs resolve them as dot segments, and\
+          \ they are refused 400 `bad_request`): rename such a metric to declare it."
         explode: false
         in: path
         name: name
@@ -911,11 +912,12 @@ paths:
           minLength: 1
           type: string
         style: simple
-      - description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`):\
-          \ any name an output's `metrics` may carry, 1 to 200 UTF-16 code units,\
-          \ never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't\
-          \ be declared (URLs resolve them as dot segments, and they are refused 400\
-          \ `bad_request`): rename such a metric to declare it."
+      - description: "The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`):\
+          \ the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes\
+          \ it in the path itself. Any name an output's `metrics` may carry, 1 to\
+          \ 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`.\
+          \ `.` and `..` can't be declared (URLs resolve them as dot segments, and\
+          \ they are refused 400 `bad_request`): rename such a metric to declare it."
         explode: false
         in: path
         name: name
@@ -8703,11 +8705,12 @@ components:
         type: string
       style: simple
     metricName:
-      description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any\
-        \ name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never\
-        \ `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared\
-        \ (URLs resolve them as dot segments, and they are refused 400 `bad_request`):\
-        \ rename such a metric to declare it."
+      description: "The metric's name as outputs carry it (`tokens/s`, not `tokens%2Fs`):\
+        \ the CLI, the SDKs and MCP encode it for you; only a raw HTTP request percent-encodes\
+        \ it in the path itself. Any name an output's `metrics` may carry, 1 to 200\
+        \ UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`.\
+        \ `.` and `..` can't be declared (URLs resolve them as dot segments, and they\
+        \ are refused 400 `bad_request`): rename such a metric to declare it."
       explode: false
       in: path
       name: name
