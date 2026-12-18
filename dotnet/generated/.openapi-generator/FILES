@@ -90,6 +90,7 @@ docs/models/EmailChoices.md
 docs/models/EmailKind.md
 docs/models/ErrorBody.md
 docs/models/EstimateCases.md
+docs/models/EstimateComparison422Response.md
 docs/models/EstimateCost.md
 docs/models/EstimateCostPart.md
 docs/models/EstimateCostPerOutput.md
@@ -128,6 +129,10 @@ docs/models/MeKey.md
 docs/models/MeSignIn.md
 docs/models/MeWorkspace.md
 docs/models/MetricComparison.md
+docs/models/MetricDeclaration.md
+docs/models/MetricDifference.md
+docs/models/MetricDirectionRefusal.md
+docs/models/MetricRefusal.md
 docs/models/ModelBreakdown.md
 docs/models/ModelMachine.md
 docs/models/ModelPrice.md
@@ -170,6 +175,8 @@ docs/models/PriceTier.md
 docs/models/PricedModel.md
 docs/models/PricedModelListing.md
 docs/models/Project.md
+docs/models/ProjectMetric.md
+docs/models/ProjectMetrics.md
 docs/models/PromptFetched.md
 docs/models/PromptLabel.md
 docs/models/PromptLabelMove.md
@@ -362,6 +369,7 @@ src/Formyl/Model/EmailChoices.cs
 src/Formyl/Model/EmailKind.cs
 src/Formyl/Model/ErrorBody.cs
 src/Formyl/Model/EstimateCases.cs
+src/Formyl/Model/EstimateComparison422Response.cs
 src/Formyl/Model/EstimateCost.cs
 src/Formyl/Model/EstimateCostPart.cs
 src/Formyl/Model/EstimateCostPerOutput.cs
@@ -400,6 +408,10 @@ src/Formyl/Model/MeKey.cs
 src/Formyl/Model/MeSignIn.cs
 src/Formyl/Model/MeWorkspace.cs
 src/Formyl/Model/MetricComparison.cs
+src/Formyl/Model/MetricDeclaration.cs
+src/Formyl/Model/MetricDifference.cs
+src/Formyl/Model/MetricDirectionRefusal.cs
+src/Formyl/Model/MetricRefusal.cs
 src/Formyl/Model/ModelBreakdown.cs
 src/Formyl/Model/ModelMachine.cs
 src/Formyl/Model/ModelPrice.cs
@@ -442,6 +454,8 @@ src/Formyl/Model/PriceTier.cs
 src/Formyl/Model/PricedModel.cs
 src/Formyl/Model/PricedModelListing.cs
 src/Formyl/Model/Project.cs
+src/Formyl/Model/ProjectMetric.cs
+src/Formyl/Model/ProjectMetrics.cs
 src/Formyl/Model/PromptFetched.cs
 src/Formyl/Model/PromptLabel.cs
 src/Formyl/Model/PromptLabelMove.cs

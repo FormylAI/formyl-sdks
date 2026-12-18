@@ -90,6 +90,7 @@ docs/EmailChoices.md
 docs/EmailKind.md
 docs/Error.md
 docs/EstimateCases.md
+docs/EstimateComparison422Response.md
 docs/EstimateCost.md
 docs/EstimateCostPart.md
 docs/EstimateCostPerOutput.md
@@ -128,6 +129,10 @@ docs/MeKey.md
 docs/MeSignIn.md
 docs/MeWorkspace.md
 docs/MetricComparison.md
+docs/MetricDeclaration.md
+docs/MetricDifference.md
+docs/MetricDirectionRefusal.md
+docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelMachine.md
 docs/ModelPrice.md
@@ -170,6 +175,8 @@ docs/PriceTier.md
 docs/PricedModel.md
 docs/PricedModelListing.md
 docs/Project.md
+docs/ProjectMetric.md
+docs/ProjectMetrics.md
 docs/PromptFetched.md
 docs/PromptLabel.md
 docs/PromptLabelMove.md
@@ -347,6 +354,7 @@ src/models/email_choices.rs
 src/models/email_kind.rs
 src/models/error.rs
 src/models/estimate_cases.rs
+src/models/estimate_comparison_422_response.rs
 src/models/estimate_cost.rs
 src/models/estimate_cost_part.rs
 src/models/estimate_cost_per_output.rs
@@ -385,6 +393,10 @@ src/models/me_key.rs
 src/models/me_sign_in.rs
 src/models/me_workspace.rs
 src/models/metric_comparison.rs
+src/models/metric_declaration.rs
+src/models/metric_difference.rs
+src/models/metric_direction_refusal.rs
+src/models/metric_refusal.rs
 src/models/mod.rs
 src/models/model_breakdown.rs
 src/models/model_machine.rs
@@ -428,6 +440,8 @@ src/models/price_tier.rs
 src/models/priced_model.rs
 src/models/priced_model_listing.rs
 src/models/project.rs
+src/models/project_metric.rs
+src/models/project_metrics.rs
 src/models/prompt_fetched.rs
 src/models/prompt_label.rs
 src/models/prompt_label_move.rs

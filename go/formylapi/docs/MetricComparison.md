@@ -6,9 +6,13 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Metric** | **string** |  | 
 **BuiltIn** | **bool** | True for &#x60;agent_error_rate&#x60;, formyl&#39;s own (per matched case, the share of its trials whose agent failed), listed first; false for a metric of the outputs. | 
-**Direction** | **string** |  | 
+**Direction** | **string** | Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name&#39;s guess, else &#x60;higher_is_better&#x60;: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it. | 
+**DirectionSource** | Pointer to **string** | 1.51.0. Where &#x60;direction&#x60; comes from: &#x60;fixed&#x60; (&#x60;agent_error_rate&#x60;), &#x60;declared&#x60; (the project&#39;s declaration, &#x60;setMetric&#x60;), &#x60;name&#x60; (a guess from the name&#39;s words) or &#x60;unset&#x60; (no declaration and no clear guess: no verdict until one is declared). A plain string, not an enum, so it can gain values; always answered by 1.51.0, absent from an older api. | [optional] 
+**Informational** | Pointer to **bool** | 1.51.0. Declared informational: shown with its numbers, never given a verdict. Absent from an older api. | [optional] 
+**Unit** | Pointer to **NullableString** | 1.51.0. The declared unit, for display only (no conversion); null when none. | [optional] 
 **PresentIn** | [**PresentIn**](PresentIn.md) |  | 
-**Verdict** | [**NullableVerdict**](Verdict.md) | For a metric both runs&#39; outputs carry; null otherwise. | 
+**Verdict** | [**NullableVerdict**](Verdict.md) | For a metric both runs&#39; outputs carry; null otherwise, and (1.51.0) for an informational or unset metric, whose numbers are in &#x60;difference&#x60;. | 
+**Difference** | Pointer to [**NullableMetricDifference**](MetricDifference.md) | 1.51.0. The numbers of a metric both runs carry whose &#x60;verdict&#x60; is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api. | [optional] 
 **Missing** | **int64** | Trials of the matched cases completed &#x60;ok&#x60; without the metric, both runs together. | 
 
 ## Methods
@@ -90,6 +94,91 @@ and a boolean to check if the value has been set.
 SetDirection sets Direction field to given value.
 
 
+### GetDirectionSource
+
+`func (o *MetricComparison) GetDirectionSource() string`
+
+GetDirectionSource returns the DirectionSource field if non-nil, zero value otherwise.
+
+### GetDirectionSourceOk
+
+`func (o *MetricComparison) GetDirectionSourceOk() (*string, bool)`
+
+GetDirectionSourceOk returns a tuple with the DirectionSource field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDirectionSource
+
+`func (o *MetricComparison) SetDirectionSource(v string)`
+
+SetDirectionSource sets DirectionSource field to given value.
+
+### HasDirectionSource
+
+`func (o *MetricComparison) HasDirectionSource() bool`
+
+HasDirectionSource returns a boolean if a field has been set.
+
+### GetInformational
+
+`func (o *MetricComparison) GetInformational() bool`
+
+GetInformational returns the Informational field if non-nil, zero value otherwise.
+
+### GetInformationalOk
+
+`func (o *MetricComparison) GetInformationalOk() (*bool, bool)`
+
+GetInformationalOk returns a tuple with the Informational field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInformational
+
+`func (o *MetricComparison) SetInformational(v bool)`
+
+SetInformational sets Informational field to given value.
+
+### HasInformational
+
+`func (o *MetricComparison) HasInformational() bool`
+
+HasInformational returns a boolean if a field has been set.
+
+### GetUnit
+
+`func (o *MetricComparison) GetUnit() string`
+
+GetUnit returns the Unit field if non-nil, zero value otherwise.
+
+### GetUnitOk
+
+`func (o *MetricComparison) GetUnitOk() (*string, bool)`
+
+GetUnitOk returns a tuple with the Unit field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUnit
+
+`func (o *MetricComparison) SetUnit(v string)`
+
+SetUnit sets Unit field to given value.
+
+### HasUnit
+
+`func (o *MetricComparison) HasUnit() bool`
+
+HasUnit returns a boolean if a field has been set.
+
+### SetUnitNil
+
+`func (o *MetricComparison) SetUnitNil(b bool)`
+
+ SetUnitNil sets the value for Unit to be an explicit nil
+
+### UnsetUnit
+`func (o *MetricComparison) UnsetUnit()`
+
+UnsetUnit ensures that no value is present for Unit, not even an explicit nil
 ### GetPresentIn
 
 `func (o *MetricComparison) GetPresentIn() PresentIn`
@@ -140,6 +229,41 @@ SetVerdict sets Verdict field to given value.
 `func (o *MetricComparison) UnsetVerdict()`
 
 UnsetVerdict ensures that no value is present for Verdict, not even an explicit nil
+### GetDifference
+
+`func (o *MetricComparison) GetDifference() MetricDifference`
+
+GetDifference returns the Difference field if non-nil, zero value otherwise.
+
+### GetDifferenceOk
+
+`func (o *MetricComparison) GetDifferenceOk() (*MetricDifference, bool)`
+
+GetDifferenceOk returns a tuple with the Difference field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDifference
+
+`func (o *MetricComparison) SetDifference(v MetricDifference)`
+
+SetDifference sets Difference field to given value.
+
+### HasDifference
+
+`func (o *MetricComparison) HasDifference() bool`
+
+HasDifference returns a boolean if a field has been set.
+
+### SetDifferenceNil
+
+`func (o *MetricComparison) SetDifferenceNil(b bool)`
+
+ SetDifferenceNil sets the value for Difference to be an explicit nil
+
+### UnsetDifference
+`func (o *MetricComparison) UnsetDifference()`
+
+UnsetDifference ensures that no value is present for Difference, not even an explicit nil
 ### GetMissing
 
 `func (o *MetricComparison) GetMissing() int64`

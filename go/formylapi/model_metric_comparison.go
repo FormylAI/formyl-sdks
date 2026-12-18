@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.50.0
+API version: 1.51.0
 Contact: support@formyl.ai
 */
 
@@ -24,10 +24,19 @@ type MetricComparison struct {
 	Metric string `json:"metric"`
 	// True for `agent_error_rate`, formyl's own (per matched case, the share of its trials whose agent failed), listed first; false for a metric of the outputs.
 	BuiltIn bool `json:"builtIn"`
+	// Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`: read `directionSource` and `informational` before showing it.
 	Direction string `json:"direction"`
+	// 1.51.0. Where `direction` comes from: `fixed` (`agent_error_rate`), `declared` (the project's declaration, `setMetric`), `name` (a guess from the name's words) or `unset` (no declaration and no clear guess: no verdict until one is declared). A plain string, not an enum, so it can gain values; always answered by 1.51.0, absent from an older api.
+	DirectionSource *string `json:"directionSource,omitempty"`
+	// 1.51.0. Declared informational: shown with its numbers, never given a verdict. Absent from an older api.
+	Informational *bool `json:"informational,omitempty"`
+	// 1.51.0. The declared unit, for display only (no conversion); null when none.
+	Unit NullableString `json:"unit,omitempty"`
 	PresentIn PresentIn `json:"presentIn"`
-	// For a metric both runs' outputs carry; null otherwise.
+	// For a metric both runs' outputs carry; null otherwise, and (1.51.0) for an informational or unset metric, whose numbers are in `difference`.
 	Verdict NullableVerdict `json:"verdict"`
+	// 1.51.0. The numbers of a metric both runs carry whose `verdict` is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api.
+	Difference NullableMetricDifference `json:"difference,omitempty"`
 	// Trials of the matched cases completed `ok` without the metric, both runs together.
 	Missing int64 `json:"missing"`
 	AdditionalProperties map[string]interface{}
@@ -130,6 +139,112 @@ func (o *MetricComparison) SetDirection(v string) {
 	o.Direction = v
 }
 
+// GetDirectionSource returns the DirectionSource field value if set, zero value otherwise.
+func (o *MetricComparison) GetDirectionSource() string {
+	if o == nil || IsNil(o.DirectionSource) {
+		var ret string
+		return ret
+	}
+	return *o.DirectionSource
+}
+
+// GetDirectionSourceOk returns a tuple with the DirectionSource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetricComparison) GetDirectionSourceOk() (*string, bool) {
+	if o == nil || IsNil(o.DirectionSource) {
+		return nil, false
+	}
+	return o.DirectionSource, true
+}
+
+// HasDirectionSource returns a boolean if a field has been set.
+func (o *MetricComparison) HasDirectionSource() bool {
+	if o != nil && !IsNil(o.DirectionSource) {
+		return true
+	}
+
+	return false
+}
+
+// SetDirectionSource gets a reference to the given string and assigns it to the DirectionSource field.
+func (o *MetricComparison) SetDirectionSource(v string) {
+	o.DirectionSource = &v
+}
+
+// GetInformational returns the Informational field value if set, zero value otherwise.
+func (o *MetricComparison) GetInformational() bool {
+	if o == nil || IsNil(o.Informational) {
+		var ret bool
+		return ret
+	}
+	return *o.Informational
+}
+
+// GetInformationalOk returns a tuple with the Informational field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetricComparison) GetInformationalOk() (*bool, bool) {
+	if o == nil || IsNil(o.Informational) {
+		return nil, false
+	}
+	return o.Informational, true
+}
+
+// HasInformational returns a boolean if a field has been set.
+func (o *MetricComparison) HasInformational() bool {
+	if o != nil && !IsNil(o.Informational) {
+		return true
+	}
+
+	return false
+}
+
+// SetInformational gets a reference to the given bool and assigns it to the Informational field.
+func (o *MetricComparison) SetInformational(v bool) {
+	o.Informational = &v
+}
+
+// GetUnit returns the Unit field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MetricComparison) GetUnit() string {
+	if o == nil || IsNil(o.Unit.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Unit.Get()
+}
+
+// GetUnitOk returns a tuple with the Unit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MetricComparison) GetUnitOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Unit.Get(), o.Unit.IsSet()
+}
+
+// HasUnit returns a boolean if a field has been set.
+func (o *MetricComparison) HasUnit() bool {
+	if o != nil && o.Unit.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetUnit gets a reference to the given NullableString and assigns it to the Unit field.
+func (o *MetricComparison) SetUnit(v string) {
+	o.Unit.Set(&v)
+}
+// SetUnitNil sets the value for Unit to be an explicit nil
+func (o *MetricComparison) SetUnitNil() {
+	o.Unit.Set(nil)
+}
+
+// UnsetUnit ensures that no value is present for Unit, not even an explicit nil
+func (o *MetricComparison) UnsetUnit() {
+	o.Unit.Unset()
+}
+
 // GetPresentIn returns the PresentIn field value
 func (o *MetricComparison) GetPresentIn() PresentIn {
 	if o == nil {
@@ -180,6 +295,48 @@ func (o *MetricComparison) SetVerdict(v Verdict) {
 	o.Verdict.Set(&v)
 }
 
+// GetDifference returns the Difference field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MetricComparison) GetDifference() MetricDifference {
+	if o == nil || IsNil(o.Difference.Get()) {
+		var ret MetricDifference
+		return ret
+	}
+	return *o.Difference.Get()
+}
+
+// GetDifferenceOk returns a tuple with the Difference field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MetricComparison) GetDifferenceOk() (*MetricDifference, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Difference.Get(), o.Difference.IsSet()
+}
+
+// HasDifference returns a boolean if a field has been set.
+func (o *MetricComparison) HasDifference() bool {
+	if o != nil && o.Difference.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDifference gets a reference to the given NullableMetricDifference and assigns it to the Difference field.
+func (o *MetricComparison) SetDifference(v MetricDifference) {
+	o.Difference.Set(&v)
+}
+// SetDifferenceNil sets the value for Difference to be an explicit nil
+func (o *MetricComparison) SetDifferenceNil() {
+	o.Difference.Set(nil)
+}
+
+// UnsetDifference ensures that no value is present for Difference, not even an explicit nil
+func (o *MetricComparison) UnsetDifference() {
+	o.Difference.Unset()
+}
+
 // GetMissing returns the Missing field value
 func (o *MetricComparison) GetMissing() int64 {
 	if o == nil {
@@ -217,8 +374,20 @@ func (o MetricComparison) ToMap() (map[string]interface{}, error) {
 	toSerialize["metric"] = o.Metric
 	toSerialize["builtIn"] = o.BuiltIn
 	toSerialize["direction"] = o.Direction
+	if !IsNil(o.DirectionSource) {
+		toSerialize["directionSource"] = o.DirectionSource
+	}
+	if !IsNil(o.Informational) {
+		toSerialize["informational"] = o.Informational
+	}
+	if o.Unit.IsSet() {
+		toSerialize["unit"] = o.Unit.Get()
+	}
 	toSerialize["presentIn"] = o.PresentIn
 	toSerialize["verdict"] = o.Verdict.Get()
+	if o.Difference.IsSet() {
+		toSerialize["difference"] = o.Difference.Get()
+	}
 	toSerialize["missing"] = o.Missing
 
 	for key, value := range o.AdditionalProperties {
@@ -271,8 +440,12 @@ func (o *MetricComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "metric")
 		delete(additionalProperties, "builtIn")
 		delete(additionalProperties, "direction")
+		delete(additionalProperties, "directionSource")
+		delete(additionalProperties, "informational")
+		delete(additionalProperties, "unit")
 		delete(additionalProperties, "presentIn")
 		delete(additionalProperties, "verdict")
+		delete(additionalProperties, "difference")
 		delete(additionalProperties, "missing")
 		o.AdditionalProperties = additionalProperties
 	}

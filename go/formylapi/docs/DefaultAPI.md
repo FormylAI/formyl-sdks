@@ -29,6 +29,7 @@ Method | HTTP request | Description
 [**DeleteComputeMachine**](DefaultAPI.md#DeleteComputeMachine) | **Delete** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying
 [**DeleteComputePeriod**](DefaultAPI.md#DeleteComputePeriod) | **Delete** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then
 [**DeleteDataset**](DefaultAPI.md#DeleteDataset) | **Delete** /v1/datasets/{datasetId} | Delete a dataset and its cases
+[**DeleteMetric**](DefaultAPI.md#DeleteMetric) | **Delete** /v1/projects/{project}/metrics/{name} | Take a metric&#39;s declared direction away
 [**DeletePrice**](DefaultAPI.md#DeletePrice) | **Delete** /v1/prices | Stop using the workspace&#39;s own price for a model
 [**DeleteProject**](DefaultAPI.md#DeleteProject) | **Delete** /v1/projects/{projectId} | Delete a project and everything in it
 [**DeletePrompt**](DefaultAPI.md#DeletePrompt) | **Delete** /v1/prompts/{name} | Delete a prompt, its versions, labels and their record
@@ -64,6 +65,7 @@ Method | HTTP request | Description
 [**ListComputePeriods**](DefaultAPI.md#ListComputePeriods) | **Get** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 [**ListConversations**](DefaultAPI.md#ListConversations) | **Get** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 [**ListDatasets**](DefaultAPI.md#ListDatasets) | **Get** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
+[**ListMetrics**](DefaultAPI.md#ListMetrics) | **Get** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions
 [**ListOutputs**](DefaultAPI.md#ListOutputs) | **Get** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
 [**ListPairings**](DefaultAPI.md#ListPairings) | **Get** /v1/pairings | The project&#39;s pairings, newest first
 [**ListPricedModels**](DefaultAPI.md#ListPricedModels) | **Get** /v1/prices/models | The models a call to a provider can be priced by now, built-in and the workspace&#39;s own
@@ -83,6 +85,7 @@ Method | HTTP request | Description
 [**RevokeApiKey**](DefaultAPI.md#RevokeApiKey) | **Delete** /v1/api-keys/{keyId} | Revoke a key
 [**SearchTraces**](DefaultAPI.md#SearchTraces) | **Get** /v1/traces | Search the project&#39;s traces, newest first
 [**SetEmailChoice**](DefaultAPI.md#SetEmailChoice) | **Put** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
+[**SetMetric**](DefaultAPI.md#SetMetric) | **Put** /v1/projects/{project}/metrics/{name} | Declare a metric&#39;s direction in a project
 [**SetPrice**](DefaultAPI.md#SetPrice) | **Put** /v1/prices | Set the workspace&#39;s own price for a model, from a date
 [**SetPromptLabel**](DefaultAPI.md#SetPromptLabel) | **Put** /v1/prompts/{name}/labels/{label} | Point a label at a version
 [**SkipReviewItem**](DefaultAPI.md#SkipReviewItem) | **Post** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
@@ -1839,6 +1842,77 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## DeleteMetric
+
+> DeleteMetric(ctx, project, name).Execute()
+
+Take a metric's declared direction away
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	project := "project_example" // string | The project's slug or ID.
+	name := "name_example" // string | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.DefaultAPI.DeleteMetric(context.Background(), project, name).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.DeleteMetric``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**project** | **string** | The project&#39;s slug or ID. | 
+**name** | **string** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteMetricRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## DeletePrice
 
 > DeletePrice(ctx).Provider(provider).Model(model).Execute()
@@ -2278,7 +2352,7 @@ func main() {
 	candidate := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | The pilot's candidate run (one).
 	limit := float64(1.2) // float64 | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
 	scorer := "scorer_example" // string | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400). (optional)
-	metric := "metric_example" // string | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`. (optional)
+	metric := "metric_example" // string | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is `not_comparable`. (optional)
 	effect := float64(1.2) // float64 | The assumed true mean difference, candidate minus baseline, in the score's units. (optional) (default to 0)
 	power := float64(1.2) // float64 | The share of runs of the planned size that should prove the limit. (optional) (default to 0.8)
 	trials := int64(789) // int64 | Planned trials a case; the candidate run's `trials` when left out. (optional)
@@ -2312,7 +2386,7 @@ Name | Type | Description  | Notes
  **candidate** | **string** | The pilot&#39;s candidate run (one). | 
  **limit** | **float64** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. | 
  **scorer** | **string** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | 
- **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | 
+ **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | 
  **effect** | **float64** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [default to 0]
  **power** | **float64** | The share of runs of the planned size that should prove the limit. | [default to 0.8]
  **trials** | **int64** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | 
@@ -4312,6 +4386,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## ListMetrics
+
+> ProjectMetrics ListMetrics(ctx, project).Execute()
+
+A project's metrics and their directions
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	project := "project_example" // string | The project's slug or ID.
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListMetrics(context.Background(), project).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListMetrics``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListMetrics`: ProjectMetrics
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListMetrics`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**project** | **string** | The project&#39;s slug or ID. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListMetricsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**ProjectMetrics**](ProjectMetrics.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## ListOutputs
 
 > ListOutputs200Response ListOutputs(ctx, runId).Limit(limit).Cursor(cursor).Execute()
@@ -5650,6 +5794,81 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**EmailChoice**](EmailChoice.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SetMetric
+
+> ProjectMetric SetMetric(ctx, project, name).MetricDeclaration(metricDeclaration).Execute()
+
+Declare a metric's direction in a project
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	project := "project_example" // string | The project's slug or ID.
+	name := "name_example" // string | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+	metricDeclaration := *openapiclient.NewMetricDeclaration("Direction_example") // MetricDeclaration | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.SetMetric(context.Background(), project, name).MetricDeclaration(metricDeclaration).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.SetMetric``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SetMetric`: ProjectMetric
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.SetMetric`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**project** | **string** | The project&#39;s slug or ID. | 
+**name** | **string** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSetMetricRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **metricDeclaration** | [**MetricDeclaration**](MetricDeclaration.md) |  | 
+
+### Return type
+
+[**ProjectMetric**](ProjectMetric.md)
 
 ### Authorization
 

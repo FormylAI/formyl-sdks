@@ -82,6 +82,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**deleteComputeMachine**](docs/Api/DefaultApi.md#deletecomputemachine) | **DELETE** /v1/compute/machines/{machineId} | Delete a machine; its periods stop applying
 *DefaultApi* | [**deleteComputePeriod**](docs/Api/DefaultApi.md#deletecomputeperiod) | **DELETE** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then
 *DefaultApi* | [**deleteDataset**](docs/Api/DefaultApi.md#deletedataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases
+*DefaultApi* | [**deleteMetric**](docs/Api/DefaultApi.md#deletemetric) | **DELETE** /v1/projects/{project}/metrics/{name} | Take a metric&#39;s declared direction away
 *DefaultApi* | [**deletePrice**](docs/Api/DefaultApi.md#deleteprice) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model
 *DefaultApi* | [**deleteProject**](docs/Api/DefaultApi.md#deleteproject) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it
 *DefaultApi* | [**deletePrompt**](docs/Api/DefaultApi.md#deleteprompt) | **DELETE** /v1/prompts/{name} | Delete a prompt, its versions, labels and their record
@@ -117,6 +118,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**listComputePeriods**](docs/Api/DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 *DefaultApi* | [**listConversations**](docs/Api/DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 *DefaultApi* | [**listDatasets**](docs/Api/DefaultApi.md#listdatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
+*DefaultApi* | [**listMetrics**](docs/Api/DefaultApi.md#listmetrics) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions
 *DefaultApi* | [**listOutputs**](docs/Api/DefaultApi.md#listoutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
 *DefaultApi* | [**listPairings**](docs/Api/DefaultApi.md#listpairings) | **GET** /v1/pairings | The project&#39;s pairings, newest first
 *DefaultApi* | [**listPricedModels**](docs/Api/DefaultApi.md#listpricedmodels) | **GET** /v1/prices/models | The models a call to a provider can be priced by now, built-in and the workspace&#39;s own
@@ -136,6 +138,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**revokeApiKey**](docs/Api/DefaultApi.md#revokeapikey) | **DELETE** /v1/api-keys/{keyId} | Revoke a key
 *DefaultApi* | [**searchTraces**](docs/Api/DefaultApi.md#searchtraces) | **GET** /v1/traces | Search the project&#39;s traces, newest first
 *DefaultApi* | [**setEmailChoice**](docs/Api/DefaultApi.md#setemailchoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller
+*DefaultApi* | [**setMetric**](docs/Api/DefaultApi.md#setmetric) | **PUT** /v1/projects/{project}/metrics/{name} | Declare a metric&#39;s direction in a project
 *DefaultApi* | [**setPrice**](docs/Api/DefaultApi.md#setprice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date
 *DefaultApi* | [**setPromptLabel**](docs/Api/DefaultApi.md#setpromptlabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version
 *DefaultApi* | [**skipReviewItem**](docs/Api/DefaultApi.md#skipreviewitem) | **POST** /v1/review-items/{itemId}/skip | Release the item and move it to the back of its queue
@@ -236,6 +239,7 @@ Class | Method | HTTP request | Description
 - [EmailKind](docs/Model/EmailKind.md)
 - [ErrorBody](docs/Model/ErrorBody.md)
 - [EstimateCases](docs/Model/EstimateCases.md)
+- [EstimateComparison422Response](docs/Model/EstimateComparison422Response.md)
 - [EstimateCost](docs/Model/EstimateCost.md)
 - [EstimateCostPart](docs/Model/EstimateCostPart.md)
 - [EstimateCostPerOutput](docs/Model/EstimateCostPerOutput.md)
@@ -274,6 +278,10 @@ Class | Method | HTTP request | Description
 - [MeSignIn](docs/Model/MeSignIn.md)
 - [MeWorkspace](docs/Model/MeWorkspace.md)
 - [MetricComparison](docs/Model/MetricComparison.md)
+- [MetricDeclaration](docs/Model/MetricDeclaration.md)
+- [MetricDifference](docs/Model/MetricDifference.md)
+- [MetricDirectionRefusal](docs/Model/MetricDirectionRefusal.md)
+- [MetricRefusal](docs/Model/MetricRefusal.md)
 - [ModelBreakdown](docs/Model/ModelBreakdown.md)
 - [ModelCase](docs/Model/ModelCase.md)
 - [ModelMachine](docs/Model/ModelMachine.md)
@@ -317,6 +325,8 @@ Class | Method | HTTP request | Description
 - [PricedModel](docs/Model/PricedModel.md)
 - [PricedModelListing](docs/Model/PricedModelListing.md)
 - [Project](docs/Model/Project.md)
+- [ProjectMetric](docs/Model/ProjectMetric.md)
+- [ProjectMetrics](docs/Model/ProjectMetrics.md)
 - [PromptFetched](docs/Model/PromptFetched.md)
 - [PromptLabel](docs/Model/PromptLabel.md)
 - [PromptLabelMove](docs/Model/PromptLabelMove.md)
@@ -415,7 +425,7 @@ support@formyl.ai
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `1.50.0`
+- API version: `1.51.0`
     - Package version: `0.1.0`
     - Generator version: `7.28.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

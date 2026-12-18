@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.50.0
+API version: 1.51.0
 Contact: support@formyl.ai
 */
 
@@ -4154,6 +4154,168 @@ func (a *DefaultAPIService) DeleteDatasetExecute(r ApiDeleteDatasetRequest) (*ht
 	return localVarHTTPResponse, nil
 }
 
+type ApiDeleteMetricRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	project string
+	name string
+}
+
+func (r ApiDeleteMetricRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteMetricExecute(r)
+}
+
+/*
+DeleteMetric Take a metric's declared direction away
+
+Needs the `write` scope; any member or key (1.51.0). The metric's direction is its name's guess again, or unset when the name isn't clear. 204 whether or not it was declared; `agent_error_rate` is 422 `reserved_metric`.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param project The project's slug or ID.
+ @param name The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+ @return ApiDeleteMetricRequest
+*/
+func (a *DefaultAPIService) DeleteMetric(ctx context.Context, project string, name string) ApiDeleteMetricRequest {
+	return ApiDeleteMetricRequest{
+		ApiService: a,
+		ctx: ctx,
+		project: project,
+		name: name,
+	}
+}
+
+// Execute executes the request
+func (a *DefaultAPIService) DeleteMetricExecute(r ApiDeleteMetricRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodDelete
+		localVarPostBody     interface{}
+		formFiles            []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.DeleteMetric")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/projects/{project}/metrics/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"project"+"}", url.PathEscape(parameterValueToString(r.project, "project")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if strlen(r.project) < 1 {
+		return nil, reportError("project must have at least 1 elements")
+	}
+	if strlen(r.project) > 64 {
+		return nil, reportError("project must have less than 64 elements")
+	}
+	if strlen(r.name) < 1 {
+		return nil, reportError("name must have at least 1 elements")
+	}
+	if strlen(r.name) > 200 {
+		return nil, reportError("name must have less than 200 elements")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v MetricRefusal
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 type ApiDeletePriceRequest struct {
 	ctx context.Context
 	ApiService *DefaultAPIService
@@ -5073,7 +5235,7 @@ func (r ApiEstimateComparisonRequest) Scorer(scorer string) ApiEstimateCompariso
 	return r
 }
 
-// The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;.
+// The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;.
 func (r ApiEstimateComparisonRequest) Metric(metric string) ApiEstimateComparisonRequest {
 	r.metric = &metric
 	return r
@@ -5129,6 +5291,8 @@ Needs the `read` scope (1.49.0). From a pilot, a comparison of a baseline run an
 **Cost,** from the pilot's realized costs, never a guessed price, for both runs (`arms=both`, the same run twice when it is both) or the candidate's only. Agent, per output: each matched case's mean cost of its priced traced trials (the breakdown's cost per case); judges, per output: each matched case's mean over all its outputs of their priced judge calls' cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With `arms=both` each end is the sum of the two runs' 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed `ok` with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (`reason` `mostly_unpriced`) when over half of a run's agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can't be read: `no_traces` (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), `unavailable` (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (`unavailable`) if an arm's judge cost can't be formed: never taken as 0.
 
 **Limits** as `getComparison`'s, for one target: 422 `comparison_too_large` past its trial values (each run's completed outputs and the target's values only, a metric's own; `narrowWith` empty, nothing narrower to ask); 422 `unknown_scorer` when `scorer` is none of the runs' or the project's pairwise scorers; 400 `bad_request` (with a `message` and the `scorers`' IDs) when a name matches two scorers, since an estimate has one target; 503 `busy` while the pool is full.
+
+**A metric's direction** (1.51.0) is the one `getComparison` gives it: `agent_error_rate` fixed at lower, then the project's declaration, then a clear guess from its name. A metric with no verdict has no limit to prove: one declared informational is 422 `metric_informational`, one with no declaration and no clear guess 422 `metric_direction_unset` (`setMetric` declares one), each with `metric`, told after `not_comparable`.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiEstimateComparisonRequest
@@ -5293,7 +5457,7 @@ func (a *DefaultAPIService) EstimateComparisonExecute(r ApiEstimateComparisonReq
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
-			var v ComparisonRefused
+			var v EstimateComparison422Response
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -5770,7 +5934,7 @@ Needs the `read` scope. Compares a baseline run with 1 to 5 candidate runs of th
 
 **Counted, never silent:** `missing` and `errored` count trials of the matched cases, both runs together: a trial completed `ok` with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output `error`) is neither, and is counted in the candidate's `agentErrors`. A case with no usable trial in one run or the other is left out of that scorer's verdict (its `n` counts the cases compared).
 
-**Metrics:** first the built-in `agent_error_rate` (`builtIn` true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is `worse` even where its scorers leave the failed outputs out; the name is reserved, and an output metric called `agent_error_rate` is ignored. Then each numeric metric of the runs' outputs completed `ok` (none with `metrics=none`), judged the same way. A metric's `direction` comes from the whole words of its name (`/` read as `per`; split at anything not a letter or digit and at camelCase, `TTFTms` as ttft, ms): with `per`, lower-is-better when a word before it is `cost`, `duration`, `latency`, `ms` or `ttft` (`costPerToken`, `ms_per_token`), else higher-is-better (`tokens_per_second`, `tokens/s`); else a word `throughput`, `rps` or `qps` is higher-is-better; else a word `cost`, `duration`, `latency`, `ms`, `ttft`, `tokens` or `token` makes it lower-is-better (`total_cost`, `inputTokenCount`; not `items`); else higher-is-better. A number scorer is always higher-is-better.
+**Metrics:** first the built-in `agent_error_rate` (`builtIn` true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is `worse` even where its scorers leave the failed outputs out; the name is reserved, and an output metric called `agent_error_rate` is ignored. Then each numeric metric of the runs' outputs completed `ok` (none with `metrics=none`), judged the same way. A metric's direction (1.51.0) is decided in this order, and `directionSource` says which: `agent_error_rate` is fixed at lower (`fixed`); else the project's declaration (`declared`, `setMetric`); else a guess from the whole words of its name, made only when the name is clear (`name`); else none (`unset`). The words are split at anything not a letter or digit and at camelCase (`TTFTms` as ttft, ms), with `/` read as `per`. A word `error`, `errors`, `fail`, `fails`, `failed`, `failure`, `failures`, `wasted`, `miss`, `missed`, `misses`, `drop`, `dropped`, `drops`, `loss`, `reject`, `rejected`, `rejects`, `timeout`, `timeouts`, `retry` or `retries` is unclear and blocks a guess (`error_rate`, `timeout_ms`, `prefetch_wasted`). Otherwise, with `per`, the name is a rate, higher-is-better (`tokens_per_second`, `tokens/s`), unless `cost`, `duration`, `latency`, `ms` or `ttft` comes before `per` (`cost_per_token`: lower-is-better). Otherwise a word `accuracy`, `score`, `pass`, `success`, `throughput`, `rate`, `rps` or `qps` makes it higher-is-better, and a word `cost`, `duration`, `latency`, `ms`, `ttft`, `tokens` or `token` lower-is-better (`p95_latency_ms`); a name with both, or with neither (`items`), has no guess. A declared `informational` metric, or an `unset` one, gets no verdict (`verdict` null) and its numbers in `difference`, from the same seeded computation; its `direction` is the name's guess, else `higher_is_better`. A direction changes a verdict's label only, never its numbers. A number scorer is always higher-is-better.
 
 **Pairwise** (1.18.0): each candidate's `pairwise` lists every pairwise scorer of the project (value type `preference`; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison's). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are `ok`; a judge judges each pair in both orders (once with the baseline's output first, once with the candidate's), once per judge trial, and a person once. A pair's outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case's is the mean of its pairs', so each case counts once whatever its trials. `verdict` is over those per-case outcomes, judged as a scorer's (seeded `<baseline>:<candidate>:<scorer ID>`), and `winRate` is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. `counts`: the pairs (`pairs`), those with an outcome (`judged`), those whose judgements are all in with none giving one (`errored`), and the cases that give no pair (`notJudged`: in one run only, or with no trial `ok` in both). `state` is `not_judged` while there is no pairing (`pairingId`, `verdict` and `winRate` null; `counts` the pairs a pairing would judge), `judging` while a pair waits for a judgement or either run is still running, and `judged` after. Each preference read counts as a trial value.
 
@@ -9829,6 +9993,158 @@ func (a *DefaultAPIService) ListDatasetsExecute(r ApiListDatasetsRequest) (*List
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiListMetricsRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	project string
+}
+
+func (r ApiListMetricsRequest) Execute() (*ProjectMetrics, *http.Response, error) {
+	return r.ApiService.ListMetricsExecute(r)
+}
+
+/*
+ListMetrics A project's metrics and their directions
+
+Needs the `read` scope (1.51.0). Each metric name on the outputs sampled from the project's 100 latest runs that are not deleted (the first 200 outputs of each, by case key and trial, those completed `ok`), and every name the project has declared, by name in code-unit order: its declaration (`direction`, `unit`, `setBy`, `setAt`; null when there is none), where a comparison takes its direction from (`source`: `declared`, `name` or `unset`), and the direction its name alone gives (`guessed`, null when the name isn't clear; getComparison's description has the rule). `agent_error_rate`, built in and fixed at lower, isn't listed. A metric only on outputs outside the sample isn't listed, and can still be declared by name (`setMetric`). A project of another workspace, or one being deleted, is 404 `unknown_project`; a key limited to another project is 403 `forbidden_project`.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param project The project's slug or ID.
+ @return ApiListMetricsRequest
+*/
+func (a *DefaultAPIService) ListMetrics(ctx context.Context, project string) ApiListMetricsRequest {
+	return ApiListMetricsRequest{
+		ApiService: a,
+		ctx: ctx,
+		project: project,
+	}
+}
+
+// Execute executes the request
+//  @return ProjectMetrics
+func (a *DefaultAPIService) ListMetricsExecute(r ApiListMetricsRequest) (*ProjectMetrics, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ProjectMetrics
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.ListMetrics")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/projects/{project}/metrics"
+	localVarPath = strings.Replace(localVarPath, "{"+"project"+"}", url.PathEscape(parameterValueToString(r.project, "project")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if strlen(r.project) < 1 {
+		return localVarReturnValue, nil, reportError("project must have at least 1 elements")
+	}
+	if strlen(r.project) > 64 {
+		return localVarReturnValue, nil, reportError("project must have less than 64 elements")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListOutputsRequest struct {
 	ctx context.Context
 	ApiService *DefaultAPIService
@@ -13022,6 +13338,190 @@ func (a *DefaultAPIService) SetEmailChoiceExecute(r ApiSetEmailChoiceRequest) (*
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiSetMetricRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	project string
+	name string
+	metricDeclaration *MetricDeclaration
+}
+
+func (r ApiSetMetricRequest) MetricDeclaration(metricDeclaration MetricDeclaration) ApiSetMetricRequest {
+	r.metricDeclaration = &metricDeclaration
+	return r
+}
+
+func (r ApiSetMetricRequest) Execute() (*ProjectMetric, *http.Response, error) {
+	return r.ApiService.SetMetricExecute(r)
+}
+
+/*
+SetMetric Declare a metric's direction in a project
+
+Needs the `write` scope; any member or key (1.51.0). Declares the metric's direction in the project, replacing any declaration of the name: `higher` or `lower`, or `informational` (shown in comparisons with its numbers, never given a verdict, never a limit). It applies to every comparison read after, the runs already made included: the label changes, never the numbers. The name need not be on any output yet. A metric named `.` or `..` can't be declared (no URL path can carry it; 400 `bad_request`): rename it. `direction` anything else is 400 `invalid_direction`; a `unit` that isn't 1 to 24 characters, or holds a control character, 400 `invalid_unit`; `agent_error_rate`, fixed at lower, 422 `reserved_metric`; a project's 1,001st declaration 422 `limit_metric_definitions`, with `limit`.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param project The project's slug or ID.
+ @param name The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+ @return ApiSetMetricRequest
+*/
+func (a *DefaultAPIService) SetMetric(ctx context.Context, project string, name string) ApiSetMetricRequest {
+	return ApiSetMetricRequest{
+		ApiService: a,
+		ctx: ctx,
+		project: project,
+		name: name,
+	}
+}
+
+// Execute executes the request
+//  @return ProjectMetric
+func (a *DefaultAPIService) SetMetricExecute(r ApiSetMetricRequest) (*ProjectMetric, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ProjectMetric
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.SetMetric")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/projects/{project}/metrics/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"project"+"}", url.PathEscape(parameterValueToString(r.project, "project")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if strlen(r.project) < 1 {
+		return localVarReturnValue, nil, reportError("project must have at least 1 elements")
+	}
+	if strlen(r.project) > 64 {
+		return localVarReturnValue, nil, reportError("project must have less than 64 elements")
+	}
+	if strlen(r.name) < 1 {
+		return localVarReturnValue, nil, reportError("name must have at least 1 elements")
+	}
+	if strlen(r.name) > 200 {
+		return localVarReturnValue, nil, reportError("name must have less than 200 elements")
+	}
+	if r.metricDeclaration == nil {
+		return localVarReturnValue, nil, reportError("metricDeclaration is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.metricDeclaration
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v MetricRefusal
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

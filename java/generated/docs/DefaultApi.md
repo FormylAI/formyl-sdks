@@ -54,6 +54,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**deleteComputePeriodWithHttpInfo**](DefaultApi.md#deleteComputePeriodWithHttpInfo) | **DELETE** /v1/compute/machines/{machineId}/periods/{periodId} | Delete a period; its calls are priced as if the machine hadn&#39;t run then |
 | [**deleteDataset**](DefaultApi.md#deleteDataset) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases |
 | [**deleteDatasetWithHttpInfo**](DefaultApi.md#deleteDatasetWithHttpInfo) | **DELETE** /v1/datasets/{datasetId} | Delete a dataset and its cases |
+| [**deleteMetric**](DefaultApi.md#deleteMetric) | **DELETE** /v1/projects/{project}/metrics/{name} | Take a metric&#39;s declared direction away |
+| [**deleteMetricWithHttpInfo**](DefaultApi.md#deleteMetricWithHttpInfo) | **DELETE** /v1/projects/{project}/metrics/{name} | Take a metric&#39;s declared direction away |
 | [**deletePrice**](DefaultApi.md#deletePrice) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model |
 | [**deletePriceWithHttpInfo**](DefaultApi.md#deletePriceWithHttpInfo) | **DELETE** /v1/prices | Stop using the workspace&#39;s own price for a model |
 | [**deleteProject**](DefaultApi.md#deleteProject) | **DELETE** /v1/projects/{projectId} | Delete a project and everything in it |
@@ -124,6 +126,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**listConversationsWithHttpInfo**](DefaultApi.md#listConversationsWithHttpInfo) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
 | [**listDatasets**](DefaultApi.md#listDatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
 | [**listDatasetsWithHttpInfo**](DefaultApi.md#listDatasetsWithHttpInfo) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
+| [**listMetrics**](DefaultApi.md#listMetrics) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions |
+| [**listMetricsWithHttpInfo**](DefaultApi.md#listMetricsWithHttpInfo) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions |
 | [**listOutputs**](DefaultApi.md#listOutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
 | [**listOutputsWithHttpInfo**](DefaultApi.md#listOutputsWithHttpInfo) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
 | [**listPairings**](DefaultApi.md#listPairings) | **GET** /v1/pairings | The project&#39;s pairings, newest first |
@@ -162,6 +166,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**searchTracesWithHttpInfo**](DefaultApi.md#searchTracesWithHttpInfo) | **GET** /v1/traces | Search the project&#39;s traces, newest first |
 | [**setEmailChoice**](DefaultApi.md#setEmailChoice) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
 | [**setEmailChoiceWithHttpInfo**](DefaultApi.md#setEmailChoiceWithHttpInfo) | **PUT** /v1/email/choices/{kind} | Turn a kind of email on or off for the caller |
+| [**setMetric**](DefaultApi.md#setMetric) | **PUT** /v1/projects/{project}/metrics/{name} | Declare a metric&#39;s direction in a project |
+| [**setMetricWithHttpInfo**](DefaultApi.md#setMetricWithHttpInfo) | **PUT** /v1/projects/{project}/metrics/{name} | Declare a metric&#39;s direction in a project |
 | [**setPrice**](DefaultApi.md#setPrice) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**setPriceWithHttpInfo**](DefaultApi.md#setPriceWithHttpInfo) | **PUT** /v1/prices | Set the workspace&#39;s own price for a model, from a date |
 | [**setPromptLabel**](DefaultApi.md#setPromptLabel) | **PUT** /v1/prompts/{name}/labels/{label} | Point a label at a version |
@@ -3883,6 +3889,153 @@ ApiResponse<Void>
 
 
 
+## deleteMetric
+
+> void deleteMetric(deleteMetricRequest)
+
+Take a metric&#39;s declared direction away
+
+Needs the &#x60;write&#x60; scope; any member or key (1.51.0). The metric&#39;s direction is its name&#39;s guess again, or unset when the name isn&#39;t clear. 204 whether or not it was declared; &#x60;agent_error_rate&#x60; is 422 &#x60;reserved_metric&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        try {
+            formyl.deleteMetric(project, name);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling deleteMetric");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| deleteMetricRequest | [**APIdeleteMetricRequest**](DefaultApi.md#APIdeleteMetricRequest)|-|-|
+
+### Return type
+
+
+null (empty response body)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Taken away, or there was none. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **422** | The name is &#x60;agent_error_rate&#x60; (&#x60;reserved_metric&#x60;). |  -  |
+
+## deleteMetricWithHttpInfo
+
+> ApiResponse<Void> deleteMetricWithHttpInfo(deleteMetricRequest)
+
+Take a metric&#39;s declared direction away
+
+Needs the &#x60;write&#x60; scope; any member or key (1.51.0). The metric&#39;s direction is its name&#39;s guess again, or unset when the name isn&#39;t clear. 204 whether or not it was declared; &#x60;agent_error_rate&#x60; is 422 &#x60;reserved_metric&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        try {
+            ApiResponse<Void> response = formyl.deleteMetricWithHttpInfo(project, name);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling deleteMetric");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| deleteMetricRequest | [**APIdeleteMetricRequest**](DefaultApi.md#APIdeleteMetricRequest)|-|-|
+
+### Return type
+
+
+ApiResponse<Void>
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Taken away, or there was none. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **422** | The name is &#x60;agent_error_rate&#x60; (&#x60;reserved_metric&#x60;). |  -  |
+
+
+<a id="APIdeleteMetricRequest"></a>
+## APIdeleteMetricRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **project** | **String** | The project&#39;s slug or ID. | |
+| **name** | **String** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
+
+
+
 ## deletePrice
 
 > void deletePrice(deletePriceRequest)
@@ -4754,7 +4907,7 @@ ApiResponse<[**Deletion**](Deletion.md)>
 
 How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 
-Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.
+Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.  **A metric&#39;s direction** (1.51.0) is the one &#x60;getComparison&#x60; gives it: &#x60;agent_error_rate&#x60; fixed at lower, then the project&#39;s declaration, then a clear guess from its name. A metric with no verdict has no limit to prove: one declared informational is 422 &#x60;metric_informational&#x60;, one with no declaration and no clear guess 422 &#x60;metric_direction_unset&#x60; (&#x60;setMetric&#x60; declares one), each with &#x60;metric&#x60;, told after &#x60;not_comparable&#x60;.
 
 ### Example
 
@@ -4775,7 +4928,7 @@ public class Example {
         UUID candidate = UUID.randomUUID(); // UUID | The pilot's candidate run (one).
         BigDecimal limit = new BigDecimal(78); // BigDecimal | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
         String scorer = "scorer_example"; // String | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400).
-        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`.
+        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is `not_comparable`.
         BigDecimal effect = new BigDecimal("0"); // BigDecimal | The assumed true mean difference, candidate minus baseline, in the score's units.
         BigDecimal power = new BigDecimal("0.8"); // BigDecimal | The share of runs of the planned size that should prove the limit.
         Long trials = 56L; // Long | Planned trials a case; the candidate run's `trials` when left out.
@@ -4821,7 +4974,7 @@ public class Example {
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
-| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values (&#x60;ComparisonRefused&#x60;); or (1.51.0) the metric has no verdict to size, informational (&#x60;metric_informational&#x60;) or with its direction unset (&#x60;metric_direction_unset&#x60;), with &#x60;metric&#x60; (&#x60;MetricDirectionRefusal&#x60;). |  -  |
 | **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 ## estimateComparisonWithHttpInfo
@@ -4830,7 +4983,7 @@ public class Example {
 
 How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 
-Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.
+Needs the &#x60;read&#x60; scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), for one target (&#x60;scorer&#x60;, a number or yes/no scorer, or &#x60;metric&#x60;, an output metric or &#x60;agent_error_rate&#x60;): how many cases a run needs for the quality-limit test to prove &#x60;limit&#x60;, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don&#39;t change.  **The test sized** is the gate&#39;s: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case&#39;s difference is the target&#39;s exactly as &#x60;getComparison&#x60; forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (&#x60;effect&#x60;) and a power P (&#x60;power&#x60;), the margin is m &#x3D; L + δ (higher-is-better) or L - δ (lower), and the cases needed N &#x3D; ceil(((z + z_P)·σ_T/m)²), at least 10, z &#x3D; 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.  **Cases and trials.** σ_T² &#x3D; B + W_b/T_b + W_c/T_c: B the variance between cases, W each side&#39;s variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise &#x60;repeats&#x60; is unavailable (&#x60;single_trial&#x60;) and σ_T is the pilot&#39;s spread at its own trials. With &#x60;arms&#x3D;both&#x60; both runs are planned at &#x60;trials&#x60;; with &#x60;arms&#x3D;candidate&#x60; only the candidate is, the baseline&#39;s trials as in the pilot. &#x60;repeats&#x60; lists the cases needed at 1 to 10 trials a case, each with its cost, and &#x60;repeatingStopsHelpingAt&#x60;: the first trial count past which one more trial cuts the cases needed by less than 10%.  **Ranges, never one number.** The pilot&#39;s standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:estimate:&lt;scorer ID or metric name&gt;&#x60;); σ_T is scaled by its ends, and every count, limit and cost is given at both (&#x60;low&#x60; from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot&#39;s size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is &#x60;rough&#x60; exactly when &#x60;pilot.roughBecause&#x60; isn&#39;t empty: &#x60;few_cases&#x60; (under 30 pilot cases), &#x60;one_case_dominates&#x60; (&#x60;pilot.topCaseShare&#x60;, the largest single case&#39;s share of the differences&#39; squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). &#x60;pilot.estimate&#x60;, &#x60;low&#x60; and &#x60;high&#x60; are the target&#39;s mean difference and 95% interval, as &#x60;getComparison&#x60; gives them. &#x60;smallestLimit.atPilot&#x60; is at the pilot&#39;s own trials.  **Status** (a string; more values may come): &#x60;ok&#x60;; &#x60;not_comparable&#x60; (a label or pairwise scorer, or a target only one run has); &#x60;too_few_cases&#x60; (under 10 cases compared); &#x60;no_spread&#x60; (every case agreed, so no size can be said); &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it). &#x60;casesNeeded&#x60;, &#x60;smallestLimit&#x60;, &#x60;repeats&#x60; and &#x60;cost&#x60; come with &#x60;ok&#x60; only; &#x60;pilot&#x60; always.  **Cost,** from the pilot&#39;s realized costs, never a guessed price, for both runs (&#x60;arms&#x3D;both&#x60;, the same run twice when it is both) or the candidate&#39;s only. Agent, per output: each matched case&#39;s mean cost of its priced traced trials (the breakdown&#39;s cost per case); judges, per output: each matched case&#39;s mean over all its outputs of their priced judge calls&#39; cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With &#x60;arms&#x3D;both&#x60; each end is the sum of the two runs&#39; 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed &#x60;ok&#x60; with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (&#x60;reason&#x60; &#x60;mostly_unpriced&#x60;) when over half of a run&#39;s agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can&#39;t be read: &#x60;no_traces&#x60; (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), &#x60;unavailable&#x60; (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (&#x60;unavailable&#x60;) if an arm&#39;s judge cost can&#39;t be formed: never taken as 0.  **Limits** as &#x60;getComparison&#x60;&#39;s, for one target: 422 &#x60;comparison_too_large&#x60; past its trial values (each run&#39;s completed outputs and the target&#39;s values only, a metric&#39;s own; &#x60;narrowWith&#x60; empty, nothing narrower to ask); 422 &#x60;unknown_scorer&#x60; when &#x60;scorer&#x60; is none of the runs&#39; or the project&#39;s pairwise scorers; 400 &#x60;bad_request&#x60; (with a &#x60;message&#x60; and the &#x60;scorers&#x60;&#39; IDs) when a name matches two scorers, since an estimate has one target; 503 &#x60;busy&#x60; while the pool is full.  **A metric&#39;s direction** (1.51.0) is the one &#x60;getComparison&#x60; gives it: &#x60;agent_error_rate&#x60; fixed at lower, then the project&#39;s declaration, then a clear guess from its name. A metric with no verdict has no limit to prove: one declared informational is 422 &#x60;metric_informational&#x60;, one with no declaration and no clear guess 422 &#x60;metric_direction_unset&#x60; (&#x60;setMetric&#x60; declares one), each with &#x60;metric&#x60;, told after &#x60;not_comparable&#x60;.
 
 ### Example
 
@@ -4852,7 +5005,7 @@ public class Example {
         UUID candidate = UUID.randomUUID(); // UUID | The pilot's candidate run (one).
         BigDecimal limit = new BigDecimal(78); // BigDecimal | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
         String scorer = "scorer_example"; // String | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400).
-        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it. A metric only one run carries, or neither, is `not_comparable`.
+        String metric = "metric_example"; // String | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is `not_comparable`.
         BigDecimal effect = new BigDecimal("0"); // BigDecimal | The assumed true mean difference, candidate minus baseline, in the score's units.
         BigDecimal power = new BigDecimal("0.8"); // BigDecimal | The share of runs of the planned size that should prove the limit.
         Long trials = 56L; // Long | Planned trials a case; the candidate run's `trials` when left out.
@@ -4900,7 +5053,7 @@ ApiResponse<[**ComparisonEstimate**](ComparisonEstimate.md)>
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
-| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values (&#x60;ComparisonRefused&#x60;); or (1.51.0) the metric has no verdict to size, informational (&#x60;metric_informational&#x60;) or with its direction unset (&#x60;metric_direction_unset&#x60;), with &#x60;metric&#x60; (&#x60;MetricDirectionRefusal&#x60;). |  -  |
 | **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 
@@ -4914,7 +5067,7 @@ ApiResponse<[**ComparisonEstimate**](ComparisonEstimate.md)>
 | **candidate** | **UUID** | The pilot&#39;s candidate run (one). | |
 | **limit** | **BigDecimal** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. | |
 | **scorer** | **String** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | [optional] |
-| **metric** | **String** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it. A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | [optional] |
+| **metric** | **String** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | [optional] |
 | **effect** | **BigDecimal** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [optional] [default to 0] |
 | **power** | **BigDecimal** | The share of runs of the planned size that should prove the limit. | [optional] [default to 0.8] |
 | **trials** | **Long** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | [optional] |
@@ -5239,7 +5392,7 @@ ApiResponse<[**CaseComparisonPage**](CaseComparisonPage.md)>
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
-Needs the &#x60;read&#x60; scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don&#39;t change (each bootstrap is seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:&lt;scorer ID or metric name&gt;&#x60;).  **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (&#x60;onlyBaseline&#x60;, &#x60;onlyCandidate&#x60;) and never compared. A run that is not &#x60;finished&#x60;, or lacks a completed output of some case and trial of its version, is &#x60;unfinished&#x60;: it is compared over the cases it has, and flagged.  **Per scorer** (each of either run&#39;s scorers, by name; with &#x60;scorer&#x3D;&#x60;, those only): a number or yes/no scorer (yes as 1, no as 0) both runs are scored by gets a &#x60;verdict&#x60; over its matched cases, each case&#39;s score the mean of its usable trials, the differences candidate minus baseline; a label scorer gets &#x60;labels&#x60;, each label&#39;s count in each run, and no verdict; a scorer of one run only is listed with &#x60;presentIn&#x60; naming that run and &#x60;verdict&#x60; null (not compared, never a difference). Every verdict is judged on its own: &#x60;better&#x60; or &#x60;worse&#x60; when the 95% paired-bootstrap interval of the mean difference (10,000 resamples) excludes zero and the sign test over the cases that changed agrees at 5%; &#x60;within_noise&#x60; otherwise; &#x60;too_few&#x60; below 10 matched cases. The interval and the counts always come with it.  **Counted, never silent:** &#x60;missing&#x60; and &#x60;errored&#x60; count trials of the matched cases, both runs together: a trial completed &#x60;ok&#x60; with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output &#x60;error&#x60;) is neither, and is counted in the candidate&#39;s &#x60;agentErrors&#x60;. A case with no usable trial in one run or the other is left out of that scorer&#39;s verdict (its &#x60;n&#x60; counts the cases compared).  **Metrics:** first the built-in &#x60;agent_error_rate&#x60; (&#x60;builtIn&#x60; true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is &#x60;worse&#x60; even where its scorers leave the failed outputs out; the name is reserved, and an output metric called &#x60;agent_error_rate&#x60; is ignored. Then each numeric metric of the runs&#39; outputs completed &#x60;ok&#x60; (none with &#x60;metrics&#x3D;none&#x60;), judged the same way. A metric&#39;s &#x60;direction&#x60; comes from the whole words of its name (&#x60;/&#x60; read as &#x60;per&#x60;; split at anything not a letter or digit and at camelCase, &#x60;TTFTms&#x60; as ttft, ms): with &#x60;per&#x60;, lower-is-better when a word before it is &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60; or &#x60;ttft&#x60; (&#x60;costPerToken&#x60;, &#x60;ms_per_token&#x60;), else higher-is-better (&#x60;tokens_per_second&#x60;, &#x60;tokens/s&#x60;); else a word &#x60;throughput&#x60;, &#x60;rps&#x60; or &#x60;qps&#x60; is higher-is-better; else a word &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60;, &#x60;ttft&#x60;, &#x60;tokens&#x60; or &#x60;token&#x60; makes it lower-is-better (&#x60;total_cost&#x60;, &#x60;inputTokenCount&#x60;; not &#x60;items&#x60;); else higher-is-better. A number scorer is always higher-is-better.  **Pairwise** (1.18.0): each candidate&#39;s &#x60;pairwise&#x60; lists every pairwise scorer of the project (value type &#x60;preference&#x60;; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison&#39;s). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are &#x60;ok&#x60;; a judge judges each pair in both orders (once with the baseline&#39;s output first, once with the candidate&#39;s), once per judge trial, and a person once. A pair&#39;s outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case&#39;s is the mean of its pairs&#39;, so each case counts once whatever its trials. &#x60;verdict&#x60; is over those per-case outcomes, judged as a scorer&#39;s (seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:&lt;scorer ID&gt;&#x60;), and &#x60;winRate&#x60; is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. &#x60;counts&#x60;: the pairs (&#x60;pairs&#x60;), those with an outcome (&#x60;judged&#x60;), those whose judgements are all in with none giving one (&#x60;errored&#x60;), and the cases that give no pair (&#x60;notJudged&#x60;: in one run only, or with no trial &#x60;ok&#x60; in both). &#x60;state&#x60; is &#x60;not_judged&#x60; while there is no pairing (&#x60;pairingId&#x60;, &#x60;verdict&#x60; and &#x60;winRate&#x60; null; &#x60;counts&#x60; the pairs a pairing would judge), &#x60;judging&#x60; while a pair waits for a judgement or either run is still running, and &#x60;judged&#x60; after. Each preference read counts as a trial value.  **Breakdown** (1.9.0): cost and time from the traces linked to the runs&#39; outputs completed &#x60;ok&#x60;, over the matched cases both runs traced (&#x60;cases&#x60;), with the same paired treatment as a metric, every one lower-is-better: &#x60;costPerCase&#x60; (a case&#39;s traced trials&#39; mean cost, in millionths of a dollar; a trace with an unpriced call is left out of cost, counted in &#x60;unpriced&#x60;), &#x60;durationPerCase&#x60; (their mean duration, first start to last end, in µs), and per model both runs called its calls&#39; &#x60;cost&#x60; and &#x60;duration&#x60; per traced trial, per tool both called its &#x60;duration&#x60; per traced trial, with each run&#39;s totals; the 20 models and 20 tools with the most calls, the rest counted in &#x60;omitted&#x60;. Each verdict is seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:trace:costPerCase&#x60;, &#x60;…:model:[\&quot;&lt;provider&gt;\&quot;,\&quot;&lt;model&gt;\&quot;]:cost&#x60;, &#x60;…:tool:\&quot;&lt;tool&gt;\&quot;:duration&#x60; and the like (the names as JSON, so no two share a seed). &#x60;breakdown&#x60; is null, and &#x60;breakdownReason&#x60; says why, when no matched case is traced in both runs (&#x60;no_traces&#x60;: links are resolved when a run finishes and 5 minutes and an hour after), when query did not answer, or not within 20 seconds (&#x60;unavailable&#x60;), when it was still reading more than 5 seconds after the runs&#39; own reads were done (&#x60;slow&#x60;), when it would take the comparison past its limits (&#x60;too_large&#x60;), or while the pool is full (&#x60;busy&#x60;). A comparison is never refused or failed for its breakdown, nor held up more than 5 seconds by it.  **Speed,** measured on api&#39;s half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 &#x60;busy&#x60;). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict&#39;s time grows with its matched cases, one per scorer and metric per candidate.  **Limits,** each 422 naming it in &#x60;limit&#x60; (with &#x60;size&#x60;, what was asked, and &#x60;narrowWith&#x60;, the ways to ask for less): 5 candidates (&#x60;too_many_candidates&#x60;); 2,200,000 trial values read (each run&#39;s completed outputs, its scores, a judge&#39;s every one, and its metric values; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;trial_values&#x60;); 400,000 case verdicts (matched cases summed over every verdict; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_verdicts&#x60;); 50 metrics, &#x60;agent_error_rate&#x60; included (&#x60;too_many_metrics&#x60;). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (&#x60;scorer&#x3D;&#x60;), or leave out the outputs&#39; metrics (&#x60;metrics&#x3D;none&#x60;); each shrinks what is read. While other comparisons fill the pool the answer is 503 &#x60;busy&#x60; with Retry-After.
+Needs the &#x60;read&#x60; scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don&#39;t change (each bootstrap is seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:&lt;scorer ID or metric name&gt;&#x60;).  **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (&#x60;onlyBaseline&#x60;, &#x60;onlyCandidate&#x60;) and never compared. A run that is not &#x60;finished&#x60;, or lacks a completed output of some case and trial of its version, is &#x60;unfinished&#x60;: it is compared over the cases it has, and flagged.  **Per scorer** (each of either run&#39;s scorers, by name; with &#x60;scorer&#x3D;&#x60;, those only): a number or yes/no scorer (yes as 1, no as 0) both runs are scored by gets a &#x60;verdict&#x60; over its matched cases, each case&#39;s score the mean of its usable trials, the differences candidate minus baseline; a label scorer gets &#x60;labels&#x60;, each label&#39;s count in each run, and no verdict; a scorer of one run only is listed with &#x60;presentIn&#x60; naming that run and &#x60;verdict&#x60; null (not compared, never a difference). Every verdict is judged on its own: &#x60;better&#x60; or &#x60;worse&#x60; when the 95% paired-bootstrap interval of the mean difference (10,000 resamples) excludes zero and the sign test over the cases that changed agrees at 5%; &#x60;within_noise&#x60; otherwise; &#x60;too_few&#x60; below 10 matched cases. The interval and the counts always come with it.  **Counted, never silent:** &#x60;missing&#x60; and &#x60;errored&#x60; count trials of the matched cases, both runs together: a trial completed &#x60;ok&#x60; with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output &#x60;error&#x60;) is neither, and is counted in the candidate&#39;s &#x60;agentErrors&#x60;. A case with no usable trial in one run or the other is left out of that scorer&#39;s verdict (its &#x60;n&#x60; counts the cases compared).  **Metrics:** first the built-in &#x60;agent_error_rate&#x60; (&#x60;builtIn&#x60; true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is &#x60;worse&#x60; even where its scorers leave the failed outputs out; the name is reserved, and an output metric called &#x60;agent_error_rate&#x60; is ignored. Then each numeric metric of the runs&#39; outputs completed &#x60;ok&#x60; (none with &#x60;metrics&#x3D;none&#x60;), judged the same way. A metric&#39;s direction (1.51.0) is decided in this order, and &#x60;directionSource&#x60; says which: &#x60;agent_error_rate&#x60; is fixed at lower (&#x60;fixed&#x60;); else the project&#39;s declaration (&#x60;declared&#x60;, &#x60;setMetric&#x60;); else a guess from the whole words of its name, made only when the name is clear (&#x60;name&#x60;); else none (&#x60;unset&#x60;). The words are split at anything not a letter or digit and at camelCase (&#x60;TTFTms&#x60; as ttft, ms), with &#x60;/&#x60; read as &#x60;per&#x60;. A word &#x60;error&#x60;, &#x60;errors&#x60;, &#x60;fail&#x60;, &#x60;fails&#x60;, &#x60;failed&#x60;, &#x60;failure&#x60;, &#x60;failures&#x60;, &#x60;wasted&#x60;, &#x60;miss&#x60;, &#x60;missed&#x60;, &#x60;misses&#x60;, &#x60;drop&#x60;, &#x60;dropped&#x60;, &#x60;drops&#x60;, &#x60;loss&#x60;, &#x60;reject&#x60;, &#x60;rejected&#x60;, &#x60;rejects&#x60;, &#x60;timeout&#x60;, &#x60;timeouts&#x60;, &#x60;retry&#x60; or &#x60;retries&#x60; is unclear and blocks a guess (&#x60;error_rate&#x60;, &#x60;timeout_ms&#x60;, &#x60;prefetch_wasted&#x60;). Otherwise, with &#x60;per&#x60;, the name is a rate, higher-is-better (&#x60;tokens_per_second&#x60;, &#x60;tokens/s&#x60;), unless &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60; or &#x60;ttft&#x60; comes before &#x60;per&#x60; (&#x60;cost_per_token&#x60;: lower-is-better). Otherwise a word &#x60;accuracy&#x60;, &#x60;score&#x60;, &#x60;pass&#x60;, &#x60;success&#x60;, &#x60;throughput&#x60;, &#x60;rate&#x60;, &#x60;rps&#x60; or &#x60;qps&#x60; makes it higher-is-better, and a word &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60;, &#x60;ttft&#x60;, &#x60;tokens&#x60; or &#x60;token&#x60; lower-is-better (&#x60;p95_latency_ms&#x60;); a name with both, or with neither (&#x60;items&#x60;), has no guess. A declared &#x60;informational&#x60; metric, or an &#x60;unset&#x60; one, gets no verdict (&#x60;verdict&#x60; null) and its numbers in &#x60;difference&#x60;, from the same seeded computation; its &#x60;direction&#x60; is the name&#39;s guess, else &#x60;higher_is_better&#x60;. A direction changes a verdict&#39;s label only, never its numbers. A number scorer is always higher-is-better.  **Pairwise** (1.18.0): each candidate&#39;s &#x60;pairwise&#x60; lists every pairwise scorer of the project (value type &#x60;preference&#x60;; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison&#39;s). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are &#x60;ok&#x60;; a judge judges each pair in both orders (once with the baseline&#39;s output first, once with the candidate&#39;s), once per judge trial, and a person once. A pair&#39;s outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case&#39;s is the mean of its pairs&#39;, so each case counts once whatever its trials. &#x60;verdict&#x60; is over those per-case outcomes, judged as a scorer&#39;s (seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:&lt;scorer ID&gt;&#x60;), and &#x60;winRate&#x60; is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. &#x60;counts&#x60;: the pairs (&#x60;pairs&#x60;), those with an outcome (&#x60;judged&#x60;), those whose judgements are all in with none giving one (&#x60;errored&#x60;), and the cases that give no pair (&#x60;notJudged&#x60;: in one run only, or with no trial &#x60;ok&#x60; in both). &#x60;state&#x60; is &#x60;not_judged&#x60; while there is no pairing (&#x60;pairingId&#x60;, &#x60;verdict&#x60; and &#x60;winRate&#x60; null; &#x60;counts&#x60; the pairs a pairing would judge), &#x60;judging&#x60; while a pair waits for a judgement or either run is still running, and &#x60;judged&#x60; after. Each preference read counts as a trial value.  **Breakdown** (1.9.0): cost and time from the traces linked to the runs&#39; outputs completed &#x60;ok&#x60;, over the matched cases both runs traced (&#x60;cases&#x60;), with the same paired treatment as a metric, every one lower-is-better: &#x60;costPerCase&#x60; (a case&#39;s traced trials&#39; mean cost, in millionths of a dollar; a trace with an unpriced call is left out of cost, counted in &#x60;unpriced&#x60;), &#x60;durationPerCase&#x60; (their mean duration, first start to last end, in µs), and per model both runs called its calls&#39; &#x60;cost&#x60; and &#x60;duration&#x60; per traced trial, per tool both called its &#x60;duration&#x60; per traced trial, with each run&#39;s totals; the 20 models and 20 tools with the most calls, the rest counted in &#x60;omitted&#x60;. Each verdict is seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:trace:costPerCase&#x60;, &#x60;…:model:[\&quot;&lt;provider&gt;\&quot;,\&quot;&lt;model&gt;\&quot;]:cost&#x60;, &#x60;…:tool:\&quot;&lt;tool&gt;\&quot;:duration&#x60; and the like (the names as JSON, so no two share a seed). &#x60;breakdown&#x60; is null, and &#x60;breakdownReason&#x60; says why, when no matched case is traced in both runs (&#x60;no_traces&#x60;: links are resolved when a run finishes and 5 minutes and an hour after), when query did not answer, or not within 20 seconds (&#x60;unavailable&#x60;), when it was still reading more than 5 seconds after the runs&#39; own reads were done (&#x60;slow&#x60;), when it would take the comparison past its limits (&#x60;too_large&#x60;), or while the pool is full (&#x60;busy&#x60;). A comparison is never refused or failed for its breakdown, nor held up more than 5 seconds by it.  **Speed,** measured on api&#39;s half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 &#x60;busy&#x60;). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict&#39;s time grows with its matched cases, one per scorer and metric per candidate.  **Limits,** each 422 naming it in &#x60;limit&#x60; (with &#x60;size&#x60;, what was asked, and &#x60;narrowWith&#x60;, the ways to ask for less): 5 candidates (&#x60;too_many_candidates&#x60;); 2,200,000 trial values read (each run&#39;s completed outputs, its scores, a judge&#39;s every one, and its metric values; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;trial_values&#x60;); 400,000 case verdicts (matched cases summed over every verdict; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_verdicts&#x60;); 50 metrics, &#x60;agent_error_rate&#x60; included (&#x60;too_many_metrics&#x60;). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (&#x60;scorer&#x3D;&#x60;), or leave out the outputs&#39; metrics (&#x60;metrics&#x3D;none&#x60;); each shrinks what is read. While other comparisons fill the pool the answer is 503 &#x60;busy&#x60; with Retry-After.
 
 ### Example
 
@@ -5309,7 +5462,7 @@ public class Example {
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
-Needs the &#x60;read&#x60; scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don&#39;t change (each bootstrap is seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:&lt;scorer ID or metric name&gt;&#x60;).  **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (&#x60;onlyBaseline&#x60;, &#x60;onlyCandidate&#x60;) and never compared. A run that is not &#x60;finished&#x60;, or lacks a completed output of some case and trial of its version, is &#x60;unfinished&#x60;: it is compared over the cases it has, and flagged.  **Per scorer** (each of either run&#39;s scorers, by name; with &#x60;scorer&#x3D;&#x60;, those only): a number or yes/no scorer (yes as 1, no as 0) both runs are scored by gets a &#x60;verdict&#x60; over its matched cases, each case&#39;s score the mean of its usable trials, the differences candidate minus baseline; a label scorer gets &#x60;labels&#x60;, each label&#39;s count in each run, and no verdict; a scorer of one run only is listed with &#x60;presentIn&#x60; naming that run and &#x60;verdict&#x60; null (not compared, never a difference). Every verdict is judged on its own: &#x60;better&#x60; or &#x60;worse&#x60; when the 95% paired-bootstrap interval of the mean difference (10,000 resamples) excludes zero and the sign test over the cases that changed agrees at 5%; &#x60;within_noise&#x60; otherwise; &#x60;too_few&#x60; below 10 matched cases. The interval and the counts always come with it.  **Counted, never silent:** &#x60;missing&#x60; and &#x60;errored&#x60; count trials of the matched cases, both runs together: a trial completed &#x60;ok&#x60; with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output &#x60;error&#x60;) is neither, and is counted in the candidate&#39;s &#x60;agentErrors&#x60;. A case with no usable trial in one run or the other is left out of that scorer&#39;s verdict (its &#x60;n&#x60; counts the cases compared).  **Metrics:** first the built-in &#x60;agent_error_rate&#x60; (&#x60;builtIn&#x60; true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is &#x60;worse&#x60; even where its scorers leave the failed outputs out; the name is reserved, and an output metric called &#x60;agent_error_rate&#x60; is ignored. Then each numeric metric of the runs&#39; outputs completed &#x60;ok&#x60; (none with &#x60;metrics&#x3D;none&#x60;), judged the same way. A metric&#39;s &#x60;direction&#x60; comes from the whole words of its name (&#x60;/&#x60; read as &#x60;per&#x60;; split at anything not a letter or digit and at camelCase, &#x60;TTFTms&#x60; as ttft, ms): with &#x60;per&#x60;, lower-is-better when a word before it is &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60; or &#x60;ttft&#x60; (&#x60;costPerToken&#x60;, &#x60;ms_per_token&#x60;), else higher-is-better (&#x60;tokens_per_second&#x60;, &#x60;tokens/s&#x60;); else a word &#x60;throughput&#x60;, &#x60;rps&#x60; or &#x60;qps&#x60; is higher-is-better; else a word &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60;, &#x60;ttft&#x60;, &#x60;tokens&#x60; or &#x60;token&#x60; makes it lower-is-better (&#x60;total_cost&#x60;, &#x60;inputTokenCount&#x60;; not &#x60;items&#x60;); else higher-is-better. A number scorer is always higher-is-better.  **Pairwise** (1.18.0): each candidate&#39;s &#x60;pairwise&#x60; lists every pairwise scorer of the project (value type &#x60;preference&#x60;; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison&#39;s). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are &#x60;ok&#x60;; a judge judges each pair in both orders (once with the baseline&#39;s output first, once with the candidate&#39;s), once per judge trial, and a person once. A pair&#39;s outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case&#39;s is the mean of its pairs&#39;, so each case counts once whatever its trials. &#x60;verdict&#x60; is over those per-case outcomes, judged as a scorer&#39;s (seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:&lt;scorer ID&gt;&#x60;), and &#x60;winRate&#x60; is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. &#x60;counts&#x60;: the pairs (&#x60;pairs&#x60;), those with an outcome (&#x60;judged&#x60;), those whose judgements are all in with none giving one (&#x60;errored&#x60;), and the cases that give no pair (&#x60;notJudged&#x60;: in one run only, or with no trial &#x60;ok&#x60; in both). &#x60;state&#x60; is &#x60;not_judged&#x60; while there is no pairing (&#x60;pairingId&#x60;, &#x60;verdict&#x60; and &#x60;winRate&#x60; null; &#x60;counts&#x60; the pairs a pairing would judge), &#x60;judging&#x60; while a pair waits for a judgement or either run is still running, and &#x60;judged&#x60; after. Each preference read counts as a trial value.  **Breakdown** (1.9.0): cost and time from the traces linked to the runs&#39; outputs completed &#x60;ok&#x60;, over the matched cases both runs traced (&#x60;cases&#x60;), with the same paired treatment as a metric, every one lower-is-better: &#x60;costPerCase&#x60; (a case&#39;s traced trials&#39; mean cost, in millionths of a dollar; a trace with an unpriced call is left out of cost, counted in &#x60;unpriced&#x60;), &#x60;durationPerCase&#x60; (their mean duration, first start to last end, in µs), and per model both runs called its calls&#39; &#x60;cost&#x60; and &#x60;duration&#x60; per traced trial, per tool both called its &#x60;duration&#x60; per traced trial, with each run&#39;s totals; the 20 models and 20 tools with the most calls, the rest counted in &#x60;omitted&#x60;. Each verdict is seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:trace:costPerCase&#x60;, &#x60;…:model:[\&quot;&lt;provider&gt;\&quot;,\&quot;&lt;model&gt;\&quot;]:cost&#x60;, &#x60;…:tool:\&quot;&lt;tool&gt;\&quot;:duration&#x60; and the like (the names as JSON, so no two share a seed). &#x60;breakdown&#x60; is null, and &#x60;breakdownReason&#x60; says why, when no matched case is traced in both runs (&#x60;no_traces&#x60;: links are resolved when a run finishes and 5 minutes and an hour after), when query did not answer, or not within 20 seconds (&#x60;unavailable&#x60;), when it was still reading more than 5 seconds after the runs&#39; own reads were done (&#x60;slow&#x60;), when it would take the comparison past its limits (&#x60;too_large&#x60;), or while the pool is full (&#x60;busy&#x60;). A comparison is never refused or failed for its breakdown, nor held up more than 5 seconds by it.  **Speed,** measured on api&#39;s half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 &#x60;busy&#x60;). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict&#39;s time grows with its matched cases, one per scorer and metric per candidate.  **Limits,** each 422 naming it in &#x60;limit&#x60; (with &#x60;size&#x60;, what was asked, and &#x60;narrowWith&#x60;, the ways to ask for less): 5 candidates (&#x60;too_many_candidates&#x60;); 2,200,000 trial values read (each run&#39;s completed outputs, its scores, a judge&#39;s every one, and its metric values; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;trial_values&#x60;); 400,000 case verdicts (matched cases summed over every verdict; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_verdicts&#x60;); 50 metrics, &#x60;agent_error_rate&#x60; included (&#x60;too_many_metrics&#x60;). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (&#x60;scorer&#x3D;&#x60;), or leave out the outputs&#39; metrics (&#x60;metrics&#x3D;none&#x60;); each shrinks what is read. While other comparisons fill the pool the answer is 503 &#x60;busy&#x60; with Retry-After.
+Needs the &#x60;read&#x60; scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 &#x60;dataset_versions_differ&#x60;), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don&#39;t change (each bootstrap is seeded &#x60;&lt;baseline run ID&gt;:&lt;candidate run ID&gt;:&lt;scorer ID or metric name&gt;&#x60;).  **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (&#x60;onlyBaseline&#x60;, &#x60;onlyCandidate&#x60;) and never compared. A run that is not &#x60;finished&#x60;, or lacks a completed output of some case and trial of its version, is &#x60;unfinished&#x60;: it is compared over the cases it has, and flagged.  **Per scorer** (each of either run&#39;s scorers, by name; with &#x60;scorer&#x3D;&#x60;, those only): a number or yes/no scorer (yes as 1, no as 0) both runs are scored by gets a &#x60;verdict&#x60; over its matched cases, each case&#39;s score the mean of its usable trials, the differences candidate minus baseline; a label scorer gets &#x60;labels&#x60;, each label&#39;s count in each run, and no verdict; a scorer of one run only is listed with &#x60;presentIn&#x60; naming that run and &#x60;verdict&#x60; null (not compared, never a difference). Every verdict is judged on its own: &#x60;better&#x60; or &#x60;worse&#x60; when the 95% paired-bootstrap interval of the mean difference (10,000 resamples) excludes zero and the sign test over the cases that changed agrees at 5%; &#x60;within_noise&#x60; otherwise; &#x60;too_few&#x60; below 10 matched cases. The interval and the counts always come with it.  **Counted, never silent:** &#x60;missing&#x60; and &#x60;errored&#x60; count trials of the matched cases, both runs together: a trial completed &#x60;ok&#x60; with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output &#x60;error&#x60;) is neither, and is counted in the candidate&#39;s &#x60;agentErrors&#x60;. A case with no usable trial in one run or the other is left out of that scorer&#39;s verdict (its &#x60;n&#x60; counts the cases compared).  **Metrics:** first the built-in &#x60;agent_error_rate&#x60; (&#x60;builtIn&#x60; true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is &#x60;worse&#x60; even where its scorers leave the failed outputs out; the name is reserved, and an output metric called &#x60;agent_error_rate&#x60; is ignored. Then each numeric metric of the runs&#39; outputs completed &#x60;ok&#x60; (none with &#x60;metrics&#x3D;none&#x60;), judged the same way. A metric&#39;s direction (1.51.0) is decided in this order, and &#x60;directionSource&#x60; says which: &#x60;agent_error_rate&#x60; is fixed at lower (&#x60;fixed&#x60;); else the project&#39;s declaration (&#x60;declared&#x60;, &#x60;setMetric&#x60;); else a guess from the whole words of its name, made only when the name is clear (&#x60;name&#x60;); else none (&#x60;unset&#x60;). The words are split at anything not a letter or digit and at camelCase (&#x60;TTFTms&#x60; as ttft, ms), with &#x60;/&#x60; read as &#x60;per&#x60;. A word &#x60;error&#x60;, &#x60;errors&#x60;, &#x60;fail&#x60;, &#x60;fails&#x60;, &#x60;failed&#x60;, &#x60;failure&#x60;, &#x60;failures&#x60;, &#x60;wasted&#x60;, &#x60;miss&#x60;, &#x60;missed&#x60;, &#x60;misses&#x60;, &#x60;drop&#x60;, &#x60;dropped&#x60;, &#x60;drops&#x60;, &#x60;loss&#x60;, &#x60;reject&#x60;, &#x60;rejected&#x60;, &#x60;rejects&#x60;, &#x60;timeout&#x60;, &#x60;timeouts&#x60;, &#x60;retry&#x60; or &#x60;retries&#x60; is unclear and blocks a guess (&#x60;error_rate&#x60;, &#x60;timeout_ms&#x60;, &#x60;prefetch_wasted&#x60;). Otherwise, with &#x60;per&#x60;, the name is a rate, higher-is-better (&#x60;tokens_per_second&#x60;, &#x60;tokens/s&#x60;), unless &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60; or &#x60;ttft&#x60; comes before &#x60;per&#x60; (&#x60;cost_per_token&#x60;: lower-is-better). Otherwise a word &#x60;accuracy&#x60;, &#x60;score&#x60;, &#x60;pass&#x60;, &#x60;success&#x60;, &#x60;throughput&#x60;, &#x60;rate&#x60;, &#x60;rps&#x60; or &#x60;qps&#x60; makes it higher-is-better, and a word &#x60;cost&#x60;, &#x60;duration&#x60;, &#x60;latency&#x60;, &#x60;ms&#x60;, &#x60;ttft&#x60;, &#x60;tokens&#x60; or &#x60;token&#x60; lower-is-better (&#x60;p95_latency_ms&#x60;); a name with both, or with neither (&#x60;items&#x60;), has no guess. A declared &#x60;informational&#x60; metric, or an &#x60;unset&#x60; one, gets no verdict (&#x60;verdict&#x60; null) and its numbers in &#x60;difference&#x60;, from the same seeded computation; its &#x60;direction&#x60; is the name&#39;s guess, else &#x60;higher_is_better&#x60;. A direction changes a verdict&#39;s label only, never its numbers. A number scorer is always higher-is-better.  **Pairwise** (1.18.0): each candidate&#39;s &#x60;pairwise&#x60; lists every pairwise scorer of the project (value type &#x60;preference&#x60;; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison&#39;s). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are &#x60;ok&#x60;; a judge judges each pair in both orders (once with the baseline&#39;s output first, once with the candidate&#39;s), once per judge trial, and a person once. A pair&#39;s outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case&#39;s is the mean of its pairs&#39;, so each case counts once whatever its trials. &#x60;verdict&#x60; is over those per-case outcomes, judged as a scorer&#39;s (seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:&lt;scorer ID&gt;&#x60;), and &#x60;winRate&#x60; is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. &#x60;counts&#x60;: the pairs (&#x60;pairs&#x60;), those with an outcome (&#x60;judged&#x60;), those whose judgements are all in with none giving one (&#x60;errored&#x60;), and the cases that give no pair (&#x60;notJudged&#x60;: in one run only, or with no trial &#x60;ok&#x60; in both). &#x60;state&#x60; is &#x60;not_judged&#x60; while there is no pairing (&#x60;pairingId&#x60;, &#x60;verdict&#x60; and &#x60;winRate&#x60; null; &#x60;counts&#x60; the pairs a pairing would judge), &#x60;judging&#x60; while a pair waits for a judgement or either run is still running, and &#x60;judged&#x60; after. Each preference read counts as a trial value.  **Breakdown** (1.9.0): cost and time from the traces linked to the runs&#39; outputs completed &#x60;ok&#x60;, over the matched cases both runs traced (&#x60;cases&#x60;), with the same paired treatment as a metric, every one lower-is-better: &#x60;costPerCase&#x60; (a case&#39;s traced trials&#39; mean cost, in millionths of a dollar; a trace with an unpriced call is left out of cost, counted in &#x60;unpriced&#x60;), &#x60;durationPerCase&#x60; (their mean duration, first start to last end, in µs), and per model both runs called its calls&#39; &#x60;cost&#x60; and &#x60;duration&#x60; per traced trial, per tool both called its &#x60;duration&#x60; per traced trial, with each run&#39;s totals; the 20 models and 20 tools with the most calls, the rest counted in &#x60;omitted&#x60;. Each verdict is seeded &#x60;&lt;baseline&gt;:&lt;candidate&gt;:trace:costPerCase&#x60;, &#x60;…:model:[\&quot;&lt;provider&gt;\&quot;,\&quot;&lt;model&gt;\&quot;]:cost&#x60;, &#x60;…:tool:\&quot;&lt;tool&gt;\&quot;:duration&#x60; and the like (the names as JSON, so no two share a seed). &#x60;breakdown&#x60; is null, and &#x60;breakdownReason&#x60; says why, when no matched case is traced in both runs (&#x60;no_traces&#x60;: links are resolved when a run finishes and 5 minutes and an hour after), when query did not answer, or not within 20 seconds (&#x60;unavailable&#x60;), when it was still reading more than 5 seconds after the runs&#39; own reads were done (&#x60;slow&#x60;), when it would take the comparison past its limits (&#x60;too_large&#x60;), or while the pool is full (&#x60;busy&#x60;). A comparison is never refused or failed for its breakdown, nor held up more than 5 seconds by it.  **Speed,** measured on api&#39;s half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 &#x60;busy&#x60;). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict&#39;s time grows with its matched cases, one per scorer and metric per candidate.  **Limits,** each 422 naming it in &#x60;limit&#x60; (with &#x60;size&#x60;, what was asked, and &#x60;narrowWith&#x60;, the ways to ask for less): 5 candidates (&#x60;too_many_candidates&#x60;); 2,200,000 trial values read (each run&#39;s completed outputs, its scores, a judge&#39;s every one, and its metric values; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;trial_values&#x60;); 400,000 case verdicts (matched cases summed over every verdict; &#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_verdicts&#x60;); 50 metrics, &#x60;agent_error_rate&#x60; included (&#x60;too_many_metrics&#x60;). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (&#x60;scorer&#x3D;&#x60;), or leave out the outputs&#39; metrics (&#x60;metrics&#x3D;none&#x60;); each shrinks what is read. While other comparisons fill the pool the answer is 503 &#x60;busy&#x60; with Retry-After.
 
 ### Example
 
@@ -8981,6 +9134,150 @@ ApiResponse<[**ListDatasets200Response**](ListDatasets200Response.md)>
 
 
 
+## listMetrics
+
+> ProjectMetrics listMetrics(listMetricsRequest)
+
+A project&#39;s metrics and their directions
+
+Needs the &#x60;read&#x60; scope (1.51.0). Each metric name on the outputs sampled from the project&#39;s 100 latest runs that are not deleted (the first 200 outputs of each, by case key and trial, those completed &#x60;ok&#x60;), and every name the project has declared, by name in code-unit order: its declaration (&#x60;direction&#x60;, &#x60;unit&#x60;, &#x60;setBy&#x60;, &#x60;setAt&#x60;; null when there is none), where a comparison takes its direction from (&#x60;source&#x60;: &#x60;declared&#x60;, &#x60;name&#x60; or &#x60;unset&#x60;), and the direction its name alone gives (&#x60;guessed&#x60;, null when the name isn&#39;t clear; getComparison&#39;s description has the rule). &#x60;agent_error_rate&#x60;, built in and fixed at lower, isn&#39;t listed. A metric only on outputs outside the sample isn&#39;t listed, and can still be declared by name (&#x60;setMetric&#x60;). A project of another workspace, or one being deleted, is 404 &#x60;unknown_project&#x60;; a key limited to another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        try {
+            ProjectMetrics result = formyl.listMetrics(project);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listMetrics");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listMetricsRequest | [**APIlistMetricsRequest**](DefaultApi.md#APIlistMetricsRequest)|-|-|
+
+### Return type
+
+[**ProjectMetrics**](ProjectMetrics.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The project&#39;s metrics. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+## listMetricsWithHttpInfo
+
+> ApiResponse<ProjectMetrics> listMetricsWithHttpInfo(listMetricsRequest)
+
+A project&#39;s metrics and their directions
+
+Needs the &#x60;read&#x60; scope (1.51.0). Each metric name on the outputs sampled from the project&#39;s 100 latest runs that are not deleted (the first 200 outputs of each, by case key and trial, those completed &#x60;ok&#x60;), and every name the project has declared, by name in code-unit order: its declaration (&#x60;direction&#x60;, &#x60;unit&#x60;, &#x60;setBy&#x60;, &#x60;setAt&#x60;; null when there is none), where a comparison takes its direction from (&#x60;source&#x60;: &#x60;declared&#x60;, &#x60;name&#x60; or &#x60;unset&#x60;), and the direction its name alone gives (&#x60;guessed&#x60;, null when the name isn&#39;t clear; getComparison&#39;s description has the rule). &#x60;agent_error_rate&#x60;, built in and fixed at lower, isn&#39;t listed. A metric only on outputs outside the sample isn&#39;t listed, and can still be declared by name (&#x60;setMetric&#x60;). A project of another workspace, or one being deleted, is 404 &#x60;unknown_project&#x60;; a key limited to another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        try {
+            ApiResponse<ProjectMetrics> response = formyl.listMetricsWithHttpInfo(project);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listMetrics");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listMetricsRequest | [**APIlistMetricsRequest**](DefaultApi.md#APIlistMetricsRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**ProjectMetrics**](ProjectMetrics.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The project&#39;s metrics. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+
+
+<a id="APIlistMetricsRequest"></a>
+## APIlistMetricsRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **project** | **String** | The project&#39;s slug or ID. | |
+
+
+
 ## listOutputs
 
 > ListOutputs200Response listOutputs(listOutputsRequest)
@@ -11783,6 +12080,158 @@ ApiResponse<[**EmailChoice**](EmailChoice.md)>
 | ------------- | ------------- | ------------- | -------------|
 | **kind** | [**EmailKind**](.md) |  | [enum: review] |
 | **setEmailChoiceRequest** | [**SetEmailChoiceRequest**](SetEmailChoiceRequest.md) |  | |
+
+
+
+## setMetric
+
+> ProjectMetric setMetric(setMetricRequest)
+
+Declare a metric&#39;s direction in a project
+
+Needs the &#x60;write&#x60; scope; any member or key (1.51.0). Declares the metric&#39;s direction in the project, replacing any declaration of the name: &#x60;higher&#x60; or &#x60;lower&#x60;, or &#x60;informational&#x60; (shown in comparisons with its numbers, never given a verdict, never a limit). It applies to every comparison read after, the runs already made included: the label changes, never the numbers. The name need not be on any output yet. A metric named &#x60;.&#x60; or &#x60;..&#x60; can&#39;t be declared (no URL path can carry it; 400 &#x60;bad_request&#x60;): rename it. &#x60;direction&#x60; anything else is 400 &#x60;invalid_direction&#x60;; a &#x60;unit&#x60; that isn&#39;t 1 to 24 characters, or holds a control character, 400 &#x60;invalid_unit&#x60;; &#x60;agent_error_rate&#x60;, fixed at lower, 422 &#x60;reserved_metric&#x60;; a project&#39;s 1,001st declaration 422 &#x60;limit_metric_definitions&#x60;, with &#x60;limit&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        MetricDeclaration metricDeclaration = new MetricDeclaration(); // MetricDeclaration | 
+        try {
+            ProjectMetric result = formyl.setMetric(project, name, metricDeclaration);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling setMetric");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| setMetricRequest | [**APIsetMetricRequest**](DefaultApi.md#APIsetMetricRequest)|-|-|
+
+### Return type
+
+[**ProjectMetric**](ProjectMetric.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The metric, as listMetrics answers it. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: a name no output could carry, or a field not listed), or its &#x60;direction&#x60; (&#x60;invalid_direction&#x60;) or &#x60;unit&#x60; (&#x60;invalid_unit&#x60;) is. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **422** | The name is &#x60;agent_error_rate&#x60; (&#x60;reserved_metric&#x60;), or the project holds 1,000 declarations (&#x60;limit_metric_definitions&#x60;, with &#x60;limit&#x60;). |  -  |
+
+## setMetricWithHttpInfo
+
+> ApiResponse<ProjectMetric> setMetricWithHttpInfo(setMetricRequest)
+
+Declare a metric&#39;s direction in a project
+
+Needs the &#x60;write&#x60; scope; any member or key (1.51.0). Declares the metric&#39;s direction in the project, replacing any declaration of the name: &#x60;higher&#x60; or &#x60;lower&#x60;, or &#x60;informational&#x60; (shown in comparisons with its numbers, never given a verdict, never a limit). It applies to every comparison read after, the runs already made included: the label changes, never the numbers. The name need not be on any output yet. A metric named &#x60;.&#x60; or &#x60;..&#x60; can&#39;t be declared (no URL path can carry it; 400 &#x60;bad_request&#x60;): rename it. &#x60;direction&#x60; anything else is 400 &#x60;invalid_direction&#x60;; a &#x60;unit&#x60; that isn&#39;t 1 to 24 characters, or holds a control character, 400 &#x60;invalid_unit&#x60;; &#x60;agent_error_rate&#x60;, fixed at lower, 422 &#x60;reserved_metric&#x60;; a project&#39;s 1,001st declaration 422 &#x60;limit_metric_definitions&#x60;, with &#x60;limit&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        String project = "project_example"; // String | The project's slug or ID.
+        String name = "name_example"; // String | The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared (URLs resolve them as dot segments, and they are refused 400 `bad_request`): rename such a metric to declare it.
+        MetricDeclaration metricDeclaration = new MetricDeclaration(); // MetricDeclaration | 
+        try {
+            ApiResponse<ProjectMetric> response = formyl.setMetricWithHttpInfo(project, name, metricDeclaration);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling setMetric");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| setMetricRequest | [**APIsetMetricRequest**](DefaultApi.md#APIsetMetricRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**ProjectMetric**](ProjectMetric.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The metric, as listMetrics answers it. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: a name no output could carry, or a field not listed), or its &#x60;direction&#x60; (&#x60;invalid_direction&#x60;) or &#x60;unit&#x60; (&#x60;invalid_unit&#x60;) is. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The workspace has no project of that slug. |  -  |
+| **422** | The name is &#x60;agent_error_rate&#x60; (&#x60;reserved_metric&#x60;), or the project holds 1,000 declarations (&#x60;limit_metric_definitions&#x60;, with &#x60;limit&#x60;). |  -  |
+
+
+<a id="APIsetMetricRequest"></a>
+## APIsetMetricRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **project** | **String** | The project&#39;s slug or ID. | |
+| **name** | **String** | The metric&#39;s name, URL-encoded (&#x60;tokens/s&#x60; is &#x60;tokens%2Fs&#x60;): any name an output&#39;s &#x60;metrics&#x60; may carry, 1 to 200 UTF-16 code units, never &#x60;__proto__&#x60;; anything else is 400 &#x60;bad_request&#x60;. &#x60;.&#x60; and &#x60;..&#x60; can&#39;t be declared (URLs resolve them as dot segments, and they are refused 400 &#x60;bad_request&#x60;): rename such a metric to declare it. | |
+| **metricDeclaration** | [**MetricDeclaration**](MetricDeclaration.md) |  | |
 
 
 

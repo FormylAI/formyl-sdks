@@ -89,6 +89,7 @@ docs/Model/EmailChoices.md
 docs/Model/EmailKind.md
 docs/Model/ErrorBody.md
 docs/Model/EstimateCases.md
+docs/Model/EstimateComparison422Response.md
 docs/Model/EstimateCost.md
 docs/Model/EstimateCostPart.md
 docs/Model/EstimateCostPerOutput.md
@@ -127,6 +128,10 @@ docs/Model/MeKey.md
 docs/Model/MeSignIn.md
 docs/Model/MeWorkspace.md
 docs/Model/MetricComparison.md
+docs/Model/MetricDeclaration.md
+docs/Model/MetricDifference.md
+docs/Model/MetricDirectionRefusal.md
+docs/Model/MetricRefusal.md
 docs/Model/ModelBreakdown.md
 docs/Model/ModelCase.md
 docs/Model/ModelMachine.md
@@ -170,6 +175,8 @@ docs/Model/PriceTier.md
 docs/Model/PricedModel.md
 docs/Model/PricedModelListing.md
 docs/Model/Project.md
+docs/Model/ProjectMetric.md
+docs/Model/ProjectMetrics.md
 docs/Model/PromptFetched.md
 docs/Model/PromptLabel.md
 docs/Model/PromptLabelMove.md
@@ -345,6 +352,7 @@ lib/Model/EmailChoices.php
 lib/Model/EmailKind.php
 lib/Model/ErrorBody.php
 lib/Model/EstimateCases.php
+lib/Model/EstimateComparison422Response.php
 lib/Model/EstimateCost.php
 lib/Model/EstimateCostPart.php
 lib/Model/EstimateCostPerOutput.php
@@ -383,6 +391,10 @@ lib/Model/MeKey.php
 lib/Model/MeSignIn.php
 lib/Model/MeWorkspace.php
 lib/Model/MetricComparison.php
+lib/Model/MetricDeclaration.php
+lib/Model/MetricDifference.php
+lib/Model/MetricDirectionRefusal.php
+lib/Model/MetricRefusal.php
 lib/Model/ModelBreakdown.php
 lib/Model/ModelCase.php
 lib/Model/ModelInterface.php
@@ -427,6 +439,8 @@ lib/Model/PriceTier.php
 lib/Model/PricedModel.php
 lib/Model/PricedModelListing.php
 lib/Model/Project.php
+lib/Model/ProjectMetric.php
+lib/Model/ProjectMetrics.php
 lib/Model/PromptFetched.php
 lib/Model/PromptLabel.php
 lib/Model/PromptLabelMove.php

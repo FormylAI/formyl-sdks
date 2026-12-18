@@ -107,6 +107,7 @@ docs/EmailChoices.md
 docs/EmailKind.md
 docs/ErrorBody.md
 docs/EstimateCases.md
+docs/EstimateComparison422Response.md
 docs/EstimateComparisonArmsParameter.md
 docs/EstimateCost.md
 docs/EstimateCostPart.md
@@ -152,6 +153,11 @@ docs/MeSignIn.md
 docs/MeWorkspace.md
 docs/MetricComparison.md
 docs/MetricComparisonDirection.md
+docs/MetricDeclaration.md
+docs/MetricDeclarationDirection.md
+docs/MetricDifference.md
+docs/MetricDirectionRefusal.md
+docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelCase.md
 docs/ModelMachine.md
@@ -208,6 +214,8 @@ docs/PricedModel.md
 docs/PricedModelListing.md
 docs/PricedModelSource.md
 docs/Project.md
+docs/ProjectMetric.md
+docs/ProjectMetrics.md
 docs/PromptFetched.md
 docs/PromptLabel.md
 docs/PromptLabelMove.md
@@ -431,6 +439,7 @@ lib/formyl/models/email_choices.rb
 lib/formyl/models/email_kind.rb
 lib/formyl/models/error_body.rb
 lib/formyl/models/estimate_cases.rb
+lib/formyl/models/estimate_comparison422_response.rb
 lib/formyl/models/estimate_comparison_arms_parameter.rb
 lib/formyl/models/estimate_cost.rb
 lib/formyl/models/estimate_cost_part.rb
@@ -476,6 +485,11 @@ lib/formyl/models/me_sign_in.rb
 lib/formyl/models/me_workspace.rb
 lib/formyl/models/metric_comparison.rb
 lib/formyl/models/metric_comparison_direction.rb
+lib/formyl/models/metric_declaration.rb
+lib/formyl/models/metric_declaration_direction.rb
+lib/formyl/models/metric_difference.rb
+lib/formyl/models/metric_direction_refusal.rb
+lib/formyl/models/metric_refusal.rb
 lib/formyl/models/model_breakdown.rb
 lib/formyl/models/model_case.rb
 lib/formyl/models/model_machine.rb
@@ -532,6 +546,8 @@ lib/formyl/models/priced_model.rb
 lib/formyl/models/priced_model_listing.rb
 lib/formyl/models/priced_model_source.rb
 lib/formyl/models/project.rb
+lib/formyl/models/project_metric.rb
+lib/formyl/models/project_metrics.rb
 lib/formyl/models/prompt_fetched.rb
 lib/formyl/models/prompt_label.rb
 lib/formyl/models/prompt_label_move.rb

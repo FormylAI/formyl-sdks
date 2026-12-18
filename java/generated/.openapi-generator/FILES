@@ -89,6 +89,7 @@ docs/EmailChoices.md
 docs/EmailKind.md
 docs/ErrorBody.md
 docs/EstimateCases.md
+docs/EstimateComparison422Response.md
 docs/EstimateCost.md
 docs/EstimateCostPart.md
 docs/EstimateCostPerOutput.md
@@ -127,6 +128,10 @@ docs/MeKey.md
 docs/MeSignIn.md
 docs/MeWorkspace.md
 docs/MetricComparison.md
+docs/MetricDeclaration.md
+docs/MetricDifference.md
+docs/MetricDirectionRefusal.md
+docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelCase.md
 docs/ModelMachine.md
@@ -170,6 +175,8 @@ docs/PriceTier.md
 docs/PricedModel.md
 docs/PricedModelListing.md
 docs/Project.md
+docs/ProjectMetric.md
+docs/ProjectMetrics.md
 docs/PromptFetched.md
 docs/PromptLabel.md
 docs/PromptLabelMove.md
@@ -356,6 +363,7 @@ src/main/java/ai/formyl/model/EmailChoices.java
 src/main/java/ai/formyl/model/EmailKind.java
 src/main/java/ai/formyl/model/ErrorBody.java
 src/main/java/ai/formyl/model/EstimateCases.java
+src/main/java/ai/formyl/model/EstimateComparison422Response.java
 src/main/java/ai/formyl/model/EstimateCost.java
 src/main/java/ai/formyl/model/EstimateCostPart.java
 src/main/java/ai/formyl/model/EstimateCostPerOutput.java
@@ -394,6 +402,10 @@ src/main/java/ai/formyl/model/MeKey.java
 src/main/java/ai/formyl/model/MeSignIn.java
 src/main/java/ai/formyl/model/MeWorkspace.java
 src/main/java/ai/formyl/model/MetricComparison.java
+src/main/java/ai/formyl/model/MetricDeclaration.java
+src/main/java/ai/formyl/model/MetricDifference.java
+src/main/java/ai/formyl/model/MetricDirectionRefusal.java
+src/main/java/ai/formyl/model/MetricRefusal.java
 src/main/java/ai/formyl/model/ModelBreakdown.java
 src/main/java/ai/formyl/model/ModelCase.java
 src/main/java/ai/formyl/model/ModelMachine.java
@@ -437,6 +449,8 @@ src/main/java/ai/formyl/model/PriceTier.java
 src/main/java/ai/formyl/model/PricedModel.java
 src/main/java/ai/formyl/model/PricedModelListing.java
 src/main/java/ai/formyl/model/Project.java
+src/main/java/ai/formyl/model/ProjectMetric.java
+src/main/java/ai/formyl/model/ProjectMetrics.java
 src/main/java/ai/formyl/model/PromptFetched.java
 src/main/java/ai/formyl/model/PromptLabel.java
 src/main/java/ai/formyl/model/PromptLabelMove.java

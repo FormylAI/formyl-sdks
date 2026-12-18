@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.50.0
+  version: 1.51.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -710,6 +710,294 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: The workspace has no project of that slug.
       summary: "A project's daily totals, summed by day or by model"
+  /v1/projects/{project}/metrics:
+    get:
+      description: "Needs the `read` scope (1.51.0). Each metric name on the outputs\
+        \ sampled from the project's 100 latest runs that are not deleted (the first\
+        \ 200 outputs of each, by case key and trial, those completed `ok`), and every\
+        \ name the project has declared, by name in code-unit order: its declaration\
+        \ (`direction`, `unit`, `setBy`, `setAt`; null when there is none), where\
+        \ a comparison takes its direction from (`source`: `declared`, `name` or `unset`),\
+        \ and the direction its name alone gives (`guessed`, null when the name isn't\
+        \ clear; getComparison's description has the rule). `agent_error_rate`, built\
+        \ in and fixed at lower, isn't listed. A metric only on outputs outside the\
+        \ sample isn't listed, and can still be declared by name (`setMetric`). A\
+        \ project of another workspace, or one being deleted, is 404 `unknown_project`;\
+        \ a key limited to another project is 403 `forbidden_project`."
+      operationId: listMetrics
+      parameters:
+      - description: The project's slug or ID.
+        explode: false
+        in: path
+        name: project
+        required: true
+        schema:
+          maxLength: 64
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMetrics"
+          description: The project's metrics.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: unknown_project
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The workspace has no project of that slug.
+      summary: A project's metrics and their directions
+  /v1/projects/{project}/metrics/{name}:
+    delete:
+      description: "Needs the `write` scope; any member or key (1.51.0). The metric's\
+        \ direction is its name's guess again, or unset when the name isn't clear.\
+        \ 204 whether or not it was declared; `agent_error_rate` is 422 `reserved_metric`."
+      operationId: deleteMetric
+      parameters:
+      - description: The project's slug or ID.
+        explode: false
+        in: path
+        name: project
+        required: true
+        schema:
+          maxLength: 64
+          minLength: 1
+          type: string
+        style: simple
+      - description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`):\
+          \ any name an output's `metrics` may carry, 1 to 200 UTF-16 code units,\
+          \ never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't\
+          \ be declared (URLs resolve them as dot segments, and they are refused 400\
+          \ `bad_request`): rename such a metric to declare it."
+        explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: "Taken away, or there was none."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: unknown_project
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The workspace has no project of that slug.
+        "422":
+          content:
+            application/json:
+              example:
+                error: reserved_metric
+              schema:
+                $ref: "#/components/schemas/MetricRefusal"
+          description: The name is `agent_error_rate` (`reserved_metric`).
+      summary: Take a metric's declared direction away
+    put:
+      description: "Needs the `write` scope; any member or key (1.51.0). Declares\
+        \ the metric's direction in the project, replacing any declaration of the\
+        \ name: `higher` or `lower`, or `informational` (shown in comparisons with\
+        \ its numbers, never given a verdict, never a limit). It applies to every\
+        \ comparison read after, the runs already made included: the label changes,\
+        \ never the numbers. The name need not be on any output yet. A metric named\
+        \ `.` or `..` can't be declared (no URL path can carry it; 400 `bad_request`):\
+        \ rename it. `direction` anything else is 400 `invalid_direction`; a `unit`\
+        \ that isn't 1 to 24 characters, or holds a control character, 400 `invalid_unit`;\
+        \ `agent_error_rate`, fixed at lower, 422 `reserved_metric`; a project's 1,001st\
+        \ declaration 422 `limit_metric_definitions`, with `limit`."
+      operationId: setMetric
+      parameters:
+      - description: The project's slug or ID.
+        explode: false
+        in: path
+        name: project
+        required: true
+        schema:
+          maxLength: 64
+          minLength: 1
+          type: string
+        style: simple
+      - description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`):\
+          \ any name an output's `metrics` may carry, 1 to 200 UTF-16 code units,\
+          \ never `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't\
+          \ be declared (URLs resolve them as dot segments, and they are refused 400\
+          \ `bad_request`): rename such a metric to declare it."
+        explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MetricDeclaration"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMetric"
+          description: "The metric, as listMetrics answers it."
+        "400":
+          content:
+            application/json:
+              example:
+                error: invalid_direction
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`: a name no output\
+            \ could carry, or a field not listed), or its `direction` (`invalid_direction`)\
+            \ or `unit` (`invalid_unit`) is."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: unknown_project
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The workspace has no project of that slug.
+        "422":
+          content:
+            application/json:
+              example:
+                error: reserved_metric
+              schema:
+                $ref: "#/components/schemas/MetricRefusal"
+          description: "The name is `agent_error_rate` (`reserved_metric`), or the\
+            \ project holds 1,000 declarations (`limit_metric_definitions`, with `limit`)."
+      summary: Declare a metric's direction in a project
   /v1/deletions/{deletionId}:
     get:
       description: "Needs no particular scope: any key or session of the workspace.\
@@ -3964,7 +4252,7 @@ paths:
 
         **Counted, never silent:** `missing` and `errored` count trials of the matched cases, both runs together: a trial completed `ok` with no score from the scorer is missing; one whose scores are errors (a check that could not run) is errored; a trial whose agent failed (output `error`) is neither, and is counted in the candidate's `agentErrors`. A case with no usable trial in one run or the other is left out of that scorer's verdict (its `n` counts the cases compared).
 
-        **Metrics:** first the built-in `agent_error_rate` (`builtIn` true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is `worse` even where its scorers leave the failed outputs out; the name is reserved, and an output metric called `agent_error_rate` is ignored. Then each numeric metric of the runs' outputs completed `ok` (none with `metrics=none`), judged the same way. A metric's `direction` comes from the whole words of its name (`/` read as `per`; split at anything not a letter or digit and at camelCase, `TTFTms` as ttft, ms): with `per`, lower-is-better when a word before it is `cost`, `duration`, `latency`, `ms` or `ttft` (`costPerToken`, `ms_per_token`), else higher-is-better (`tokens_per_second`, `tokens/s`); else a word `throughput`, `rps` or `qps` is higher-is-better; else a word `cost`, `duration`, `latency`, `ms`, `ttft`, `tokens` or `token` makes it lower-is-better (`total_cost`, `inputTokenCount`; not `items`); else higher-is-better. A number scorer is always higher-is-better.
+        **Metrics:** first the built-in `agent_error_rate` (`builtIn` true): per matched case, the share of its trials whose agent failed, lower is better, so a candidate that crashes more is `worse` even where its scorers leave the failed outputs out; the name is reserved, and an output metric called `agent_error_rate` is ignored. Then each numeric metric of the runs' outputs completed `ok` (none with `metrics=none`), judged the same way. A metric's direction (1.51.0) is decided in this order, and `directionSource` says which: `agent_error_rate` is fixed at lower (`fixed`); else the project's declaration (`declared`, `setMetric`); else a guess from the whole words of its name, made only when the name is clear (`name`); else none (`unset`). The words are split at anything not a letter or digit and at camelCase (`TTFTms` as ttft, ms), with `/` read as `per`. A word `error`, `errors`, `fail`, `fails`, `failed`, `failure`, `failures`, `wasted`, `miss`, `missed`, `misses`, `drop`, `dropped`, `drops`, `loss`, `reject`, `rejected`, `rejects`, `timeout`, `timeouts`, `retry` or `retries` is unclear and blocks a guess (`error_rate`, `timeout_ms`, `prefetch_wasted`). Otherwise, with `per`, the name is a rate, higher-is-better (`tokens_per_second`, `tokens/s`), unless `cost`, `duration`, `latency`, `ms` or `ttft` comes before `per` (`cost_per_token`: lower-is-better). Otherwise a word `accuracy`, `score`, `pass`, `success`, `throughput`, `rate`, `rps` or `qps` makes it higher-is-better, and a word `cost`, `duration`, `latency`, `ms`, `ttft`, `tokens` or `token` lower-is-better (`p95_latency_ms`); a name with both, or with neither (`items`), has no guess. A declared `informational` metric, or an `unset` one, gets no verdict (`verdict` null) and its numbers in `difference`, from the same seeded computation; its `direction` is the name's guess, else `higher_is_better`. A direction changes a verdict's label only, never its numbers. A number scorer is always higher-is-better.
 
         **Pairwise** (1.18.0): each candidate's `pairwise` lists every pairwise scorer of the project (value type `preference`; an archived one only when it has a pairing of these runs), by name then ID. A pairing is of exactly this baseline and this candidate (one of the runs the other way round is another comparison's). Its pairs are trial t of the baseline with trial t of the candidate where both outputs are `ok`; a judge judges each pair in both orders (once with the baseline's output first, once with the candidate's), once per judge trial, and a person once. A pair's outcome for the candidate is a win or a loss when both orders agree, else a tie (win 1, tie 0, loss -1; the mean over its judge trials); a case's is the mean of its pairs', so each case counts once whatever its trials. `verdict` is over those per-case outcomes, judged as a scorer's (seeded `<baseline>:<candidate>:<scorer ID>`), and `winRate` is its mean and interval rescaled to (x + 1) / 2: 0.5 is no preference. `counts`: the pairs (`pairs`), those with an outcome (`judged`), those whose judgements are all in with none giving one (`errored`), and the cases that give no pair (`notJudged`: in one run only, or with no trial `ok` in both). `state` is `not_judged` while there is no pairing (`pairingId`, `verdict` and `winRate` null; `counts` the pairs a pairing would judge), `judging` while a pair waits for a judgement or either run is still running, and `judged` after. Each preference read counts as a trial value.
 
@@ -4293,6 +4581,8 @@ paths:
         **Cost,** from the pilot's realized costs, never a guessed price, for both runs (`arms=both`, the same run twice when it is both) or the candidate's only. Agent, per output: each matched case's mean cost of its priced traced trials (the breakdown's cost per case); judges, per output: each matched case's mean over all its outputs of their priced judge calls' cost (an unpriced call adds nothing and is counted). Each is the mean over cases with its 80% bootstrap interval, summed over the arms; the total is cases × trials × that, the low count with the low cost and the high with the high, in millionths of a dollar. With `arms=both` each end is the sum of the two runs' 80% ends, wider than an 80% interval of the sum, so it errs high. Agent trials with an unpriced call (a call still pending on a machine is unpriced), trials completed `ok` with no trace, and unpriced judge calls are counted and scaled to the planned outputs. No cost (`reason` `mostly_unpriced`) when over half of a run's agent trials and judge calls are unpriced, or a run was traced with no case priced. The judge part only when traces can't be read: `no_traces` (no matched case of a run is traced yet; every completed agent trial of that run is counted as unpriced and missing its trace), `unavailable` (query did not answer in time, or reading them would pass a limit; nothing counted). No cost either (`unavailable`) if an arm's judge cost can't be formed: never taken as 0.
 
         **Limits** as `getComparison`'s, for one target: 422 `comparison_too_large` past its trial values (each run's completed outputs and the target's values only, a metric's own; `narrowWith` empty, nothing narrower to ask); 422 `unknown_scorer` when `scorer` is none of the runs' or the project's pairwise scorers; 400 `bad_request` (with a `message` and the `scorers`' IDs) when a name matches two scorers, since an estimate has one target; 503 `busy` while the pool is full.
+
+        **A metric's direction** (1.51.0) is the one `getComparison` gives it: `agent_error_rate` fixed at lower, then the project's declaration, then a clear guess from its name. A metric with no verdict has no limit to prove: one declared informational is 422 `metric_informational`, one with no declaration and no clear guess 422 `metric_direction_unset` (`setMetric` declares one), each with `metric`, told after `not_comparable`.
       operationId: estimateComparison
       parameters:
       - description: The pilot's baseline run.
@@ -4326,8 +4616,9 @@ paths:
           type: string
         style: form
       - description: "The target, a numeric metric of the runs' outputs, or `agent_error_rate`.\
-          \ Its direction is the one `getComparison` gives it. A metric only one run\
-          \ carries, or neither, is `not_comparable`."
+          \ Its direction is the one `getComparison` gives it; an informational or\
+          \ unset one is 422 (1.51.0). A metric only one run carries, or neither,\
+          \ is `not_comparable`."
         explode: true
         in: query
         name: metric
@@ -4475,10 +4766,13 @@ paths:
                 scorers:
                 - tone
               schema:
-                $ref: "#/components/schemas/ComparisonRefused"
+                $ref: "#/components/schemas/estimateComparison_422_response"
           description: "The runs don't share a dataset version (`dataset_versions_differ`),\
             \ the scorer is neither run's (`unknown_scorer`, with `scorers` as sent),\
-            \ or the runs are over `comparison_too_large`'s trial values."
+            \ or the runs are over `comparison_too_large`'s trial values (`ComparisonRefused`);\
+            \ or (1.51.0) the metric has no verdict to size, informational (`metric_informational`)\
+            \ or with its direction unset (`metric_direction_unset`), with `metric`\
+            \ (`MetricDirectionRefusal`)."
         "503":
           content:
             application/json:
@@ -8395,6 +8689,32 @@ components:
       required: true
       schema:
         pattern: "^[a-z][a-z0-9_-]{0,31}$"
+        type: string
+      style: simple
+    metricProject:
+      description: The project's slug or ID.
+      explode: false
+      in: path
+      name: project
+      required: true
+      schema:
+        maxLength: 64
+        minLength: 1
+        type: string
+      style: simple
+    metricName:
+      description: "The metric's name, URL-encoded (`tokens/s` is `tokens%2Fs`): any\
+        \ name an output's `metrics` may carry, 1 to 200 UTF-16 code units, never\
+        \ `__proto__`; anything else is 400 `bad_request`. `.` and `..` can't be declared\
+        \ (URLs resolve them as dot segments, and they are refused 400 `bad_request`):\
+        \ rename such a metric to declare it."
+      explode: false
+      in: path
+      name: name
+      required: true
+      schema:
+        maxLength: 200
+        minLength: 1
         type: string
       style: simple
   responses:
@@ -12539,14 +12859,22 @@ components:
           - metric: metric
             builtIn: true
             direction: higher_is_better
+            directionSource: directionSource
+            informational: true
+            unit: unit
             presentIn: null
             verdict: {}
+            difference: {}
             missing: 0
           - metric: metric
             builtIn: true
             direction: higher_is_better
+            directionSource: directionSource
+            informational: true
+            unit: unit
             presentIn: null
             verdict: {}
+            difference: {}
             missing: 0
           breakdown: {}
           breakdownReason: no_traces
@@ -12642,14 +12970,22 @@ components:
           - metric: metric
             builtIn: true
             direction: higher_is_better
+            directionSource: directionSource
+            informational: true
+            unit: unit
             presentIn: null
             verdict: {}
+            difference: {}
             missing: 0
           - metric: metric
             builtIn: true
             direction: higher_is_better
+            directionSource: directionSource
+            informational: true
+            unit: unit
             presentIn: null
             verdict: {}
+            difference: {}
             missing: 0
           breakdown: {}
           breakdownReason: no_traces
@@ -12761,14 +13097,22 @@ components:
         - metric: metric
           builtIn: true
           direction: higher_is_better
+          directionSource: directionSource
+          informational: true
+          unit: unit
           presentIn: null
           verdict: {}
+          difference: {}
           missing: 0
         - metric: metric
           builtIn: true
           direction: higher_is_better
+          directionSource: directionSource
+          informational: true
+          unit: unit
           presentIn: null
           verdict: {}
+          difference: {}
           missing: 0
         breakdown: {}
         breakdownReason: no_traces
@@ -13570,8 +13914,12 @@ components:
         metric: metric
         builtIn: true
         direction: higher_is_better
+        directionSource: directionSource
+        informational: true
+        unit: unit
         presentIn: null
         verdict: {}
+        difference: {}
         missing: 0
       properties:
         metric:
@@ -13582,16 +13930,47 @@ components:
             \ a metric of the outputs."
           type: boolean
         direction:
+          description: "Which way is better. For an informational or unset metric\
+            \ (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`:\
+            \ read `directionSource` and `informational` before showing it."
           enum:
           - higher_is_better
           - lower_is_better
+          type: string
+        directionSource:
+          description: "1.51.0. Where `direction` comes from: `fixed` (`agent_error_rate`),\
+            \ `declared` (the project's declaration, `setMetric`), `name` (a guess\
+            \ from the name's words) or `unset` (no declaration and no clear guess:\
+            \ no verdict until one is declared). A plain string, not an enum, so it\
+            \ can gain values; always answered by 1.51.0, absent from an older api."
+          type: string
+        informational:
+          description: "1.51.0. Declared informational: shown with its numbers, never\
+            \ given a verdict. Absent from an older api."
+          type: boolean
+        unit:
+          description: "1.51.0. The declared unit, for display only (no conversion);\
+            \ null when none."
+          nullable: true
           type: string
         presentIn:
           $ref: "#/components/schemas/PresentIn"
         verdict:
           allOf:
           - $ref: "#/components/schemas/Verdict"
-          description: For a metric both runs' outputs carry; null otherwise.
+          description: "For a metric both runs' outputs carry; null otherwise, and\
+            \ (1.51.0) for an informational or unset metric, whose numbers are in\
+            \ `difference`."
+          nullable: true
+          type: object
+        difference:
+          allOf:
+          - $ref: "#/components/schemas/MetricDifference"
+          description: "1.51.0. The numbers of a metric both runs carry whose `verdict`\
+            \ is null because it is informational or unset: the mean difference (candidate\
+            \ minus baseline), its 95% interval and the cases compared, from the same\
+            \ seeded computation a verdict would use. Null otherwise; absent from\
+            \ an older api."
           nullable: true
           type: object
         missing:
@@ -13607,6 +13986,171 @@ components:
       - missing
       - presentIn
       - verdict
+      type: object
+    MetricDifference:
+      description: "A metric's numbers without a verdict (1.51.0), as a `Verdict`\
+        \ gives them."
+      properties:
+        mean:
+          description: The mean difference; null with no cases.
+          format: double
+          nullable: true
+          type: number
+        low:
+          description: The 95% interval's low end; null with no cases.
+          format: double
+          nullable: true
+          type: number
+        high:
+          description: The 95% interval's high end; null with no cases.
+          format: double
+          nullable: true
+          type: number
+        "n":
+          description: "The cases compared, unchanged ones included."
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - high
+      - low
+      - mean
+      - "n"
+      type: object
+    ProjectMetrics:
+      description: "A project's metrics (1.51.0, `listMetrics`)."
+      example:
+        metrics:
+        - name: name
+          direction: direction
+          unit: unit
+          source: source
+          guessed: guessed
+          setBy: setBy
+          setAt: 2000-01-23T04:56:07.000+00:00
+        - name: name
+          direction: direction
+          unit: unit
+          source: source
+          guessed: guessed
+          setBy: setBy
+          setAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        metrics:
+          items:
+            $ref: "#/components/schemas/ProjectMetric"
+          type: array
+      required:
+      - metrics
+      type: object
+    ProjectMetric:
+      description: A metric of a project and its direction (1.51.0).
+      example:
+        name: name
+        direction: direction
+        unit: unit
+        source: source
+        guessed: guessed
+        setBy: setBy
+        setAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        name:
+          type: string
+        direction:
+          description: "The project's declaration: `higher`, `lower` or `informational`;\
+            \ null when there is none. A plain string, not an enum, so it can gain\
+            \ values."
+          nullable: true
+          type: string
+        unit:
+          description: "The declared unit, for display only; null when none."
+          nullable: true
+          type: string
+        source:
+          description: "Where a comparison takes the metric's direction from: `declared`,\
+            \ `name` (a guess from its name) or `unset` (no verdict until one is declared).\
+            \ A plain string, not an enum, as `MetricComparison.directionSource`."
+          type: string
+        guessed:
+          description: "The direction the name alone gives, `higher_is_better` or\
+            \ `lower_is_better`, or null when the name isn't clear (getComparison's\
+            \ description has the rule)."
+          nullable: true
+          type: string
+        setBy:
+          description: "Who declared it: a Clerk user ID, or `key:<id>`; null when\
+            \ none."
+          nullable: true
+          type: string
+        setAt:
+          description: When it was declared; null when it wasn't.
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - direction
+      - guessed
+      - name
+      - setAt
+      - setBy
+      - source
+      - unit
+      type: object
+    MetricDeclaration:
+      example:
+        direction: higher
+        unit: unit
+      properties:
+        direction:
+          description: Anything else is 400 `invalid_direction`.
+          enum:
+          - higher
+          - lower
+          - informational
+          type: string
+        unit:
+          description: "Shown beside the numbers (`ms`, `reads`); display only, never\
+            \ converted. 1 to 24 characters, no control character, else 400 `invalid_unit`.\
+            \ Absent or null: none."
+          maxLength: 24
+          minLength: 1
+          nullable: true
+          type: string
+      required:
+      - direction
+      type: object
+    MetricRefusal:
+      description: "A metric declaration refused (1.51.0): `reserved_metric` (`agent_error_rate`\
+        \ is fixed at lower) or `limit_metric_definitions` (with `limit`). A plain\
+        \ string, not an enum, so it can gain values."
+      example:
+        error: error
+        limit: 0
+      properties:
+        error:
+          type: string
+        limit:
+          description: "For `limit_metric_definitions`, the declarations a project\
+            \ may hold."
+          format: int64
+          type: integer
+      required:
+      - error
+      type: object
+    MetricDirectionRefusal:
+      description: "An estimate's metric target that has no verdict to size (1.51.0):\
+        \ `metric_informational` (declared informational) or `metric_direction_unset`\
+        \ (no declaration and no clear guess from its name; `setMetric` declares one).\
+        \ A plain string, not an enum, so it can gain values."
+      properties:
+        error:
+          type: string
+        metric:
+          description: "The metric, as sent."
+          type: string
+      required:
+      - error
+      - metric
       type: object
     Verdict:
       description: "The design's verdict (`@formyl/stats`): `better` or `worse` when\
@@ -16700,6 +17244,10 @@ components:
       - acceptances
       - nextCursor
       type: object
+    estimateComparison_422_response:
+      oneOf:
+      - $ref: "#/components/schemas/ComparisonRefused"
+      - $ref: "#/components/schemas/MetricDirectionRefusal"
     listPairings_200_response:
       example:
         pairings:
