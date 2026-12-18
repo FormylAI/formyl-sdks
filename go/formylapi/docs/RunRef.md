@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **Unfinished** | **bool** | The run is not &#x60;finished&#x60;, or lacks a completed output of some case and trial of its version: it is compared over the cases it has. | 
 **JudgeCost** | Pointer to [**JudgeCost**](JudgeCost.md) |  | [optional] 
 **PromptVersionId** | Pointer to **NullableString** | 1.24.0. The prompt version the run used, or null, as getRun answers it. | [optional] 
+**Environment** | Pointer to [**NullableRunEnvironment**](RunEnvironment.md) | 1.53.0. The environment the run recorded in its metadata under &#x60;formyl.environment&#x60;, normalised (unknown top-level keys dropped, &#x60;formyl&#x60; defaulted to &#x60;{}&#x60;, team keys that break the name rule or are formyl&#39;s own dropped), or null when it has none (made before #508) or the record isn&#39;t a valid version 1. | [optional] 
 
 ## Methods
 
@@ -264,6 +265,41 @@ HasPromptVersionId returns a boolean if a field has been set.
 `func (o *RunRef) UnsetPromptVersionId()`
 
 UnsetPromptVersionId ensures that no value is present for PromptVersionId, not even an explicit nil
+### GetEnvironment
+
+`func (o *RunRef) GetEnvironment() RunEnvironment`
+
+GetEnvironment returns the Environment field if non-nil, zero value otherwise.
+
+### GetEnvironmentOk
+
+`func (o *RunRef) GetEnvironmentOk() (*RunEnvironment, bool)`
+
+GetEnvironmentOk returns a tuple with the Environment field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvironment
+
+`func (o *RunRef) SetEnvironment(v RunEnvironment)`
+
+SetEnvironment sets Environment field to given value.
+
+### HasEnvironment
+
+`func (o *RunRef) HasEnvironment() bool`
+
+HasEnvironment returns a boolean if a field has been set.
+
+### SetEnvironmentNil
+
+`func (o *RunRef) SetEnvironmentNil(b bool)`
+
+ SetEnvironmentNil sets the value for Environment to be an explicit nil
+
+### UnsetEnvironment
+`func (o *RunRef) UnsetEnvironment()`
+
+UnsetEnvironment ensures that no value is present for Environment, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

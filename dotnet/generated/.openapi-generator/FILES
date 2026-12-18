@@ -88,6 +88,8 @@ docs/models/DeletionSteps.md
 docs/models/EmailChoice.md
 docs/models/EmailChoices.md
 docs/models/EmailKind.md
+docs/models/EnvironmentDifference.md
+docs/models/EnvironmentDifferenceBaseline.md
 docs/models/ErrorBody.md
 docs/models/EstimateCases.md
 docs/models/EstimateComparison422Response.md
@@ -218,6 +220,9 @@ docs/models/Run.md
 docs/models/RunDataset.md
 docs/models/RunDetail.md
 docs/models/RunDetailAllOfOutputs.md
+docs/models/RunEnvironment.md
+docs/models/RunEnvironmentFormylValue.md
+docs/models/RunEnvironmentTeamValue.md
 docs/models/RunGit.md
 docs/models/RunLimit.md
 docs/models/RunRef.md
@@ -367,6 +372,8 @@ src/Formyl/Model/DeletionSteps.cs
 src/Formyl/Model/EmailChoice.cs
 src/Formyl/Model/EmailChoices.cs
 src/Formyl/Model/EmailKind.cs
+src/Formyl/Model/EnvironmentDifference.cs
+src/Formyl/Model/EnvironmentDifferenceBaseline.cs
 src/Formyl/Model/ErrorBody.cs
 src/Formyl/Model/EstimateCases.cs
 src/Formyl/Model/EstimateComparison422Response.cs
@@ -497,6 +504,9 @@ src/Formyl/Model/Run.cs
 src/Formyl/Model/RunDataset.cs
 src/Formyl/Model/RunDetail.cs
 src/Formyl/Model/RunDetailAllOfOutputs.cs
+src/Formyl/Model/RunEnvironment.cs
+src/Formyl/Model/RunEnvironmentFormylValue.cs
+src/Formyl/Model/RunEnvironmentTeamValue.cs
 src/Formyl/Model/RunGit.cs
 src/Formyl/Model/RunLimit.cs
 src/Formyl/Model/RunRef.cs

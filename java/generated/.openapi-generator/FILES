@@ -87,6 +87,8 @@ docs/DeletionSteps.md
 docs/EmailChoice.md
 docs/EmailChoices.md
 docs/EmailKind.md
+docs/EnvironmentDifference.md
+docs/EnvironmentDifferenceBaseline.md
 docs/ErrorBody.md
 docs/EstimateCases.md
 docs/EstimateComparison422Response.md
@@ -218,6 +220,9 @@ docs/Run.md
 docs/RunDataset.md
 docs/RunDetail.md
 docs/RunDetailAllOfOutputs.md
+docs/RunEnvironment.md
+docs/RunEnvironmentFormylValue.md
+docs/RunEnvironmentTeamValue.md
 docs/RunGit.md
 docs/RunLimit.md
 docs/RunRef.md
@@ -361,6 +366,8 @@ src/main/java/ai/formyl/model/DeletionSteps.java
 src/main/java/ai/formyl/model/EmailChoice.java
 src/main/java/ai/formyl/model/EmailChoices.java
 src/main/java/ai/formyl/model/EmailKind.java
+src/main/java/ai/formyl/model/EnvironmentDifference.java
+src/main/java/ai/formyl/model/EnvironmentDifferenceBaseline.java
 src/main/java/ai/formyl/model/ErrorBody.java
 src/main/java/ai/formyl/model/EstimateCases.java
 src/main/java/ai/formyl/model/EstimateComparison422Response.java
@@ -492,6 +499,9 @@ src/main/java/ai/formyl/model/Run.java
 src/main/java/ai/formyl/model/RunDataset.java
 src/main/java/ai/formyl/model/RunDetail.java
 src/main/java/ai/formyl/model/RunDetailAllOfOutputs.java
+src/main/java/ai/formyl/model/RunEnvironment.java
+src/main/java/ai/formyl/model/RunEnvironmentFormylValue.java
+src/main/java/ai/formyl/model/RunEnvironmentTeamValue.java
 src/main/java/ai/formyl/model/RunGit.java
 src/main/java/ai/formyl/model/RunLimit.java
 src/main/java/ai/formyl/model/RunRef.java

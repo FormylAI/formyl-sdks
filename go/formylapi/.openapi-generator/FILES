@@ -94,6 +94,8 @@ docs/DeletionSteps.md
 docs/EmailChoice.md
 docs/EmailChoices.md
 docs/EmailKind.md
+docs/EnvironmentDifference.md
+docs/EnvironmentDifferenceBaseline.md
 docs/Error.md
 docs/EstimateCases.md
 docs/EstimateComparison422Response.md
@@ -221,6 +223,9 @@ docs/Run.md
 docs/RunDataset.md
 docs/RunDetail.md
 docs/RunDetailAllOfOutputs.md
+docs/RunEnvironment.md
+docs/RunEnvironmentFormylValue.md
+docs/RunEnvironmentTeamValue.md
 docs/RunGit.md
 docs/RunLimit.md
 docs/RunRef.md
@@ -355,6 +360,8 @@ model_deletion_steps.go
 model_email_choice.go
 model_email_choices.go
 model_email_kind.go
+model_environment_difference.go
+model_environment_difference_baseline.go
 model_error.go
 model_estimate_cases.go
 model_estimate_comparison_422_response.go
@@ -482,6 +489,9 @@ model_run.go
 model_run_dataset.go
 model_run_detail.go
 model_run_detail_all_of_outputs.go
+model_run_environment.go
+model_run_environment_formyl_value.go
+model_run_environment_team_value.go
 model_run_git.go
 model_run_limit.go
 model_run_ref.go

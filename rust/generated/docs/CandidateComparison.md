@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **metrics** | [**Vec<models::MetricComparison>**](MetricComparison.md) | The built-in `agent_error_rate`, then each numeric metric of either run's outputs, by name. | 
 **breakdown** | Option<[**models::Breakdown**](Breakdown.md)> | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can't be given, `breakdownReason` saying why. | 
 **breakdown_reason** | Option<**BreakdownReason**> | 1.9.0, always answered: null with a breakdown; else why there is none. `no_traces`: no matched case has a traced output in both runs (yet). `unavailable`: query did not answer, or not within 20 seconds. `slow`: the traces were still being read 5 seconds after the runs were. `too_large`: the breakdown would take the comparison past its size or case verdicts. `busy`: the comparison pool is full. (enum: no_traces, unavailable, slow, too_large, busy, ) | [optional]
+**environment_differs** | Option<[**Vec<models::EnvironmentDifference>**](EnvironmentDifference.md)> | 1.53.0. The environment keys that differ from the baseline's (formyl's in their own order, then the team's by name), each with `warns`; an empty list when none differ; null when the baseline or this run has no valid record. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

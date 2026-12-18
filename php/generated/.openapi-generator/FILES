@@ -87,6 +87,8 @@ docs/Model/DeletionSteps.md
 docs/Model/EmailChoice.md
 docs/Model/EmailChoices.md
 docs/Model/EmailKind.md
+docs/Model/EnvironmentDifference.md
+docs/Model/EnvironmentDifferenceBaseline.md
 docs/Model/ErrorBody.md
 docs/Model/EstimateCases.md
 docs/Model/EstimateComparison422Response.md
@@ -217,6 +219,9 @@ docs/Model/Run.md
 docs/Model/RunDataset.md
 docs/Model/RunDetail.md
 docs/Model/RunDetailAllOfOutputs.md
+docs/Model/RunEnvironment.md
+docs/Model/RunEnvironmentFormylValue.md
+docs/Model/RunEnvironmentTeamValue.md
 docs/Model/RunGit.md
 docs/Model/RunLimit.md
 docs/Model/RunRef.md
@@ -350,6 +355,8 @@ lib/Model/DeletionSteps.php
 lib/Model/EmailChoice.php
 lib/Model/EmailChoices.php
 lib/Model/EmailKind.php
+lib/Model/EnvironmentDifference.php
+lib/Model/EnvironmentDifferenceBaseline.php
 lib/Model/ErrorBody.php
 lib/Model/EstimateCases.php
 lib/Model/EstimateComparison422Response.php
@@ -481,6 +488,9 @@ lib/Model/Run.php
 lib/Model/RunDataset.php
 lib/Model/RunDetail.php
 lib/Model/RunDetailAllOfOutputs.php
+lib/Model/RunEnvironment.php
+lib/Model/RunEnvironmentFormylValue.php
+lib/Model/RunEnvironmentTeamValue.php
 lib/Model/RunGit.php
 lib/Model/RunLimit.php
 lib/Model/RunRef.php

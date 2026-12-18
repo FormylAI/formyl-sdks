@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **Metrics** | [**[]MetricComparison**](MetricComparison.md) | The built-in &#x60;agent_error_rate&#x60;, then each numeric metric of either run&#39;s outputs, by name. | 
 **Breakdown** | [**NullableBreakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. | 
 **BreakdownReason** | Pointer to **NullableString** | 1.9.0, always answered: null with a breakdown; else why there is none. &#x60;no_traces&#x60;: no matched case has a traced output in both runs (yet). &#x60;unavailable&#x60;: query did not answer, or not within 20 seconds. &#x60;slow&#x60;: the traces were still being read 5 seconds after the runs were. &#x60;too_large&#x60;: the breakdown would take the comparison past its size or case verdicts. &#x60;busy&#x60;: the comparison pool is full. | [optional] 
+**EnvironmentDiffers** | Pointer to [**[]EnvironmentDifference**](EnvironmentDifference.md) | 1.53.0. The environment keys that differ from the baseline&#39;s (formyl&#39;s in their own order, then the team&#39;s by name), each with &#x60;warns&#x60;; an empty list when none differ; null when the baseline or this run has no valid record. | [optional] 
 
 ## Methods
 
@@ -243,6 +244,41 @@ HasBreakdownReason returns a boolean if a field has been set.
 `func (o *CandidateComparison) UnsetBreakdownReason()`
 
 UnsetBreakdownReason ensures that no value is present for BreakdownReason, not even an explicit nil
+### GetEnvironmentDiffers
+
+`func (o *CandidateComparison) GetEnvironmentDiffers() []EnvironmentDifference`
+
+GetEnvironmentDiffers returns the EnvironmentDiffers field if non-nil, zero value otherwise.
+
+### GetEnvironmentDiffersOk
+
+`func (o *CandidateComparison) GetEnvironmentDiffersOk() (*[]EnvironmentDifference, bool)`
+
+GetEnvironmentDiffersOk returns a tuple with the EnvironmentDiffers field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvironmentDiffers
+
+`func (o *CandidateComparison) SetEnvironmentDiffers(v []EnvironmentDifference)`
+
+SetEnvironmentDiffers sets EnvironmentDiffers field to given value.
+
+### HasEnvironmentDiffers
+
+`func (o *CandidateComparison) HasEnvironmentDiffers() bool`
+
+HasEnvironmentDiffers returns a boolean if a field has been set.
+
+### SetEnvironmentDiffersNil
+
+`func (o *CandidateComparison) SetEnvironmentDiffersNil(b bool)`
+
+ SetEnvironmentDiffersNil sets the value for EnvironmentDiffers to be an explicit nil
+
+### UnsetEnvironmentDiffers
+`func (o *CandidateComparison) UnsetEnvironmentDiffers()`
+
+UnsetEnvironmentDiffers ensures that no value is present for EnvironmentDiffers, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

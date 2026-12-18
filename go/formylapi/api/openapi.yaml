@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.52.0
+  version: 1.53.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -12696,6 +12696,7 @@ components:
           calls: 0
           unpriced: 0
         promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        environment: {}
       properties:
         id:
           format: uuid
@@ -12730,6 +12731,16 @@ components:
           format: uuid
           nullable: true
           type: string
+        environment:
+          allOf:
+          - $ref: "#/components/schemas/RunEnvironment"
+          description: "1.53.0. The environment the run recorded in its metadata under\
+            \ `formyl.environment`, normalised (unknown top-level keys dropped, `formyl`\
+            \ defaulted to `{}`, team keys that break the name rule or are formyl's\
+            \ own dropped), or null when it has none (made before #508) or the record\
+            \ isn't a valid version 1."
+          nullable: true
+          type: object
       required:
       - finishedAt
       - git
@@ -12739,6 +12750,57 @@ components:
       - status
       - trials
       - unfinished
+      type: object
+    RunEnvironment:
+      description: "1.53.0. The version 1 record of where a run ran. `formyl` holds\
+        \ formyl's own keys (client, clientVersion, os, arch, cpus, runtime, runtimeVersion,\
+        \ concurrency, trials, uncommitted, machine), each left out when it couldn't\
+        \ be read; `team` holds the team's own keys. An upload's record has an empty\
+        \ `formyl`."
+      properties:
+        v:
+          description: "The record's version, 1 for this shape. A later version would\
+            \ change the shape."
+          format: int64
+          type: integer
+        formyl:
+          additionalProperties:
+            $ref: "#/components/schemas/RunEnvironment_formyl_value"
+          type: object
+        team:
+          additionalProperties:
+            $ref: "#/components/schemas/RunEnvironment_team_value"
+          type: object
+      required:
+      - formyl
+      - team
+      - v
+      type: object
+    EnvironmentDifference:
+      description: "1.53.0. One environment key that differs between the baseline\
+        \ and a candidate, or is set on one side only. A value is null when that run\
+        \ doesn't set the key. Values compare as text, so \"4096\" and 4096 are equal."
+      example:
+        key: key
+        baseline: EnvironmentDifference_baseline
+        candidate: null
+        warns: true
+      properties:
+        key:
+          type: string
+        baseline:
+          $ref: "#/components/schemas/EnvironmentDifference_baseline"
+        candidate:
+          $ref: "#/components/schemas/EnvironmentDifference_baseline"
+        warns:
+          description: True for every team key and for formyl's `concurrency`; false
+            for the other formyl keys.
+          type: boolean
+      required:
+      - baseline
+      - candidate
+      - key
+      - warns
       type: object
     Comparison:
       example:
@@ -12762,6 +12824,7 @@ components:
             calls: 0
             unpriced: 0
           promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          environment: {}
         candidates:
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -12779,6 +12842,7 @@ components:
               calls: 0
               unpriced: 0
             promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            environment: {}
           unfinished: true
           cases:
             matched: 0
@@ -12874,6 +12938,15 @@ components:
             missing: 0
           breakdown: {}
           breakdownReason: no_traces
+          environmentDiffers:
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
@@ -12890,6 +12963,7 @@ components:
               calls: 0
               unpriced: 0
             promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            environment: {}
           unfinished: true
           cases:
             matched: 0
@@ -12985,6 +13059,15 @@ components:
             missing: 0
           breakdown: {}
           breakdownReason: no_traces
+          environmentDiffers:
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
       properties:
         dataset:
           $ref: "#/components/schemas/Comparison_dataset"
@@ -13017,6 +13100,7 @@ components:
             calls: 0
             unpriced: 0
           promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          environment: {}
         unfinished: true
         cases:
           matched: 0
@@ -13112,6 +13196,15 @@ components:
           missing: 0
         breakdown: {}
         breakdownReason: no_traces
+        environmentDiffers:
+        - key: key
+          baseline: EnvironmentDifference_baseline
+          candidate: null
+          warns: true
+        - key: key
+          baseline: EnvironmentDifference_baseline
+          candidate: null
+          warns: true
       properties:
         run:
           $ref: "#/components/schemas/RunRef"
@@ -13166,6 +13259,15 @@ components:
           - null
           nullable: true
           type: string
+        environmentDiffers:
+          description: "1.53.0. The environment keys that differ from the baseline's\
+            \ (formyl's in their own order, then the team's by name), each with `warns`;\
+            \ an empty list when none differ; null when the baseline or this run has\
+            \ no valid record."
+          items:
+            $ref: "#/components/schemas/EnvironmentDifference"
+          nullable: true
+          type: array
       required:
       - agentErrors
       - breakdown
@@ -18352,6 +18454,24 @@ components:
       - caseKey
       - trial
       type: object
+    RunEnvironment_formyl_value:
+      oneOf:
+      - type: string
+      - format: double
+        type: number
+      - type: boolean
+    RunEnvironment_team_value:
+      oneOf:
+      - type: string
+      - format: double
+        type: number
+    EnvironmentDifference_baseline:
+      nullable: true
+      oneOf:
+      - type: string
+      - format: double
+        type: number
+      - type: boolean
     Comparison_dataset:
       description: The dataset version every run compared ran.
       example:

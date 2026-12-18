@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.52.0
+API version: 1.53.0
 Contact: support@formyl.ai
 */
 
@@ -34,6 +34,8 @@ type RunRef struct {
 	JudgeCost *JudgeCost `json:"judgeCost,omitempty"`
 	// 1.24.0. The prompt version the run used, or null, as getRun answers it.
 	PromptVersionId NullableString `json:"promptVersionId,omitempty"`
+	// 1.53.0. The environment the run recorded in its metadata under `formyl.environment`, normalised (unknown top-level keys dropped, `formyl` defaulted to `{}`, team keys that break the name rule or are formyl's own dropped), or null when it has none (made before #508) or the record isn't a valid version 1.
+	Environment NullableRunEnvironment `json:"environment,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -332,6 +334,48 @@ func (o *RunRef) UnsetPromptVersionId() {
 	o.PromptVersionId.Unset()
 }
 
+// GetEnvironment returns the Environment field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *RunRef) GetEnvironment() RunEnvironment {
+	if o == nil || IsNil(o.Environment.Get()) {
+		var ret RunEnvironment
+		return ret
+	}
+	return *o.Environment.Get()
+}
+
+// GetEnvironmentOk returns a tuple with the Environment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RunRef) GetEnvironmentOk() (*RunEnvironment, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Environment.Get(), o.Environment.IsSet()
+}
+
+// HasEnvironment returns a boolean if a field has been set.
+func (o *RunRef) HasEnvironment() bool {
+	if o != nil && o.Environment.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironment gets a reference to the given NullableRunEnvironment and assigns it to the Environment field.
+func (o *RunRef) SetEnvironment(v RunEnvironment) {
+	o.Environment.Set(&v)
+}
+// SetEnvironmentNil sets the value for Environment to be an explicit nil
+func (o *RunRef) SetEnvironmentNil() {
+	o.Environment.Set(nil)
+}
+
+// UnsetEnvironment ensures that no value is present for Environment, not even an explicit nil
+func (o *RunRef) UnsetEnvironment() {
+	o.Environment.Unset()
+}
+
 func (o RunRef) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -355,6 +399,9 @@ func (o RunRef) ToMap() (map[string]interface{}, error) {
 	}
 	if o.PromptVersionId.IsSet() {
 		toSerialize["promptVersionId"] = o.PromptVersionId.Get()
+	}
+	if o.Environment.IsSet() {
+		toSerialize["environment"] = o.Environment.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -416,6 +463,7 @@ func (o *RunRef) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "unfinished")
 		delete(additionalProperties, "judgeCost")
 		delete(additionalProperties, "promptVersionId")
+		delete(additionalProperties, "environment")
 		o.AdditionalProperties = additionalProperties
 	}
 

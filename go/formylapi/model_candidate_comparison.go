@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.52.0
+API version: 1.53.0
 Contact: support@formyl.ai
 */
 
@@ -36,6 +36,8 @@ type CandidateComparison struct {
 	Breakdown NullableBreakdown `json:"breakdown"`
 	// 1.9.0, always answered: null with a breakdown; else why there is none. `no_traces`: no matched case has a traced output in both runs (yet). `unavailable`: query did not answer, or not within 20 seconds. `slow`: the traces were still being read 5 seconds after the runs were. `too_large`: the breakdown would take the comparison past its size or case verdicts. `busy`: the comparison pool is full.
 	BreakdownReason NullableString `json:"breakdownReason,omitempty"`
+	// 1.53.0. The environment keys that differ from the baseline's (formyl's in their own order, then the team's by name), each with `warns`; an empty list when none differ; null when the baseline or this run has no valid record.
+	EnvironmentDiffers []EnvironmentDifference `json:"environmentDiffers,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -309,6 +311,39 @@ func (o *CandidateComparison) UnsetBreakdownReason() {
 	o.BreakdownReason.Unset()
 }
 
+// GetEnvironmentDiffers returns the EnvironmentDiffers field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CandidateComparison) GetEnvironmentDiffers() []EnvironmentDifference {
+	if o == nil {
+		var ret []EnvironmentDifference
+		return ret
+	}
+	return o.EnvironmentDiffers
+}
+
+// GetEnvironmentDiffersOk returns a tuple with the EnvironmentDiffers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CandidateComparison) GetEnvironmentDiffersOk() ([]EnvironmentDifference, bool) {
+	if o == nil || IsNil(o.EnvironmentDiffers) {
+		return nil, false
+	}
+	return o.EnvironmentDiffers, true
+}
+
+// HasEnvironmentDiffers returns a boolean if a field has been set.
+func (o *CandidateComparison) HasEnvironmentDiffers() bool {
+	if o != nil && !IsNil(o.EnvironmentDiffers) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironmentDiffers gets a reference to the given []EnvironmentDifference and assigns it to the EnvironmentDiffers field.
+func (o *CandidateComparison) SetEnvironmentDiffers(v []EnvironmentDifference) {
+	o.EnvironmentDiffers = v
+}
+
 func (o CandidateComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -331,6 +366,9 @@ func (o CandidateComparison) ToMap() (map[string]interface{}, error) {
 	toSerialize["breakdown"] = o.Breakdown.Get()
 	if o.BreakdownReason.IsSet() {
 		toSerialize["breakdownReason"] = o.BreakdownReason.Get()
+	}
+	if o.EnvironmentDiffers != nil {
+		toSerialize["environmentDiffers"] = o.EnvironmentDiffers
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -390,6 +428,7 @@ func (o *CandidateComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "metrics")
 		delete(additionalProperties, "breakdown")
 		delete(additionalProperties, "breakdownReason")
+		delete(additionalProperties, "environmentDiffers")
 		o.AdditionalProperties = additionalProperties
 	}
 

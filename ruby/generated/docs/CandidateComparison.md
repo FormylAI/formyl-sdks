@@ -13,4 +13,5 @@
 | **metrics** | [**Array&lt;MetricComparison&gt;**](MetricComparison.md) | The built-in &#x60;agent_error_rate&#x60;, then each numeric metric of either run&#39;s outputs, by name. |  |
 | **breakdown** | [**Breakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. |  |
 | **breakdown_reason** | [**CandidateComparisonBreakdownReason**](CandidateComparisonBreakdownReason.md) |  | [optional] |
+| **environment_differs** | [**Array&lt;EnvironmentDifference&gt;**](EnvironmentDifference.md) | 1.53.0. The environment keys that differ from the baseline&#39;s (formyl&#39;s in their own order, then the team&#39;s by name), each with &#x60;warns&#x60;; an empty list when none differ; null when the baseline or this run has no valid record. | [optional] |
 
