@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **CallsSettled** | **long** |  | 
 **CallsTooLong** | **long** |  | 
 **CallsOutside** | **long** |  | 
-**CallsPending** | **long** |  | 
+**CallsPending** | **long** | The day&#39;s model calls (by the UTC day of their start) that the machine will price once their hour is settled (1.52.0); null when not counted. | 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

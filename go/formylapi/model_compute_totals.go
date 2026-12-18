@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.51.0
+API version: 1.52.0
 Contact: support@formyl.ai
 */
 
@@ -32,7 +32,7 @@ type ComputeTotals struct {
 	// While no call was in flight, start-up included.
 	IdleMicros int64 `json:"idleMicros"`
 	CallsSettled int64 `json:"callsSettled"`
-	// Calls to settle once their hour closes; null when not counted.
+	// The model calls this machine (or pool) will price once their hour is settled, counted from the traces (1.52.0; see getComputeUsage): each call on one machine, so a pool's is its machines' sum. A machine's totals can be more than the sum of its days': a day with pending calls and no settled hour is not in `days`. Null when not counted, in every place of the answer; 0 means counted, and none.
 	CallsPending NullableInt64 `json:"callsPending"`
 	CallsTooLong int64 `json:"callsTooLong"`
 	// Calls of its models outside every period of the pool, priced as before.

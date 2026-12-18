@@ -15,7 +15,7 @@ One day's (UTC) settled hours of a machine, as ComputeTotals.
 |**tooLongMicros** | **Long** |  |  |
 |**idleMicros** | **Long** |  |  |
 |**callsSettled** | **Long** |  |  |
-|**callsPending** | **Long** |  |  |
+|**callsPending** | **Long** | The day&#39;s model calls (by the UTC day of their start) that the machine will price once their hour is settled (1.52.0); null when not counted. |  |
 |**callsTooLong** | **Long** |  |  |
 |**callsOutside** | **Long** |  |  |
 

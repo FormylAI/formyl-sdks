@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **TooLongMicros** | **int64** |  | 
 **IdleMicros** | **int64** |  | 
 **CallsSettled** | **int64** |  | 
-**CallsPending** | **NullableInt64** |  | 
+**CallsPending** | **NullableInt64** | The day&#39;s model calls (by the UTC day of their start) that the machine will price once their hour is settled (1.52.0); null when not counted. | 
 **CallsTooLong** | **int64** |  | 
 **CallsOutside** | **int64** |  | 
 

@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **too_long_micros** | **i64** |  | 
 **idle_micros** | **i64** |  | 
 **calls_settled** | **i64** |  | 
-**calls_pending** | Option<**i64**> |  | 
+**calls_pending** | Option<**i64**> | The day's model calls (by the UTC day of their start) that the machine will price once their hour is settled (1.52.0); null when not counted. | 
 **calls_too_long** | **i64** |  | 
 **calls_outside** | **i64** |  | 
 

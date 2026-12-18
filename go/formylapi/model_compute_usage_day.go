@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.51.0
+API version: 1.52.0
 Contact: support@formyl.ai
 */
 
@@ -28,6 +28,7 @@ type ComputeUsageDay struct {
 	TooLongMicros int64 `json:"tooLongMicros"`
 	IdleMicros int64 `json:"idleMicros"`
 	CallsSettled int64 `json:"callsSettled"`
+	// The day's model calls (by the UTC day of their start) that the machine will price once their hour is settled (1.52.0); null when not counted.
 	CallsPending NullableInt64 `json:"callsPending"`
 	CallsTooLong int64 `json:"callsTooLong"`
 	CallsOutside int64 `json:"callsOutside"`
