@@ -288,6 +288,8 @@ pub mod new_run_source;
 pub use self::new_run_source::NewRunSource;
 pub mod new_score;
 pub use self::new_score::NewScore;
+pub mod order_effect;
+pub use self::order_effect::OrderEffect;
 pub mod output;
 pub use self::output::Output;
 pub mod output_pair;

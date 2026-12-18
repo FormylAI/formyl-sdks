@@ -145,6 +145,7 @@ docs/Model/NewPromptVersion.md
 docs/Model/NewProviderKey.md
 docs/Model/NewRunSource.md
 docs/Model/NewScore.md
+docs/Model/OrderEffect.md
 docs/Model/Output.md
 docs/Model/OutputPair.md
 docs/Model/OutputRef.md
@@ -414,6 +415,7 @@ lib/Model/NewPromptVersion.php
 lib/Model/NewProviderKey.php
 lib/Model/NewRunSource.php
 lib/Model/NewScore.php
+lib/Model/OrderEffect.php
 lib/Model/Output.php
 lib/Model/OutputPair.php
 lib/Model/OutputRef.php

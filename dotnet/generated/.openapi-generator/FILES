@@ -145,6 +145,7 @@ docs/models/NewPromptVersion.md
 docs/models/NewProviderKey.md
 docs/models/NewRunSource.md
 docs/models/NewScore.md
+docs/models/OrderEffect.md
 docs/models/Output.md
 docs/models/OutputPair.md
 docs/models/OutputRef.md
@@ -429,6 +430,7 @@ src/Formyl/Model/NewPromptVersion.cs
 src/Formyl/Model/NewProviderKey.cs
 src/Formyl/Model/NewRunSource.cs
 src/Formyl/Model/NewScore.cs
+src/Formyl/Model/OrderEffect.cs
 src/Formyl/Model/Output.cs
 src/Formyl/Model/OutputPair.cs
 src/Formyl/Model/OutputRef.cs

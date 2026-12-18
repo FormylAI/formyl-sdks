@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **Unit** | **string** | 1.51.0. The declared unit, for display only (no conversion); null when none. | [optional] 
 **Verdict** | [**Verdict**](Verdict.md) | For a metric both runs&#39; outputs carry; null otherwise, and (1.51.0) for an informational or unset metric, whose numbers are in &#x60;difference&#x60;. | 
 **Difference** | [**MetricDifference**](MetricDifference.md) | 1.51.0. The numbers of a metric both runs carry whose &#x60;verdict&#x60; is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api. | [optional] 
+**OrderEffect** | [**OrderEffect**](OrderEffect.md) | 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren&#39;t a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair&#39;s order effects are counted before the breakdown). Absent from an older api. | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

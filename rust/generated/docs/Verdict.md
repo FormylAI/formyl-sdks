@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **high** | Option<**f64**> | The 95% interval's high end; null with no cases. | 
 **n** | **i64** | The cases compared, unchanged ones included. | 
 **sign_test** | [**models::VerdictSignTest**](VerdictSignTest.md) |  | 
+**noise_because** | Option<**Vec<String>**> | 1.54.0. Why a `within_noise` verdict isn't better or worse, never null: `interval` (the 95% interval includes zero; an end exactly at zero includes it), `sign_test` (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

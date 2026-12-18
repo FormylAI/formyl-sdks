@@ -173,6 +173,7 @@ docs/NewPromptVersionKind.md
 docs/NewProviderKey.md
 docs/NewRunSource.md
 docs/NewScore.md
+docs/OrderEffect.md
 docs/Output.md
 docs/OutputPair.md
 docs/OutputRef.md
@@ -510,6 +511,7 @@ lib/formyl/models/new_prompt_version_kind.rb
 lib/formyl/models/new_provider_key.rb
 lib/formyl/models/new_run_source.rb
 lib/formyl/models/new_score.rb
+lib/formyl/models/order_effect.rb
 lib/formyl/models/output.rb
 lib/formyl/models/output_pair.rb
 lib/formyl/models/output_ref.rb

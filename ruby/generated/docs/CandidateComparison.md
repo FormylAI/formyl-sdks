@@ -14,4 +14,5 @@
 | **breakdown** | [**Breakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. |  |
 | **breakdown_reason** | [**CandidateComparisonBreakdownReason**](CandidateComparisonBreakdownReason.md) |  | [optional] |
 | **environment_differs** | [**Array&lt;EnvironmentDifference&gt;**](EnvironmentDifference.md) | 1.53.0. The environment keys that differ from the baseline&#39;s (formyl&#39;s in their own order, then the team&#39;s by name), each with &#x60;warns&#x60;; an empty list when none differ; null when the baseline or this run has no valid record. | [optional] |
+| **order_controlled** | **Boolean** | 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their &#x60;formyl.pairing&#x60; records share &#x60;id&#x60;, &#x60;rule&#x60; and &#x60;seed&#x60;, the baseline&#39;s role &#x60;baseline&#x60; and this run&#39;s &#x60;candidate&#x60;): each case ran in a known order, alternating, so each scorer and metric has its &#x60;orderEffect&#x60;. False otherwise. Absent from an older api. | [optional] |
 

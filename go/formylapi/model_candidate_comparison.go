@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.53.0
+API version: 1.55.0
 Contact: support@formyl.ai
 */
 
@@ -38,6 +38,8 @@ type CandidateComparison struct {
 	BreakdownReason NullableString `json:"breakdownReason,omitempty"`
 	// 1.53.0. The environment keys that differ from the baseline's (formyl's in their own order, then the team's by name), each with `warns`; an empty list when none differ; null when the baseline or this run has no valid record.
 	EnvironmentDiffers []EnvironmentDifference `json:"environmentDiffers,omitempty"`
+	// 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their `formyl.pairing` records share `id`, `rule` and `seed`, the baseline's role `baseline` and this run's `candidate`): each case ran in a known order, alternating, so each scorer and metric has its `orderEffect`. False otherwise. Absent from an older api.
+	OrderControlled *bool `json:"orderControlled,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -344,6 +346,38 @@ func (o *CandidateComparison) SetEnvironmentDiffers(v []EnvironmentDifference) {
 	o.EnvironmentDiffers = v
 }
 
+// GetOrderControlled returns the OrderControlled field value if set, zero value otherwise.
+func (o *CandidateComparison) GetOrderControlled() bool {
+	if o == nil || IsNil(o.OrderControlled) {
+		var ret bool
+		return ret
+	}
+	return *o.OrderControlled
+}
+
+// GetOrderControlledOk returns a tuple with the OrderControlled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CandidateComparison) GetOrderControlledOk() (*bool, bool) {
+	if o == nil || IsNil(o.OrderControlled) {
+		return nil, false
+	}
+	return o.OrderControlled, true
+}
+
+// HasOrderControlled returns a boolean if a field has been set.
+func (o *CandidateComparison) HasOrderControlled() bool {
+	if o != nil && !IsNil(o.OrderControlled) {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderControlled gets a reference to the given bool and assigns it to the OrderControlled field.
+func (o *CandidateComparison) SetOrderControlled(v bool) {
+	o.OrderControlled = &v
+}
+
 func (o CandidateComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -369,6 +403,9 @@ func (o CandidateComparison) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EnvironmentDiffers != nil {
 		toSerialize["environmentDiffers"] = o.EnvironmentDiffers
+	}
+	if !IsNil(o.OrderControlled) {
+		toSerialize["orderControlled"] = o.OrderControlled
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -429,6 +466,7 @@ func (o *CandidateComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "breakdown")
 		delete(additionalProperties, "breakdownReason")
 		delete(additionalProperties, "environmentDiffers")
+		delete(additionalProperties, "orderControlled")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -145,6 +145,7 @@ docs/NewPromptVersion.md
 docs/NewProviderKey.md
 docs/NewRunSource.md
 docs/NewScore.md
+docs/OrderEffect.md
 docs/Output.md
 docs/OutputPair.md
 docs/OutputRef.md
@@ -415,6 +416,7 @@ src/models/new_prompt_version.rs
 src/models/new_provider_key.rs
 src/models/new_run_source.rs
 src/models/new_score.rs
+src/models/order_effect.rs
 src/models/output.rs
 src/models/output_pair.rs
 src/models/output_ref.rs

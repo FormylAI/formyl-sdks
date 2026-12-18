@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.53.0
+API version: 1.55.0
 Contact: support@formyl.ai
 */
 
@@ -34,6 +34,8 @@ type ScorerComparison struct {
 	Missing int64 `json:"missing"`
 	// Trials of the matched cases whose scores from the scorer are errors, both runs together.
 	Errored int64 `json:"errored"`
+	// 1.55.0. For a `number` or `boolean` scorer both runs have, when they are a run pair: how much more the candidate scored where it ran second than where it ran first. Null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair's order effects are counted before the breakdown). Absent from an older api.
+	OrderEffect NullableOrderEffect `json:"orderEffect,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -267,6 +269,48 @@ func (o *ScorerComparison) SetErrored(v int64) {
 	o.Errored = v
 }
 
+// GetOrderEffect returns the OrderEffect field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ScorerComparison) GetOrderEffect() OrderEffect {
+	if o == nil || IsNil(o.OrderEffect.Get()) {
+		var ret OrderEffect
+		return ret
+	}
+	return *o.OrderEffect.Get()
+}
+
+// GetOrderEffectOk returns a tuple with the OrderEffect field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ScorerComparison) GetOrderEffectOk() (*OrderEffect, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrderEffect.Get(), o.OrderEffect.IsSet()
+}
+
+// HasOrderEffect returns a boolean if a field has been set.
+func (o *ScorerComparison) HasOrderEffect() bool {
+	if o != nil && o.OrderEffect.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderEffect gets a reference to the given NullableOrderEffect and assigns it to the OrderEffect field.
+func (o *ScorerComparison) SetOrderEffect(v OrderEffect) {
+	o.OrderEffect.Set(&v)
+}
+// SetOrderEffectNil sets the value for OrderEffect to be an explicit nil
+func (o *ScorerComparison) SetOrderEffectNil() {
+	o.OrderEffect.Set(nil)
+}
+
+// UnsetOrderEffect ensures that no value is present for OrderEffect, not even an explicit nil
+func (o *ScorerComparison) UnsetOrderEffect() {
+	o.OrderEffect.Unset()
+}
+
 func (o ScorerComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -287,6 +331,9 @@ func (o ScorerComparison) ToMap() (map[string]interface{}, error) {
 	toSerialize["judgeNoise"] = o.JudgeNoise.Get()
 	toSerialize["missing"] = o.Missing
 	toSerialize["errored"] = o.Errored
+	if o.OrderEffect.IsSet() {
+		toSerialize["orderEffect"] = o.OrderEffect.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -344,6 +391,7 @@ func (o *ScorerComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "judgeNoise")
 		delete(additionalProperties, "missing")
 		delete(additionalProperties, "errored")
+		delete(additionalProperties, "orderEffect")
 		o.AdditionalProperties = additionalProperties
 	}
 

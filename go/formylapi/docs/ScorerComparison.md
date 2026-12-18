@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **JudgeNoise** | **NullableFloat64** | Of the trials a judge scored more than once (both runs), the share whose scores disagree; null when there were none. | 
 **Missing** | **int64** | Trials of the matched cases completed &#x60;ok&#x60; that the scorer never scored, both runs together. | 
 **Errored** | **int64** | Trials of the matched cases whose scores from the scorer are errors, both runs together. | 
+**OrderEffect** | Pointer to [**NullableOrderEffect**](OrderEffect.md) | 1.55.0. For a &#x60;number&#x60; or &#x60;boolean&#x60; scorer both runs have, when they are a run pair: how much more the candidate scored where it ran second than where it ran first. Null when the runs aren&#39;t a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair&#39;s order effects are counted before the breakdown). Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -217,6 +218,41 @@ and a boolean to check if the value has been set.
 SetErrored sets Errored field to given value.
 
 
+### GetOrderEffect
+
+`func (o *ScorerComparison) GetOrderEffect() OrderEffect`
+
+GetOrderEffect returns the OrderEffect field if non-nil, zero value otherwise.
+
+### GetOrderEffectOk
+
+`func (o *ScorerComparison) GetOrderEffectOk() (*OrderEffect, bool)`
+
+GetOrderEffectOk returns a tuple with the OrderEffect field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOrderEffect
+
+`func (o *ScorerComparison) SetOrderEffect(v OrderEffect)`
+
+SetOrderEffect sets OrderEffect field to given value.
+
+### HasOrderEffect
+
+`func (o *ScorerComparison) HasOrderEffect() bool`
+
+HasOrderEffect returns a boolean if a field has been set.
+
+### SetOrderEffectNil
+
+`func (o *ScorerComparison) SetOrderEffectNil(b bool)`
+
+ SetOrderEffectNil sets the value for OrderEffect to be an explicit nil
+
+### UnsetOrderEffect
+`func (o *ScorerComparison) UnsetOrderEffect()`
+
+UnsetOrderEffect ensures that no value is present for OrderEffect, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

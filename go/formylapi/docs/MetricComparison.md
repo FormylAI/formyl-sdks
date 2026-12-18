@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **Verdict** | [**NullableVerdict**](Verdict.md) | For a metric both runs&#39; outputs carry; null otherwise, and (1.51.0) for an informational or unset metric, whose numbers are in &#x60;difference&#x60;. | 
 **Difference** | Pointer to [**NullableMetricDifference**](MetricDifference.md) | 1.51.0. The numbers of a metric both runs carry whose &#x60;verdict&#x60; is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api. | [optional] 
 **Missing** | **int64** | Trials of the matched cases completed &#x60;ok&#x60; without the metric, both runs together. | 
+**OrderEffect** | Pointer to [**NullableOrderEffect**](OrderEffect.md) | 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren&#39;t a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair&#39;s order effects are counted before the breakdown). Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -284,6 +285,41 @@ and a boolean to check if the value has been set.
 SetMissing sets Missing field to given value.
 
 
+### GetOrderEffect
+
+`func (o *MetricComparison) GetOrderEffect() OrderEffect`
+
+GetOrderEffect returns the OrderEffect field if non-nil, zero value otherwise.
+
+### GetOrderEffectOk
+
+`func (o *MetricComparison) GetOrderEffectOk() (*OrderEffect, bool)`
+
+GetOrderEffectOk returns a tuple with the OrderEffect field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOrderEffect
+
+`func (o *MetricComparison) SetOrderEffect(v OrderEffect)`
+
+SetOrderEffect sets OrderEffect field to given value.
+
+### HasOrderEffect
+
+`func (o *MetricComparison) HasOrderEffect() bool`
+
+HasOrderEffect returns a boolean if a field has been set.
+
+### SetOrderEffectNil
+
+`func (o *MetricComparison) SetOrderEffectNil(b bool)`
+
+ SetOrderEffectNil sets the value for OrderEffect to be an explicit nil
+
+### UnsetOrderEffect
+`func (o *MetricComparison) UnsetOrderEffect()`
+
+UnsetOrderEffect ensures that no value is present for OrderEffect, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

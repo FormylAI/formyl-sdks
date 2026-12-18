@@ -15,6 +15,7 @@
 |**judgeNoise** | **BigDecimal** | Of the trials a judge scored more than once (both runs), the share whose scores disagree; null when there were none. |  |
 |**missing** | **Long** | Trials of the matched cases completed &#x60;ok&#x60; that the scorer never scored, both runs together. |  |
 |**errored** | **Long** | Trials of the matched cases whose scores from the scorer are errors, both runs together. |  |
+|**orderEffect** | [**OrderEffect**](OrderEffect.md) | 1.55.0. For a &#x60;number&#x60; or &#x60;boolean&#x60; scorer both runs have, when they are a run pair: how much more the candidate scored where it ran second than where it ran first. Null when the runs aren&#39;t a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair&#39;s order effects are counted before the breakdown). Absent from an older api. |  [optional] |
 
 
 

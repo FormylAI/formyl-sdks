@@ -145,6 +145,7 @@ docs/NewPromptVersion.md
 docs/NewProviderKey.md
 docs/NewRunSource.md
 docs/NewScore.md
+docs/OrderEffect.md
 docs/Output.md
 docs/OutputPair.md
 docs/OutputRef.md
@@ -424,6 +425,7 @@ src/main/java/ai/formyl/model/NewPromptVersion.java
 src/main/java/ai/formyl/model/NewProviderKey.java
 src/main/java/ai/formyl/model/NewRunSource.java
 src/main/java/ai/formyl/model/NewScore.java
+src/main/java/ai/formyl/model/OrderEffect.java
 src/main/java/ai/formyl/model/Output.java
 src/main/java/ai/formyl/model/OutputPair.java
 src/main/java/ai/formyl/model/OutputRef.java

@@ -146,6 +146,7 @@ docs/ModelMachine.md
 docs/ModelPrice.md
 docs/ModelTotals.md
 docs/ModelUsage.md
+docs/OrderEffect.md
 docs/Output.md
 docs/OutputPair.md
 docs/OutputRef.md
@@ -412,6 +413,7 @@ model_model_machine.go
 model_model_price.go
 model_model_totals.go
 model_model_usage.go
+model_order_effect.go
 model_output.go
 model_output_pair.go
 model_output_ref.go

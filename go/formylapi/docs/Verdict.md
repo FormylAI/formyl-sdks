@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **High** | **NullableFloat64** | The 95% interval&#39;s high end; null with no cases. | 
 **N** | **int64** | The cases compared, unchanged ones included. | 
 **SignTest** | [**VerdictSignTest**](VerdictSignTest.md) |  | 
+**NoiseBecause** | Pointer to **[]string** | 1.54.0. Why a &#x60;within_noise&#x60; verdict isn&#39;t better or worse, never null: &#x60;interval&#x60; (the 95% interval includes zero; an end exactly at zero includes it), &#x60;sign_test&#x60; (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api. | [optional] 
 
 ## Methods
 
@@ -179,6 +180,31 @@ and a boolean to check if the value has been set.
 
 SetSignTest sets SignTest field to given value.
 
+
+### GetNoiseBecause
+
+`func (o *Verdict) GetNoiseBecause() []string`
+
+GetNoiseBecause returns the NoiseBecause field if non-nil, zero value otherwise.
+
+### GetNoiseBecauseOk
+
+`func (o *Verdict) GetNoiseBecauseOk() (*[]string, bool)`
+
+GetNoiseBecauseOk returns a tuple with the NoiseBecause field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNoiseBecause
+
+`func (o *Verdict) SetNoiseBecause(v []string)`
+
+SetNoiseBecause sets NoiseBecause field to given value.
+
+### HasNoiseBecause
+
+`func (o *Verdict) HasNoiseBecause() bool`
+
+HasNoiseBecause returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

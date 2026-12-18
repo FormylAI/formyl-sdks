@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **Breakdown** | [**NullableBreakdown**](Breakdown.md) | Cost and time per case and by model and tool, from the traces both runs linked (1.9.0); null when it can&#39;t be given, &#x60;breakdownReason&#x60; saying why. | 
 **BreakdownReason** | Pointer to **NullableString** | 1.9.0, always answered: null with a breakdown; else why there is none. &#x60;no_traces&#x60;: no matched case has a traced output in both runs (yet). &#x60;unavailable&#x60;: query did not answer, or not within 20 seconds. &#x60;slow&#x60;: the traces were still being read 5 seconds after the runs were. &#x60;too_large&#x60;: the breakdown would take the comparison past its size or case verdicts. &#x60;busy&#x60;: the comparison pool is full. | [optional] 
 **EnvironmentDiffers** | Pointer to [**[]EnvironmentDifference**](EnvironmentDifference.md) | 1.53.0. The environment keys that differ from the baseline&#39;s (formyl&#39;s in their own order, then the team&#39;s by name), each with &#x60;warns&#x60;; an empty list when none differ; null when the baseline or this run has no valid record. | [optional] 
+**OrderControlled** | Pointer to **bool** | 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their &#x60;formyl.pairing&#x60; records share &#x60;id&#x60;, &#x60;rule&#x60; and &#x60;seed&#x60;, the baseline&#39;s role &#x60;baseline&#x60; and this run&#39;s &#x60;candidate&#x60;): each case ran in a known order, alternating, so each scorer and metric has its &#x60;orderEffect&#x60;. False otherwise. Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -279,6 +280,31 @@ HasEnvironmentDiffers returns a boolean if a field has been set.
 `func (o *CandidateComparison) UnsetEnvironmentDiffers()`
 
 UnsetEnvironmentDiffers ensures that no value is present for EnvironmentDiffers, not even an explicit nil
+### GetOrderControlled
+
+`func (o *CandidateComparison) GetOrderControlled() bool`
+
+GetOrderControlled returns the OrderControlled field if non-nil, zero value otherwise.
+
+### GetOrderControlledOk
+
+`func (o *CandidateComparison) GetOrderControlledOk() (*bool, bool)`
+
+GetOrderControlledOk returns a tuple with the OrderControlled field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOrderControlled
+
+`func (o *CandidateComparison) SetOrderControlled(v bool)`
+
+SetOrderControlled sets OrderControlled field to given value.
+
+### HasOrderControlled
+
+`func (o *CandidateComparison) HasOrderControlled() bool`
+
+HasOrderControlled returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

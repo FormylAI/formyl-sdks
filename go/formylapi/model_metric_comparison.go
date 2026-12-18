@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.53.0
+API version: 1.55.0
 Contact: support@formyl.ai
 */
 
@@ -39,6 +39,8 @@ type MetricComparison struct {
 	Difference NullableMetricDifference `json:"difference,omitempty"`
 	// Trials of the matched cases completed `ok` without the metric, both runs together.
 	Missing int64 `json:"missing"`
+	// 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair's order effects are counted before the breakdown). Absent from an older api.
+	OrderEffect NullableOrderEffect `json:"orderEffect,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -361,6 +363,48 @@ func (o *MetricComparison) SetMissing(v int64) {
 	o.Missing = v
 }
 
+// GetOrderEffect returns the OrderEffect field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MetricComparison) GetOrderEffect() OrderEffect {
+	if o == nil || IsNil(o.OrderEffect.Get()) {
+		var ret OrderEffect
+		return ret
+	}
+	return *o.OrderEffect.Get()
+}
+
+// GetOrderEffectOk returns a tuple with the OrderEffect field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MetricComparison) GetOrderEffectOk() (*OrderEffect, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrderEffect.Get(), o.OrderEffect.IsSet()
+}
+
+// HasOrderEffect returns a boolean if a field has been set.
+func (o *MetricComparison) HasOrderEffect() bool {
+	if o != nil && o.OrderEffect.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderEffect gets a reference to the given NullableOrderEffect and assigns it to the OrderEffect field.
+func (o *MetricComparison) SetOrderEffect(v OrderEffect) {
+	o.OrderEffect.Set(&v)
+}
+// SetOrderEffectNil sets the value for OrderEffect to be an explicit nil
+func (o *MetricComparison) SetOrderEffectNil() {
+	o.OrderEffect.Set(nil)
+}
+
+// UnsetOrderEffect ensures that no value is present for OrderEffect, not even an explicit nil
+func (o *MetricComparison) UnsetOrderEffect() {
+	o.OrderEffect.Unset()
+}
+
 func (o MetricComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -389,6 +433,9 @@ func (o MetricComparison) ToMap() (map[string]interface{}, error) {
 		toSerialize["difference"] = o.Difference.Get()
 	}
 	toSerialize["missing"] = o.Missing
+	if o.OrderEffect.IsSet() {
+		toSerialize["orderEffect"] = o.OrderEffect.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -447,6 +494,7 @@ func (o *MetricComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "verdict")
 		delete(additionalProperties, "difference")
 		delete(additionalProperties, "missing")
+		delete(additionalProperties, "orderEffect")
 		o.AdditionalProperties = additionalProperties
 	}
 
