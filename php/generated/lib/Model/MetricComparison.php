@@ -468,7 +468,7 @@ class MetricComparison implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets direction
      *
-     * @param string $direction Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`: read `directionSource` and `informational` before showing it.
+     * @param string $direction Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates `directionSource` reads what it read before: read `directionSource` and `informational` before showing it.
      *
      * @return self
      */

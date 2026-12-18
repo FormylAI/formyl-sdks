@@ -62,7 +62,7 @@ public class MetricComparison {
   private Boolean builtIn;
 
   /**
-   * Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name&#39;s guess, else &#x60;higher_is_better&#x60;: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it.
+   * Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates &#x60;directionSource&#x60; reads what it read before: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it.
    */
   public enum DirectionEnum {
     HIGHER_IS_BETTER(String.valueOf("higher_is_better")),
@@ -185,7 +185,7 @@ public class MetricComparison {
   }
 
   /**
-   * Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name&#39;s guess, else &#x60;higher_is_better&#x60;: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it.
+   * Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates &#x60;directionSource&#x60; reads what it read before: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it.
    * @return direction
    */
   @javax.annotation.Nonnull

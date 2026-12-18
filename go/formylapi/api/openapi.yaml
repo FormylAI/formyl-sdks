@@ -13931,7 +13931,8 @@ components:
           type: boolean
         direction:
           description: "Which way is better. For an informational or unset metric\
-            \ (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`:\
+            \ (1.51.0), which gets no verdict, the direction 1.50.0 gave the name,\
+            \ so a client that predates `directionSource` reads what it read before:\
             \ read `directionSource` and `informational` before showing it."
           enum:
           - higher_is_better

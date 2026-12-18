@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **metric** | **String** |  | 
 **built_in** | **bool** | True for `agent_error_rate`, formyl's own (per matched case, the share of its trials whose agent failed), listed first; false for a metric of the outputs. | 
-**direction** | **Direction** | Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`: read `directionSource` and `informational` before showing it. (enum: higher_is_better, lower_is_better) | 
+**direction** | **Direction** | Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates `directionSource` reads what it read before: read `directionSource` and `informational` before showing it. (enum: higher_is_better, lower_is_better) | 
 **direction_source** | Option<**String**> | 1.51.0. Where `direction` comes from: `fixed` (`agent_error_rate`), `declared` (the project's declaration, `setMetric`), `name` (a guess from the name's words) or `unset` (no declaration and no clear guess: no verdict until one is declared). A plain string, not an enum, so it can gain values; always answered by 1.51.0, absent from an older api. | [optional]
 **informational** | Option<**bool**> | 1.51.0. Declared informational: shown with its numbers, never given a verdict. Absent from an older api. | [optional]
 **unit** | Option<**String**> | 1.51.0. The declared unit, for display only (no conversion); null when none. | [optional]

@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Metric** | **string** |  | 
 **BuiltIn** | **bool** | True for &#x60;agent_error_rate&#x60;, formyl&#39;s own (per matched case, the share of its trials whose agent failed), listed first; false for a metric of the outputs. | 
-**Direction** | **string** | Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name&#39;s guess, else &#x60;higher_is_better&#x60;: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it. | 
+**Direction** | **string** | Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates &#x60;directionSource&#x60; reads what it read before: read &#x60;directionSource&#x60; and &#x60;informational&#x60; before showing it. | 
 **PresentIn** | **PresentIn** |  | 
 **Missing** | **long** | Trials of the matched cases completed &#x60;ok&#x60; without the metric, both runs together. | 
 **DirectionSource** | **string** | 1.51.0. Where &#x60;direction&#x60; comes from: &#x60;fixed&#x60; (&#x60;agent_error_rate&#x60;), &#x60;declared&#x60; (the project&#39;s declaration, &#x60;setMetric&#x60;), &#x60;name&#x60; (a guess from the name&#39;s words) or &#x60;unset&#x60; (no declaration and no clear guess: no verdict until one is declared). A plain string, not an enum, so it can gain values; always answered by 1.51.0, absent from an older api. | [optional] 

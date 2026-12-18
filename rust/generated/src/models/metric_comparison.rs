@@ -18,7 +18,7 @@ pub struct MetricComparison {
     /// True for `agent_error_rate`, formyl's own (per matched case, the share of its trials whose agent failed), listed first; false for a metric of the outputs.
     #[serde(rename = "builtIn")]
     pub built_in: bool,
-    /// Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`: read `directionSource` and `informational` before showing it.
+    /// Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates `directionSource` reads what it read before: read `directionSource` and `informational` before showing it.
     #[serde(rename = "direction")]
     pub direction: Direction,
     /// 1.51.0. Where `direction` comes from: `fixed` (`agent_error_rate`), `declared` (the project's declaration, `setMetric`), `name` (a guess from the name's words) or `unset` (no declaration and no clear guess: no verdict until one is declared). A plain string, not an enum, so it can gain values; always answered by 1.51.0, absent from an older api.
@@ -59,7 +59,7 @@ impl MetricComparison {
         }
     }
 }
-/// Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the name's guess, else `higher_is_better`: read `directionSource` and `informational` before showing it.
+/// Which way is better. For an informational or unset metric (1.51.0), which gets no verdict, the direction 1.50.0 gave the name, so a client that predates `directionSource` reads what it read before: read `directionSource` and `informational` before showing it.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum Direction {
     #[serde(rename = "higher_is_better")]
