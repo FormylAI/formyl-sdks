@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **JudgeCost** | Pointer to [**JudgeCost**](JudgeCost.md) |  | [optional] 
 **PromptVersionId** | Pointer to **NullableString** | 1.24.0. The prompt version the run used, or null, as getRun answers it. | [optional] 
 **Environment** | Pointer to [**NullableRunEnvironment**](RunEnvironment.md) | 1.53.0. The environment the run recorded in its metadata under &#x60;formyl.environment&#x60;, normalised (unknown top-level keys dropped, &#x60;formyl&#x60; defaulted to &#x60;{}&#x60;, team keys that break the name rule or are formyl&#39;s own dropped), or null when it has none (made before #508) or the record isn&#39;t a valid version 1. | [optional] 
+**Flags** | Pointer to [**[]RunFlag**](RunFlag.md) | 1.57.0. What the run&#39;s completed outputs&#39; own times say about how it ran, empty when nothing is flagged: &#x60;duration_drift&#x60;, then &#x60;trials_overlapped&#x60;, or &#x60;timing_not_recorded&#x60; alone. Absent when the run&#39;s flags couldn&#39;t be computed in time or the run has more than 150,000 completed outputs, and from an older api. | [optional] 
 
 ## Methods
 
@@ -300,6 +301,31 @@ HasEnvironment returns a boolean if a field has been set.
 `func (o *RunRef) UnsetEnvironment()`
 
 UnsetEnvironment ensures that no value is present for Environment, not even an explicit nil
+### GetFlags
+
+`func (o *RunRef) GetFlags() []RunFlag`
+
+GetFlags returns the Flags field if non-nil, zero value otherwise.
+
+### GetFlagsOk
+
+`func (o *RunRef) GetFlagsOk() (*[]RunFlag, bool)`
+
+GetFlagsOk returns a tuple with the Flags field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFlags
+
+`func (o *RunRef) SetFlags(v []RunFlag)`
+
+SetFlags sets Flags field to given value.
+
+### HasFlags
+
+`func (o *RunRef) HasFlags() bool`
+
+HasFlags returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

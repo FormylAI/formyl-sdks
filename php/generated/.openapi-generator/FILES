@@ -235,6 +235,7 @@ docs/Model/RunDetailAllOfOutputs.md
 docs/Model/RunEnvironment.md
 docs/Model/RunEnvironmentFormylValue.md
 docs/Model/RunEnvironmentTeamValue.md
+docs/Model/RunFlag.md
 docs/Model/RunGit.md
 docs/Model/RunLimit.md
 docs/Model/RunRef.md
@@ -517,6 +518,7 @@ lib/Model/RunDetailAllOfOutputs.php
 lib/Model/RunEnvironment.php
 lib/Model/RunEnvironmentFormylValue.php
 lib/Model/RunEnvironmentTeamValue.php
+lib/Model/RunFlag.php
 lib/Model/RunGit.php
 lib/Model/RunLimit.php
 lib/Model/RunRef.php

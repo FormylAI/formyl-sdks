@@ -236,6 +236,7 @@ docs/models/RunDetailAllOfOutputs.md
 docs/models/RunEnvironment.md
 docs/models/RunEnvironmentFormylValue.md
 docs/models/RunEnvironmentTeamValue.md
+docs/models/RunFlag.md
 docs/models/RunGit.md
 docs/models/RunLimit.md
 docs/models/RunRef.md
@@ -533,6 +534,7 @@ src/Formyl/Model/RunDetailAllOfOutputs.cs
 src/Formyl/Model/RunEnvironment.cs
 src/Formyl/Model/RunEnvironmentFormylValue.cs
 src/Formyl/Model/RunEnvironmentTeamValue.cs
+src/Formyl/Model/RunFlag.cs
 src/Formyl/Model/RunGit.cs
 src/Formyl/Model/RunLimit.cs
 src/Formyl/Model/RunRef.cs

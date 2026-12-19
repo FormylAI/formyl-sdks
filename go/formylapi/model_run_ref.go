@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.56.0
+API version: 1.57.0
 Contact: support@formyl.ai
 */
 
@@ -36,6 +36,8 @@ type RunRef struct {
 	PromptVersionId NullableString `json:"promptVersionId,omitempty"`
 	// 1.53.0. The environment the run recorded in its metadata under `formyl.environment`, normalised (unknown top-level keys dropped, `formyl` defaulted to `{}`, team keys that break the name rule or are formyl's own dropped), or null when it has none (made before #508) or the record isn't a valid version 1.
 	Environment NullableRunEnvironment `json:"environment,omitempty"`
+	// 1.57.0. What the run's completed outputs' own times say about how it ran, empty when nothing is flagged: `duration_drift`, then `trials_overlapped`, or `timing_not_recorded` alone. Absent when the run's flags couldn't be computed in time or the run has more than 150,000 completed outputs, and from an older api.
+	Flags []RunFlag `json:"flags,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -376,6 +378,38 @@ func (o *RunRef) UnsetEnvironment() {
 	o.Environment.Unset()
 }
 
+// GetFlags returns the Flags field value if set, zero value otherwise.
+func (o *RunRef) GetFlags() []RunFlag {
+	if o == nil || IsNil(o.Flags) {
+		var ret []RunFlag
+		return ret
+	}
+	return o.Flags
+}
+
+// GetFlagsOk returns a tuple with the Flags field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RunRef) GetFlagsOk() ([]RunFlag, bool) {
+	if o == nil || IsNil(o.Flags) {
+		return nil, false
+	}
+	return o.Flags, true
+}
+
+// HasFlags returns a boolean if a field has been set.
+func (o *RunRef) HasFlags() bool {
+	if o != nil && !IsNil(o.Flags) {
+		return true
+	}
+
+	return false
+}
+
+// SetFlags gets a reference to the given []RunFlag and assigns it to the Flags field.
+func (o *RunRef) SetFlags(v []RunFlag) {
+	o.Flags = v
+}
+
 func (o RunRef) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -402,6 +436,9 @@ func (o RunRef) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Environment.IsSet() {
 		toSerialize["environment"] = o.Environment.Get()
+	}
+	if !IsNil(o.Flags) {
+		toSerialize["flags"] = o.Flags
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -464,6 +501,7 @@ func (o *RunRef) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "judgeCost")
 		delete(additionalProperties, "promptVersionId")
 		delete(additionalProperties, "environment")
+		delete(additionalProperties, "flags")
 		o.AdditionalProperties = additionalProperties
 	}
 

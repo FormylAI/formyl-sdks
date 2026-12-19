@@ -236,6 +236,7 @@ docs/RunDetailAllOfOutputs.md
 docs/RunEnvironment.md
 docs/RunEnvironmentFormylValue.md
 docs/RunEnvironmentTeamValue.md
+docs/RunFlag.md
 docs/RunGit.md
 docs/RunLimit.md
 docs/RunRef.md
@@ -528,6 +529,7 @@ src/main/java/ai/formyl/model/RunDetailAllOfOutputs.java
 src/main/java/ai/formyl/model/RunEnvironment.java
 src/main/java/ai/formyl/model/RunEnvironmentFormylValue.java
 src/main/java/ai/formyl/model/RunEnvironmentTeamValue.java
+src/main/java/ai/formyl/model/RunFlag.java
 src/main/java/ai/formyl/model/RunGit.java
 src/main/java/ai/formyl/model/RunLimit.java
 src/main/java/ai/formyl/model/RunRef.java
