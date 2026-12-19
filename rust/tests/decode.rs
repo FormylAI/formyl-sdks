@@ -1,8 +1,8 @@
 //! The generated models read the API's answers as they are and as they will be: nulls in both of the 3.0 input's
 //! nullable forms, integers past 32 bits, and fields and enum values added by later minor versions of the API.
 use formyl::models::{
-    CaseSideTrialsInnerScoresInner, Me, ModelPrice, ModelTotals, PromptVersion, Rates, Run, RunSource, RunStatus,
-    Score, ScoreValue,
+    CaseSideTrialsInnerScoresInner, GetComparison422Response, Me, ModelPrice, ModelTotals, PromptVersion, Rates, Run,
+    RunSource, RunStatus, Score, ScoreValue,
 };
 
 const SCORE: &str = r#"{"id":"01a24468-bca6-7d6e-9c1f-3a5b7c9d0e1f","outputId":"01a24468-bca6-7d6e-9c1f-3a5b7c9d0e20",
@@ -95,4 +95,24 @@ fn answers_from_a_later_minor_version_decode() {
     let rates: Rates = serde_json::from_str(r#"{"inputPerMTok":3,"outputPerMTok":15,"audioInputPerMTok":40}"#)
         .expect("Rates with a new kind of rate");
     assert_eq!((rates.input_per_m_tok, rates.output_per_m_tok), (3.0, 15.0));
+}
+
+/// getComparison's 422 is a ComparisonRefused or a GroupRefusal (1.56.0), which the Rust client reads as one struct of
+/// both shapes' fields: each body keeps its code as sent, and its own fields.
+#[test]
+fn each_get_comparison_422_refusal_keeps_its_code_and_fields() {
+    let differ: GetComparison422Response = serde_json::from_str(
+        r#"{"error":"dataset_versions_differ","candidates":["019e0000-0000-7000-8000-000000000001"]}"#,
+    )
+    .expect("dataset_versions_differ");
+    assert_eq!(differ.error, "dataset_versions_differ");
+    assert_eq!(differ.candidates.map(|c| c.len()), Some(1));
+
+    let unknown: GetComparison422Response =
+        serde_json::from_str(r#"{"error":"unknown_group_key","groupBy":"lang"}"#).expect("unknown_group_key");
+    assert_eq!((unknown.error.as_str(), unknown.group_by.as_deref()), ("unknown_group_key", Some("lang")));
+
+    let many: GetComparison422Response =
+        serde_json::from_str(r#"{"error":"too_many_groups","limit":8}"#).expect("too_many_groups");
+    assert_eq!((many.error.as_str(), many.limit, many.group_by), ("too_many_groups", Some(8), None));
 }

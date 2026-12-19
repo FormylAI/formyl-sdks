@@ -17,7 +17,7 @@ pub struct Comparison {
     pub dataset: models::ComparisonDataset,
     #[serde(rename = "baseline")]
     pub baseline: models::RunRef,
-    /// 1.56.0, advisory: the metadata keys found in the first 2,000 cases of the baseline's dataset version; null when they couldn't be read in time. A version's cases don't change, so the list is the same each time it is read. The keys (by case key) hold a string, a number or a boolean in some of those cases, at most 20, in code-unit order. A null never fails the comparison. `groupBy` works on any key. Absent from an older api.
+    /// 1.56.0, advisory: the metadata keys found in the first 2,000 cases (by case key) of the baseline's dataset version; null when they couldn't be read in time. A version's cases don't change, so the list is the same each time it is read. The keys hold a string, a number or a boolean in some of those cases, at most 20, in code-unit order. A null never fails the comparison. `groupBy` works on any key. Absent from an older api.
     #[serde(rename = "groupable", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub groupable: Option<Option<Vec<String>>>,
     #[serde(rename = "candidates")]

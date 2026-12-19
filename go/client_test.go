@@ -394,3 +394,34 @@ func TestAnswersFromALaterMinorVersionDecode(t *testing.T) {
 		t.Fatalf("a RunStatus it lists: %q, %v", status, err)
 	}
 }
+
+// getComparison's 422 is a ComparisonRefused or a GroupRefusal (1.56.0): each body decodes as its own shape, with its
+// code and its fields, never as the other.
+func TestEachGetComparison422RefusalDecodesAsItsShape(t *testing.T) {
+	var r formylapi.GetComparison422Response
+	body := `{"error":"dataset_versions_differ","candidates":["019e0000-0000-7000-8000-000000000001"]}`
+	if err := json.Unmarshal([]byte(body), &r); err != nil {
+		t.Fatalf("dataset_versions_differ: %v", err)
+	}
+	if c := r.ComparisonRefused; c == nil || r.GroupRefusal != nil || c.Error != "dataset_versions_differ" ||
+		len(c.Candidates) != 1 {
+		t.Fatalf("dataset_versions_differ: want a ComparisonRefused with its candidate, got %+v", r)
+	}
+
+	r = formylapi.GetComparison422Response{}
+	if err := json.Unmarshal([]byte(`{"error":"unknown_group_key","groupBy":"lang"}`), &r); err != nil {
+		t.Fatalf("unknown_group_key: %v", err)
+	}
+	if g := r.GroupRefusal; g == nil || r.ComparisonRefused != nil || g.Error != "unknown_group_key" ||
+		g.GetGroupBy() != "lang" {
+		t.Fatalf("unknown_group_key: want a GroupRefusal with its groupBy, got %+v", r)
+	}
+
+	r = formylapi.GetComparison422Response{}
+	if err := json.Unmarshal([]byte(`{"error":"too_many_groups","limit":8}`), &r); err != nil {
+		t.Fatalf("too_many_groups: %v", err)
+	}
+	if g := r.GroupRefusal; g == nil || r.ComparisonRefused != nil || g.Error != "too_many_groups" || g.GetLimit() != 8 {
+		t.Fatalf("too_many_groups: want a GroupRefusal with its limit, got %+v", r)
+	}
+}
