@@ -34,6 +34,9 @@ docs/CaseConflict.md
 docs/CaseSide.md
 docs/CaseSideTrialsInner.md
 docs/CaseSideTrialsInnerScoresInner.md
+docs/ComparableRun.md
+docs/ComparableRuns.md
+docs/ComparableRunsRun.md
 docs/Comparison.md
 docs/ComparisonDataset.md
 docs/ComparisonEstimate.md
@@ -209,6 +212,8 @@ docs/ProviderKeyCheck.md
 docs/ProviderKeyRefused.md
 docs/ProviderName.md
 docs/Rates.md
+docs/RefusedRun.md
+docs/RefusedRunDataset.md
 docs/ReportBuiltinPrice201Response.md
 docs/ReportBuiltinPriceRequest.md
 docs/Repricing.md
@@ -318,6 +323,9 @@ src/models/case_conflict.rs
 src/models/case_side.rs
 src/models/case_side_trials_inner.rs
 src/models/case_side_trials_inner_scores_inner.rs
+src/models/comparable_run.rs
+src/models/comparable_runs.rs
+src/models/comparable_runs_run.rs
 src/models/comparison.rs
 src/models/comparison_dataset.rs
 src/models/comparison_estimate.rs
@@ -493,6 +501,8 @@ src/models/provider_key_check.rs
 src/models/provider_key_refused.rs
 src/models/provider_name.rs
 src/models/rates.rs
+src/models/refused_run.rs
+src/models/refused_run_dataset.rs
 src/models/report_builtin_price_201_response.rs
 src/models/report_builtin_price_request.rs
 src/models/repricing.rs

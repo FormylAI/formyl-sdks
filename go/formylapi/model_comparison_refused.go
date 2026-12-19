@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.57.0
+API version: 1.58.0
 Contact: support@formyl.ai
 */
 
@@ -25,6 +25,8 @@ type ComparisonRefused struct {
 	Error string `json:"error"`
 	// For `dataset_versions_differ`, the candidates whose version is not the baseline's.
 	Candidates []string `json:"candidates,omitempty"`
+	// 1.58.0. For `dataset_versions_differ`, the baseline first, then each candidate whose version is not the baseline's, each with its dataset, version, case count and `reasons`.
+	Runs []RefusedRun `json:"runs,omitempty"`
 	// The limit, for the limits.
 	Limit *int64 `json:"limit,omitempty"`
 	// For `comparison_too_large` and `too_many_metrics`, what was asked; for `case_verdicts`, the count when the limit was passed, so at least that many.
@@ -147,6 +149,38 @@ func (o *ComparisonRefused) HasCandidates() bool {
 // SetCandidates gets a reference to the given []string and assigns it to the Candidates field.
 func (o *ComparisonRefused) SetCandidates(v []string) {
 	o.Candidates = v
+}
+
+// GetRuns returns the Runs field value if set, zero value otherwise.
+func (o *ComparisonRefused) GetRuns() []RefusedRun {
+	if o == nil || IsNil(o.Runs) {
+		var ret []RefusedRun
+		return ret
+	}
+	return o.Runs
+}
+
+// GetRunsOk returns a tuple with the Runs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonRefused) GetRunsOk() ([]RefusedRun, bool) {
+	if o == nil || IsNil(o.Runs) {
+		return nil, false
+	}
+	return o.Runs, true
+}
+
+// HasRuns returns a boolean if a field has been set.
+func (o *ComparisonRefused) HasRuns() bool {
+	if o != nil && !IsNil(o.Runs) {
+		return true
+	}
+
+	return false
+}
+
+// SetRuns gets a reference to the given []RefusedRun and assigns it to the Runs field.
+func (o *ComparisonRefused) SetRuns(v []RefusedRun) {
+	o.Runs = v
 }
 
 // GetLimit returns the Limit field value if set, zero value otherwise.
@@ -323,6 +357,9 @@ func (o ComparisonRefused) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Candidates) {
 		toSerialize["candidates"] = o.Candidates
 	}
+	if !IsNil(o.Runs) {
+		toSerialize["runs"] = o.Runs
+	}
 	if !IsNil(o.Limit) {
 		toSerialize["limit"] = o.Limit
 	}
@@ -397,6 +434,7 @@ func (o *ComparisonRefused) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "candidates")
+		delete(additionalProperties, "runs")
 		delete(additionalProperties, "limit")
 		delete(additionalProperties, "size")
 		delete(additionalProperties, "unit")

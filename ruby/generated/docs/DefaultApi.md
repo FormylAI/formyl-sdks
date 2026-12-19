@@ -61,6 +61,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**list_comparable_runs**](DefaultApi.md#list_comparable_runs) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**list_compute_machines**](DefaultApi.md#list_compute_machines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
 | [**list_compute_periods**](DefaultApi.md#list_compute_periods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**list_conversations**](DefaultApi.md#list_conversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -3191,6 +3192,65 @@ end
 ### Return type
 
 [**ListCases200Response**](ListCases200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_comparable_runs
+
+> <ComparableRuns> list_comparable_runs(run_id, opts)
+
+The runs of the run's dataset, and whether each can be compared with it
+
+1.58.0. Needs the `read` scope. The runs of the run's dataset, every version, newest first, not the run itself and not a deleted one. Each answers its `caseCount`, whether it is `comparable` with this run (the same dataset version, and not failed) and `reasons` when it isn't, one of `other_version`, `other_dataset`, `other_project` or `failed`. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don't know as it is. `comparable=true` or `false` lists only those that are or aren't.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+opts = {} # Optional, by name: comparable, branch, status, limit, cursor (see Parameters).
+
+begin
+  # The runs of the run's dataset, and whether each can be compared with it
+  result = client.list_comparable_runs(run_id, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_comparable_runs: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_comparable_runs_with_http_info variant
+
+`client.list_comparable_runs_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<ComparableRuns>, Integer, Hash)> list_comparable_runs_with_http_info(run_id, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run_id** | **String** |  |  |
+| **comparable** | **Boolean** | &#x60;true&#x60; for the runs that can be compared, &#x60;false&#x60; for those that can&#39;t. Both when left out. | [optional] |
+| **branch** | **String** | Only the runs of this git branch. | [optional] |
+| **status** | [**RunStatus**](.md) |  | [optional] |
+| **limit** | **Integer** |  | [optional][default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**ComparableRuns**](ComparableRuns.md)
 
 ### Authorization
 

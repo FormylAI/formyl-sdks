@@ -61,6 +61,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**ListAcceptances**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**ListApiKeys**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**ListCases**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**ListComparableRuns**](DefaultApi.md#listcomparableruns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**ListComputeMachines**](DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
 | [**ListComputePeriods**](DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**ListConversations**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -4029,6 +4030,79 @@ public static class ListCasesExample
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listcomparableruns"></a>
+# **ListComparableRuns**
+> Task&lt;IListComparableRunsApiResponse&gt; ListComparableRunsAsync(Guid runId, Option<bool> comparable = default, Option<string> branch = default, Option<RunStatus> status = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The runs of the run's dataset, and whether each can be compared with it
+
+1.58.0. Needs the `read` scope. The runs of the run's dataset, every version, newest first, not the run itself and not a deleted one. Each answers its `caseCount`, whether it is `comparable` with this run (the same dataset version, and not failed) and `reasons` when it isn't, one of `other_version`, `other_dataset`, `other_project` or `failed`. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don't know as it is. `comparable=true` or `false` lists only those that are or aren't.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListComparableRunsExample
+{
+    public static async Task RunAsync(Guid runId, Option<bool> comparable = default, Option<string> branch = default, Option<RunStatus> status = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListComparableRunsApiResponse response = await formyl.ListComparableRunsAsync(runId, comparable, branch, status, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **runId** | **Guid** |  |  |
+| **comparable** | **bool** | &#x60;true&#x60; for the runs that can be compared, &#x60;false&#x60; for those that can&#39;t. Both when left out. | [optional]  |
+| **branch** | **string** | Only the runs of this git branch. | [optional]  |
+| **status** | **RunStatus** |  | [optional]  |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**ComparableRuns**](../models/ComparableRuns.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s dataset&#39;s runs. |  -  |
 | **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |

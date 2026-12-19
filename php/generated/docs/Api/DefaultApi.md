@@ -64,6 +64,7 @@
 | [**listAcceptances()**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys()**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases()**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**listComparableRuns()**](DefaultApi.md#listcomparableruns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**listComputeMachines()**](DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
 | [**listComputePeriods()**](DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**listConversations()**](DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
@@ -3077,6 +3078,63 @@ try {
 ### Return type
 
 [**\Formyl\Model\ListCases200Response**](../Model/ListCases200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `listComparableRuns()`
+
+> `listComparableRuns($run_id, $comparable, $branch, $status, $limit, $cursor): \Formyl\Model\ComparableRuns`
+
+The runs of the run's dataset, and whether each can be compared with it
+
+1.58.0. Needs the `read` scope. The runs of the run's dataset, every version, newest first, not the run itself and not a deleted one. Each answers its `caseCount`, whether it is `comparable` with this run (the same dataset version, and not failed) and `reasons` when it isn't, one of `other_version`, `other_dataset`, `other_project` or `failed`. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don't know as it is. `comparable=true` or `false` lists only those that are or aren't.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$run_id = 'run_id_example'; // string
+// Optional, by name: comparable, branch, status, limit, cursor (see Parameters).
+
+try {
+    $result = $client->listComparableRuns($run_id);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'listComparableRuns: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->listComparableRunsWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->listComparableRunsAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **run_id** | **string**|  | |
+| **comparable** | **bool**| &#x60;true&#x60; for the runs that can be compared, &#x60;false&#x60; for those that can&#39;t. Both when left out. | [optional] |
+| **branch** | **string**| Only the runs of this git branch. | [optional] |
+| **status** | [**\Formyl\Model\RunStatus**](../Model/RunStatus.md)|  | [optional] |
+| **limit** | **int**|  | [optional] [default to 50] |
+| **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\ComparableRuns**](../Model/ComparableRuns.md)
 
 ### Authorization
 

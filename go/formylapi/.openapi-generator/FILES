@@ -40,6 +40,9 @@ docs/CaseInput.md
 docs/CaseSide.md
 docs/CaseSideTrialsInner.md
 docs/CaseSideTrialsInnerScoresInner.md
+docs/ComparableRun.md
+docs/ComparableRuns.md
+docs/ComparableRunsRun.md
 docs/Comparison.md
 docs/ComparisonDataset.md
 docs/ComparisonEstimate.md
@@ -212,6 +215,8 @@ docs/ProviderKeyInput.md
 docs/ProviderKeyRefused.md
 docs/ProviderName.md
 docs/Rates.md
+docs/RefusedRun.md
+docs/RefusedRunDataset.md
 docs/ReportBuiltinPrice201Response.md
 docs/ReportBuiltinPriceRequest.md
 docs/Repricing.md
@@ -321,6 +326,9 @@ model_case_input.go
 model_case_side.go
 model_case_side_trials_inner.go
 model_case_side_trials_inner_scores_inner.go
+model_comparable_run.go
+model_comparable_runs.go
+model_comparable_runs_run.go
 model_comparison.go
 model_comparison_dataset.go
 model_comparison_estimate.go
@@ -492,6 +500,8 @@ model_provider_key_input.go
 model_provider_key_refused.go
 model_provider_name.go
 model_rates.go
+model_refused_run.go
+model_refused_run_dataset.go
 model_report_builtin_price_201_response.go
 model_report_builtin_price_request.go
 model_repricing.go

@@ -61,6 +61,7 @@ Method | HTTP request | Description
 [**ListAcceptances**](DefaultAPI.md#ListAcceptances) | **Get** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 [**ListApiKeys**](DefaultAPI.md#ListApiKeys) | **Get** /v1/api-keys | The workspace&#39;s API keys, never their secrets
 [**ListCases**](DefaultAPI.md#ListCases) | **Get** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
+[**ListComparableRuns**](DefaultAPI.md#ListComparableRuns) | **Get** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it
 [**ListComputeMachines**](DefaultAPI.md#ListComputeMachines) | **Get** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods
 [**ListComputePeriods**](DefaultAPI.md#ListComputePeriods) | **Get** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 [**ListConversations**](DefaultAPI.md#ListConversations) | **Get** /v1/conversations | The project&#39;s conversations in the window, latest activity first
@@ -4099,6 +4100,86 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ListCases200Response**](ListCases200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListComparableRuns
+
+> ComparableRuns ListComparableRuns(ctx, runId).Comparable(comparable).Branch(branch).Status(status).Limit(limit).Cursor(cursor).Execute()
+
+The runs of the run's dataset, and whether each can be compared with it
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	comparable := true // bool | `true` for the runs that can be compared, `false` for those that can't. Both when left out. (optional)
+	branch := "branch_example" // string | Only the runs of this git branch. (optional)
+	status := openapiclient.RunStatus("running") // RunStatus |  (optional)
+	limit := int64(789) // int64 |  (optional) (default to 50)
+	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListComparableRuns(context.Background(), runId).Comparable(comparable).Branch(branch).Status(status).Limit(limit).Cursor(cursor).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListComparableRuns``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListComparableRuns`: ComparableRuns
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListComparableRuns`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListComparableRunsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **comparable** | **bool** | &#x60;true&#x60; for the runs that can be compared, &#x60;false&#x60; for those that can&#39;t. Both when left out. | 
+ **branch** | **string** | Only the runs of this git branch. | 
+ **status** | [**RunStatus**](RunStatus.md) |  | 
+ **limit** | **int64** |  | [default to 50]
+ **cursor** | **string** | The previous page&#39;s nextCursor. | 
+
+### Return type
+
+[**ComparableRuns**](ComparableRuns.md)
 
 ### Authorization
 

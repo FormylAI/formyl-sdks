@@ -61,6 +61,7 @@ Method | HTTP request | Description
 [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run's acceptances, newest first
 [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace's API keys, never their secrets
 [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version's cases, by key
+[**list_comparable_runs**](DefaultApi.md#list_comparable_runs) | **GET** /v1/runs/{runId}/comparable | The runs of the run's dataset, and whether each can be compared with it
 [**list_compute_machines**](DefaultApi.md#list_compute_machines) | **GET** /v1/compute/machines | The workspace's machines rented by the hour, each with its models and latest periods
 [**list_compute_periods**](DefaultApi.md#list_compute_periods) | **GET** /v1/compute/machines/{machineId}/periods | A machine's running periods, newest first
 [**list_conversations**](DefaultApi.md#list_conversations) | **GET** /v1/conversations | The project's conversations in the window, latest activity first
@@ -1847,6 +1848,41 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**models::ListCases200Response**](listCases_200_response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## list_comparable_runs
+
+> models::ComparableRuns list_comparable_runs(run_id, comparable, branch, status, limit, cursor)
+The runs of the run's dataset, and whether each can be compared with it
+
+1.58.0. Needs the `read` scope. The runs of the run's dataset, every version, newest first, not the run itself and not a deleted one. Each answers its `caseCount`, whether it is `comparable` with this run (the same dataset version, and not failed) and `reasons` when it isn't, one of `other_version`, `other_dataset`, `other_project` or `failed`. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don't know as it is. `comparable=true` or `false` lists only those that are or aren't.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**run_id** | **uuid::Uuid** |  | [required] |
+**comparable** | Option<**bool**> | `true` for the runs that can be compared, `false` for those that can't. Both when left out. |  |
+**branch** | Option<**String**> | Only the runs of this git branch. |  |
+**status** | Option<[**RunStatus**](RunStatus.md)> |  |  |
+**limit** | Option<**i64**> |  |  |[default to 50]
+**cursor** | Option<**String**> | The previous page's nextCursor. |  |
+
+### Return type
+
+[**models::ComparableRuns**](ComparableRuns.md)
 
 ### Authorization
 

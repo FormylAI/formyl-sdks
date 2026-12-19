@@ -34,6 +34,9 @@ docs/Model/CaseConflict.md
 docs/Model/CaseSide.md
 docs/Model/CaseSideTrialsInner.md
 docs/Model/CaseSideTrialsInnerScoresInner.md
+docs/Model/ComparableRun.md
+docs/Model/ComparableRuns.md
+docs/Model/ComparableRunsRun.md
 docs/Model/Comparison.md
 docs/Model/ComparisonDataset.md
 docs/Model/ComparisonEstimate.md
@@ -209,6 +212,8 @@ docs/Model/ProviderKeyCheck.md
 docs/Model/ProviderKeyRefused.md
 docs/Model/ProviderName.md
 docs/Model/Rates.md
+docs/Model/RefusedRun.md
+docs/Model/RefusedRunDataset.md
 docs/Model/ReportBuiltinPrice201Response.md
 docs/Model/ReportBuiltinPriceRequest.md
 docs/Model/Repricing.md
@@ -316,6 +321,9 @@ lib/Model/CaseConflict.php
 lib/Model/CaseSide.php
 lib/Model/CaseSideTrialsInner.php
 lib/Model/CaseSideTrialsInnerScoresInner.php
+lib/Model/ComparableRun.php
+lib/Model/ComparableRuns.php
+lib/Model/ComparableRunsRun.php
 lib/Model/Comparison.php
 lib/Model/ComparisonDataset.php
 lib/Model/ComparisonEstimate.php
@@ -492,6 +500,8 @@ lib/Model/ProviderKeyCheck.php
 lib/Model/ProviderKeyRefused.php
 lib/Model/ProviderName.php
 lib/Model/Rates.php
+lib/Model/RefusedRun.php
+lib/Model/RefusedRunDataset.php
 lib/Model/ReportBuiltinPrice201Response.php
 lib/Model/ReportBuiltinPriceRequest.php
 lib/Model/Repricing.php

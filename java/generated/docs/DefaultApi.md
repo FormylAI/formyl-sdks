@@ -118,6 +118,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**listApiKeysWithHttpInfo**](DefaultApi.md#listApiKeysWithHttpInfo) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listCases**](DefaultApi.md#listCases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**listCasesWithHttpInfo**](DefaultApi.md#listCasesWithHttpInfo) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
+| [**listComparableRuns**](DefaultApi.md#listComparableRuns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
+| [**listComparableRunsWithHttpInfo**](DefaultApi.md#listComparableRunsWithHttpInfo) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**listComputeMachines**](DefaultApi.md#listComputeMachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
 | [**listComputeMachinesWithHttpInfo**](DefaultApi.md#listComputeMachinesWithHttpInfo) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
 | [**listComputePeriods**](DefaultApi.md#listComputePeriods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
@@ -8560,6 +8562,165 @@ ApiResponse<[**ListCases200Response**](ListCases200Response.md)>
 | **datasetId** | **UUID** |  | |
 | **version** | **Long** | The version&#39;s number. | |
 | **limit** | **Long** |  | [optional] [default to 100] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+
+
+## listComparableRuns
+
+> ComparableRuns listComparableRuns(listComparableRunsRequest)
+
+The runs of the run&#39;s dataset, and whether each can be compared with it
+
+1.58.0. Needs the &#x60;read&#x60; scope. The runs of the run&#39;s dataset, every version, newest first, not the run itself and not a deleted one. Each answers its &#x60;caseCount&#x60;, whether it is &#x60;comparable&#x60; with this run (the same dataset version, and not failed) and &#x60;reasons&#x60; when it isn&#39;t, one of &#x60;other_version&#x60;, &#x60;other_dataset&#x60;, &#x60;other_project&#x60; or &#x60;failed&#x60;. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don&#39;t know as it is. &#x60;comparable&#x3D;true&#x60; or &#x60;false&#x60; lists only those that are or aren&#39;t.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Boolean comparable = true; // Boolean | `true` for the runs that can be compared, `false` for those that can't. Both when left out.
+        String branch = "branch_example"; // String | Only the runs of this git branch.
+        RunStatus status = RunStatus.fromValue("running"); // RunStatus | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ComparableRuns result = formyl.listComparableRuns(runId, comparable, branch, status, limit, cursor);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listComparableRuns");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listComparableRunsRequest | [**APIlistComparableRunsRequest**](DefaultApi.md#APIlistComparableRunsRequest)|-|-|
+
+### Return type
+
+[**ComparableRuns**](ComparableRuns.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s dataset&#39;s runs. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+## listComparableRunsWithHttpInfo
+
+> ApiResponse<ComparableRuns> listComparableRunsWithHttpInfo(listComparableRunsRequest)
+
+The runs of the run&#39;s dataset, and whether each can be compared with it
+
+1.58.0. Needs the &#x60;read&#x60; scope. The runs of the run&#39;s dataset, every version, newest first, not the run itself and not a deleted one. Each answers its &#x60;caseCount&#x60;, whether it is &#x60;comparable&#x60; with this run (the same dataset version, and not failed) and &#x60;reasons&#x60; when it isn&#39;t, one of &#x60;other_version&#x60;, &#x60;other_dataset&#x60;, &#x60;other_project&#x60; or &#x60;failed&#x60;. A run that is still running or has no completed output is listed as comparable. A reason is a plain string, not an enum: show one you don&#39;t know as it is. &#x60;comparable&#x3D;true&#x60; or &#x60;false&#x60; lists only those that are or aren&#39;t.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Boolean comparable = true; // Boolean | `true` for the runs that can be compared, `false` for those that can't. Both when left out.
+        String branch = "branch_example"; // String | Only the runs of this git branch.
+        RunStatus status = RunStatus.fromValue("running"); // RunStatus | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ApiResponse<ComparableRuns> response = formyl.listComparableRunsWithHttpInfo(runId, comparable, branch, status, limit, cursor);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listComparableRuns");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listComparableRunsRequest | [**APIlistComparableRunsRequest**](DefaultApi.md#APIlistComparableRunsRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**ComparableRuns**](ComparableRuns.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s dataset&#39;s runs. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+
+<a id="APIlistComparableRunsRequest"></a>
+## APIlistComparableRunsRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **comparable** | **Boolean** | &#x60;true&#x60; for the runs that can be compared, &#x60;false&#x60; for those that can&#39;t. Both when left out. | [optional] |
+| **branch** | **String** | Only the runs of this git branch. | [optional] |
+| **status** | [**RunStatus**](.md) |  | [optional] [enum: running, finished, failed] |
+| **limit** | **Long** |  | [optional] [default to 50] |
 | **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
 
 

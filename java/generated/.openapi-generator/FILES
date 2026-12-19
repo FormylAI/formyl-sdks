@@ -33,6 +33,9 @@ docs/CaseConflict.md
 docs/CaseSide.md
 docs/CaseSideTrialsInner.md
 docs/CaseSideTrialsInnerScoresInner.md
+docs/ComparableRun.md
+docs/ComparableRuns.md
+docs/ComparableRunsRun.md
 docs/Comparison.md
 docs/ComparisonDataset.md
 docs/ComparisonEstimate.md
@@ -209,6 +212,8 @@ docs/ProviderKeyCheck.md
 docs/ProviderKeyRefused.md
 docs/ProviderName.md
 docs/Rates.md
+docs/RefusedRun.md
+docs/RefusedRunDataset.md
 docs/ReportBuiltinPrice201Response.md
 docs/ReportBuiltinPriceRequest.md
 docs/Repricing.md
@@ -327,6 +332,9 @@ src/main/java/ai/formyl/model/CaseConflict.java
 src/main/java/ai/formyl/model/CaseSide.java
 src/main/java/ai/formyl/model/CaseSideTrialsInner.java
 src/main/java/ai/formyl/model/CaseSideTrialsInnerScoresInner.java
+src/main/java/ai/formyl/model/ComparableRun.java
+src/main/java/ai/formyl/model/ComparableRuns.java
+src/main/java/ai/formyl/model/ComparableRunsRun.java
 src/main/java/ai/formyl/model/Comparison.java
 src/main/java/ai/formyl/model/ComparisonDataset.java
 src/main/java/ai/formyl/model/ComparisonEstimate.java
@@ -502,6 +510,8 @@ src/main/java/ai/formyl/model/ProviderKeyCheck.java
 src/main/java/ai/formyl/model/ProviderKeyRefused.java
 src/main/java/ai/formyl/model/ProviderName.java
 src/main/java/ai/formyl/model/Rates.java
+src/main/java/ai/formyl/model/RefusedRun.java
+src/main/java/ai/formyl/model/RefusedRunDataset.java
 src/main/java/ai/formyl/model/ReportBuiltinPrice201Response.java
 src/main/java/ai/formyl/model/ReportBuiltinPriceRequest.java
 src/main/java/ai/formyl/model/Repricing.java

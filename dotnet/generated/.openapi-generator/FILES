@@ -35,6 +35,9 @@ docs/models/CaseConflict.md
 docs/models/CaseSide.md
 docs/models/CaseSideTrialsInner.md
 docs/models/CaseSideTrialsInnerScoresInner.md
+docs/models/ComparableRun.md
+docs/models/ComparableRuns.md
+docs/models/ComparableRunsRun.md
 docs/models/Comparison.md
 docs/models/ComparisonDataset.md
 docs/models/ComparisonEstimate.md
@@ -209,6 +212,8 @@ docs/models/ProviderKeyCheck.md
 docs/models/ProviderKeyRefused.md
 docs/models/ProviderName.md
 docs/models/Rates.md
+docs/models/RefusedRun.md
+docs/models/RefusedRunDataset.md
 docs/models/ReportBuiltinPrice201Response.md
 docs/models/ReportBuiltinPriceRequest.md
 docs/models/Repricing.md
@@ -333,6 +338,9 @@ src/Formyl/Model/CaseConflict.cs
 src/Formyl/Model/CaseSide.cs
 src/Formyl/Model/CaseSideTrialsInner.cs
 src/Formyl/Model/CaseSideTrialsInnerScoresInner.cs
+src/Formyl/Model/ComparableRun.cs
+src/Formyl/Model/ComparableRuns.cs
+src/Formyl/Model/ComparableRunsRun.cs
 src/Formyl/Model/Comparison.cs
 src/Formyl/Model/ComparisonDataset.cs
 src/Formyl/Model/ComparisonEstimate.cs
@@ -507,6 +515,8 @@ src/Formyl/Model/ProviderKeyCheck.cs
 src/Formyl/Model/ProviderKeyRefused.cs
 src/Formyl/Model/ProviderName.cs
 src/Formyl/Model/Rates.cs
+src/Formyl/Model/RefusedRun.cs
+src/Formyl/Model/RefusedRunDataset.cs
 src/Formyl/Model/ReportBuiltinPrice201Response.cs
 src/Formyl/Model/ReportBuiltinPriceRequest.cs
 src/Formyl/Model/Repricing.cs

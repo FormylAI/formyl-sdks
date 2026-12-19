@@ -42,6 +42,9 @@ docs/CaseSide.md
 docs/CaseSideTrialsInner.md
 docs/CaseSideTrialsInnerScoresInner.md
 docs/CaseSource.md
+docs/ComparableRun.md
+docs/ComparableRuns.md
+docs/ComparableRunsRun.md
 docs/Comparison.md
 docs/ComparisonDataset.md
 docs/ComparisonEstimate.md
@@ -254,6 +257,8 @@ docs/ProviderKeyRefusedError.md
 docs/ProviderKeyRefusedReason.md
 docs/ProviderName.md
 docs/Rates.md
+docs/RefusedRun.md
+docs/RefusedRunDataset.md
 docs/ReportBuiltinPrice201Response.md
 docs/ReportBuiltinPriceRequest.md
 docs/Repricing.md
@@ -394,6 +399,9 @@ lib/formyl/models/case_side.rb
 lib/formyl/models/case_side_trials_inner.rb
 lib/formyl/models/case_side_trials_inner_scores_inner.rb
 lib/formyl/models/case_source.rb
+lib/formyl/models/comparable_run.rb
+lib/formyl/models/comparable_runs.rb
+lib/formyl/models/comparable_runs_run.rb
 lib/formyl/models/comparison.rb
 lib/formyl/models/comparison_dataset.rb
 lib/formyl/models/comparison_estimate.rb
@@ -605,6 +613,8 @@ lib/formyl/models/provider_key_refused_error.rb
 lib/formyl/models/provider_key_refused_reason.rb
 lib/formyl/models/provider_name.rb
 lib/formyl/models/rates.rb
+lib/formyl/models/refused_run.rb
+lib/formyl/models/refused_run_dataset.rb
 lib/formyl/models/report_builtin_price201_response.rb
 lib/formyl/models/report_builtin_price_request.rb
 lib/formyl/models/repricing.rb

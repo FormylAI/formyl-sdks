@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.57.0
+  version: 1.58.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -3333,6 +3333,129 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: No such thing in this workspace.
       summary: "One run, with how many outputs it has"
+  /v1/runs/{runId}/comparable:
+    get:
+      description: "1.58.0. Needs the `read` scope. The runs of the run's dataset,\
+        \ every version, newest first, not the run itself and not a deleted one. Each\
+        \ answers its `caseCount`, whether it is `comparable` with this run (the same\
+        \ dataset version, and not failed) and `reasons` when it isn't, one of `other_version`,\
+        \ `other_dataset`, `other_project` or `failed`. A run that is still running\
+        \ or has no completed output is listed as comparable. A reason is a plain\
+        \ string, not an enum: show one you don't know as it is. `comparable=true`\
+        \ or `false` lists only those that are or aren't."
+      operationId: listComparableRuns
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "`true` for the runs that can be compared, `false` for those\
+          \ that can't. Both when left out."
+        explode: true
+        in: query
+        name: comparable
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: Only the runs of this git branch.
+        explode: true
+        in: query
+        name: branch
+        required: false
+        schema:
+          maxLength: 255
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/RunStatus"
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          format: int64
+          maximum: 200
+          minimum: 1
+          type: integer
+        style: form
+      - description: The previous page's nextCursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparableRuns"
+          description: A page of the run's dataset's runs.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: "The runs of the run's dataset, and whether each can be compared with\
+        \ it"
   /v1/runs/{runId}/finish:
     post:
       description: Needs the `write` scope. Sets the run's status and `finishedAt`.
@@ -15122,12 +15245,226 @@ components:
       - score
       - trials
       type: object
+    ComparableRuns:
+      description: "1.58.0. The runs of a run's dataset, and whether each can be compared\
+        \ with it (`listComparableRuns`)."
+      example:
+        run:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+        runs:
+        - run:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            projectId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            dataset:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              version: 1
+            trials: 60
+            scorers:
+            - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            metadata:
+              key: ""
+            git:
+              commit: commit
+              branch: branch
+            source: cli
+            status: running
+            startedAt: 2000-01-23T04:56:07.000+00:00
+            finishedAt: 2000-01-23T04:56:07.000+00:00
+            promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          caseCount: 1
+          comparable: true
+          reasons:
+          - reasons
+          - reasons
+        - run:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            projectId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            dataset:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              version: 1
+            trials: 60
+            scorers:
+            - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            metadata:
+              key: ""
+            git:
+              commit: commit
+              branch: branch
+            source: cli
+            status: running
+            startedAt: 2000-01-23T04:56:07.000+00:00
+            finishedAt: 2000-01-23T04:56:07.000+00:00
+            promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          caseCount: 1
+          comparable: true
+          reasons:
+          - reasons
+          - reasons
+        nextCursor: nextCursor
+      properties:
+        run:
+          $ref: "#/components/schemas/ComparableRuns_run"
+        runs:
+          items:
+            $ref: "#/components/schemas/ComparableRun"
+          type: array
+        nextCursor:
+          nullable: true
+          type: string
+      required:
+      - nextCursor
+      - run
+      - runs
+      type: object
+    ComparableRun:
+      example:
+        run:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          projectId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 1
+          trials: 60
+          scorers:
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          metadata:
+            key: ""
+          git:
+            commit: commit
+            branch: branch
+          source: cli
+          status: running
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          finishedAt: 2000-01-23T04:56:07.000+00:00
+          promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        caseCount: 1
+        comparable: true
+        reasons:
+        - reasons
+        - reasons
+      properties:
+        run:
+          $ref: "#/components/schemas/Run"
+        caseCount:
+          description: The cases of the run's dataset version.
+          format: int64
+          type: integer
+        comparable:
+          description: Whether the run can be compared with the one asked about.
+          type: boolean
+        reasons:
+          description: "Empty when `comparable`. Else `other_version` (another version\
+            \ of the dataset), `other_dataset`, `other_project` or `failed` (the run\
+            \ failed). Plain strings, not an enum: show one you don't know as it is."
+          items:
+            type: string
+          type: array
+      required:
+      - caseCount
+      - comparable
+      - reasons
+      - run
+      type: object
+    RefusedRunDataset:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        version: 0
+        caseCount: 6
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        version:
+          format: int64
+          type: integer
+        caseCount:
+          format: int64
+          type: integer
+      required:
+      - caseCount
+      - id
+      - name
+      - version
+      type: object
+    RefusedRun:
+      description: "1.58.0. A run named by a refused comparison, with its dataset\
+        \ version and why it can't be compared."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        dataset:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          version: 0
+          caseCount: 6
+        reasons:
+        - reasons
+        - reasons
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        dataset:
+          $ref: "#/components/schemas/RefusedRunDataset"
+        reasons:
+          description: "Empty for the baseline. Else `other_version`, `other_dataset`\
+            \ or `other_project`. Plain strings, not an enum: show one you don't know\
+            \ as it is."
+          items:
+            type: string
+          type: array
+      required:
+      - dataset
+      - id
+      - name
+      - reasons
+      type: object
     ComparisonRefused:
       example:
         error: dataset_versions_differ
         candidates:
         - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runs:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
         limit: 8
         size: 9
         unit: trial_values
@@ -15153,6 +15490,13 @@ components:
           items:
             format: uuid
             type: string
+          type: array
+        runs:
+          description: "1.58.0. For `dataset_versions_differ`, the baseline first,\
+            \ then each candidate whose version is not the baseline's, each with its\
+            \ dataset, version, case count and `reasons`."
+          items:
+            $ref: "#/components/schemas/RefusedRun"
           type: array
         limit:
           description: "The limit, for the limits."
@@ -19558,6 +19902,25 @@ components:
       - scores
       - status
       - trial
+      type: object
+    ComparableRuns_run:
+      description: The run asked about.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        dataset:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          version: 0
+          caseCount: 6
+      properties:
+        id:
+          format: uuid
+          type: string
+        dataset:
+          $ref: "#/components/schemas/RefusedRunDataset"
+      required:
+      - dataset
+      - id
       type: object
     ComparisonEstimate_target:
       example:
