@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -5893,6 +5893,8 @@ type ApiGetComparisonRequest struct {
 	candidate *[]string
 	scorer *[]string
 	metrics *string
+	groupBy *string
+	groupEdges *string
 }
 
 // The baseline run.
@@ -5919,6 +5921,18 @@ func (r ApiGetComparisonRequest) Metrics(metrics string) ApiGetComparisonRequest
 	return r
 }
 
+// A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values.
+func (r ApiGetComparisonRequest) GroupBy(groupBy string) ApiGetComparisonRequest {
+	r.groupBy = &groupBy
+	return r
+}
+
+// With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges.
+func (r ApiGetComparisonRequest) GroupEdges(groupEdges string) ApiGetComparisonRequest {
+	r.groupEdges = &groupEdges
+	return r
+}
+
 func (r ApiGetComparisonRequest) Execute() (*Comparison, *http.Response, error) {
 	return r.ApiService.GetComparisonExecute(r)
 }
@@ -5942,9 +5956,13 @@ Needs the `read` scope. Compares a baseline run with 1 to 5 candidate runs of th
 
 **Order** (1.55.0): a run pair is two runs made together, the baseline's version of the agent and the candidate's run case by case on one dataset version, the case's order alternating under the rule `alternate-v1` (the dataset version's case keys sorted by `sha256(seed + "\n" + key)`, the even places baseline first, the odd candidate first). Each run records `formyl.pairing` in its metadata (`id`, `role`, `rule`, `seed`). When the baseline and a candidate are the two roles of one pair, `orderControlled` is true, and each scorer and metric with per-case differences gets `orderEffect`: the mean difference over the cases where the candidate ran second, minus the same where it ran first, with a 95% bootstrap interval resampling cases within each order (10,000 resamples, seeded `<baseline>:<candidate>:<scorer ID or metric name>:order`), and the usable cases of each order. It is null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts (left out then, never the comparison refused for it). A run pair's order effects count toward the case verdicts before the breakdown, so a pair loses its breakdown sooner. The verdict is over both orders, and never reads it.
 
+**Totals** (1.56.0): a metric declared a ratio (`setMetric`'s `ratio`) is a rate of two output metrics, and a rate is not the mean of each case's rate: the verdict above is that mean, which weighs a case with one request as much as one with a thousand. `pooled` is the other reading, each run's total, the sum of the numerator over the sum of the denominator (so a big case weighs more), with the candidate's `change` (its total over the baseline's, less 1) and `difference` (its total less the baseline's), each with a 95% interval from a paired bootstrap over the cases (10,000 resamples, each drawing cases with replacement and the same case for both runs, seeded `<baseline>:<candidate>:pooled:<metric name>`). A case's parts are the means over its usable trials: those completed `ok` that carry both parts, with a denominator that isn't negative. A case is used when both runs have a usable trial of it (`cases`); the trials of the matched cases that aren't usable are counted in `leftOut`, both runs together. A total never gets a verdict: `pooled` has numbers, never a `kind`, and nothing reads it to decide one. A run's total is null when its denominators sum to 0. `effectiveCases` is the number of equal-denominator cases that would give the same spread, the smaller of the two runs'. A total, an interval or `effectiveCases` that is missing is null, and `reason` says why: `no_cases` (no case used), `no_denominator` (a run's denominators sum to 0), `too_few` (under 10 cases), `few_denominators` (a resample left a quantity with a value undefined: a run's Σd of 0, or for `change` a baseline total of 0, as with a rare numerator), or `too_large` (past the comparison's case-verdict limit, or values too large to total; the counts stay, the totals are null): the totals themselves never refuse a comparison. Where neither run's outputs carry the ratio's own name but each carries at least one of its parts, the metric still has its row and verdict, from each trial's own rate (a trial with a denominator of 0 or less has none); that row counts toward the 50 metrics and its verdict toward the case verdicts limit, and a declared ratio whose row isn't derived counts for nothing. Every other metric has `pooled` null. Each ratio row's totals count toward the case verdicts limit as they are made, its matched cases before they are read, and again, twice their cases, after the verdicts and the order effects and before the breakdown: past it every total is `too_large`, with its `cases` and `leftOut`.
+
+**Groups** (1.56.0): `groupBy=<key>` splits each candidate's matched cases by the value each holds of that key in the dataset version's case metadata (`groupEdges=a,b,…` bins a numeric key: a bin holds [low, high), and a bin no case falls in is not shown). `groups` lists them, each with its `cases` and, per metric both runs carry and per declared ratio (never `agent_error_rate`), a `GroupMetric`: a plain metric is each run's mean of its case means and the mean paired change (candidate less baseline), with `difference` null; a ratio is the totals as `pooled` has them, with each part's `share` of the whole comparison's sum (null when the whole's sum is 0 or not finite). A group never gets a verdict: a group is too small, and there are too many of them, for a verdict to mean what it does for the whole. Its interval is widened: the level is 1 − 0.05 / k, with k every group shown, `(not set)` and the small ones too, so the groups together hold about the 95% of one interval (`level` says it); a group's metric under 10 cases has its values and no interval (`reason` `too_few`, `level` null), and values too large to total are `too_large`. A value that is a string, a finite number or a boolean is set; anything else, and no key, is `(not set)`, the last group. Groups are in value order (booleans, then numbers ascending, then strings by code units). A numeric key without `groupEdges` groups by value with 8 or fewer distinct values, else in thirds. Empty groups aren't shown. The groups are decided once over the version's values, so every candidate shares labels and bins; a candidate whose matched cases never set the key has one `(not set)` group. At most 8 groups of values: more is 422 `too_many_groups`; a key no case of the version sets is 422 `unknown_group_key` (`groupBy` works on any key, listed in `groupable` or not); `groupEdges` that aren't numbers in increasing order, or on a key that isn't numeric, 400. Without `groupBy`, `groups` and `groupsReason` are null. The groups count toward the case verdicts limit as each metric is added (twice the matched cases for a ratio, a plain metric's cases), and their intervals again last, after the breakdown: past it every candidate answers `groups` null and `groupsReason` `too_large`, never a refused comparison.
+
 **Speed,** measured on api's half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 `busy`). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict's time grows with its matched cases, one per scorer and metric per candidate.
 
-**Limits,** each 422 naming it in `limit` (with `size`, what was asked, and `narrowWith`, the ways to ask for less): 5 candidates (`too_many_candidates`); 2,200,000 trial values read (each run's completed outputs, its scores, a judge's every one, and its metric values; `comparison_too_large`, `unit` `trial_values`); 400,000 case verdicts (matched cases summed over every verdict; `comparison_too_large`, `unit` `case_verdicts`); 50 metrics, `agent_error_rate` included (`too_many_metrics`). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (`scorer=`), or leave out the outputs' metrics (`metrics=none`); each shrinks what is read. While other comparisons fill the pool the answer is 503 `busy` with Retry-After.
+**Limits,** each 422 naming it in `limit` (with `size`, what was asked, and `narrowWith`, the ways to ask for less): 5 candidates (`too_many_candidates`); 2,200,000 trial values read (each run's completed outputs, its scores, a judge's every one, and its metric values; `comparison_too_large`, `unit` `trial_values`); 400,000 case verdicts (matched cases summed over every verdict; `comparison_too_large`, `unit` `case_verdicts`, whose `size` is the count when the limit was passed, so at least that many); 50 metrics, `agent_error_rate` and derived ratio rows included, a declared ratio whose row isn't derived not counted (`too_many_metrics`). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (`scorer=`), or leave out the outputs' metrics (`metrics=none`); each shrinks what is read. While other comparisons fill the pool the answer is 503 `busy` with Retry-After.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGetComparisonRequest
@@ -6018,6 +6036,12 @@ func (a *DefaultAPIService) GetComparisonExecute(r ApiGetComparisonRequest) (*Co
 		var defaultValue string = "all"
 		parameterAddToHeaderOrQuery(localVarQueryParams, "metrics", defaultValue, "form", "")
 		r.metrics = &defaultValue
+	}
+	if r.groupBy != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "groupBy", r.groupBy, "form", "")
+	}
+	if r.groupEdges != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "groupEdges", r.groupEdges, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -6103,7 +6127,7 @@ func (a *DefaultAPIService) GetComparisonExecute(r ApiGetComparisonRequest) (*Co
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
-			var v ComparisonRefused
+			var v GetComparison422Response
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -13386,6 +13410,8 @@ func (r ApiSetMetricRequest) Execute() (*ProjectMetric, *http.Response, error) {
 SetMetric Declare a metric's direction in a project
 
 Needs the `write` scope; any member or key (1.51.0). Declares the metric's direction in the project, replacing any declaration of the name: `higher` or `lower`, or `informational` (shown in comparisons with its numbers, never given a verdict, never a limit). It applies to every comparison read after, the runs already made included: the label changes, never the numbers. The name need not be on any output yet. A metric named `.` or `..` can't be declared (no URL path can carry it; 400 `bad_request`): rename it. `direction` anything else is 400 `invalid_direction`; a `unit` that isn't 1 to 24 characters, or holds a control character, 400 `invalid_unit`; `agent_error_rate`, fixed at lower, 422 `reserved_metric`; a project's 1,001st declaration 422 `limit_metric_definitions`, with `limit`.
+
+**Ratio** (1.56.0): `ratio` declares the metric a rate, `numerator` over `denominator`, each the name of an output metric, so comparisons also answer its totals (`MetricComparison.pooled`). Absent keeps the stored ratio, null removes it, an object sets it. Every ratio failure is 400 `invalid_ratio`: a ratio with other keys than the two, a part that isn't a name an output could carry, the two parts the same, a part that is this metric or `agent_error_rate`, a part that has a ratio of its own, or this metric being a part of another metric's ratio (no chains).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param project The project's slug or ID.

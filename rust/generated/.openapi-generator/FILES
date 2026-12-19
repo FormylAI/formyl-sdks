@@ -41,6 +41,9 @@ docs/ComparisonEstimateAssumed.md
 docs/ComparisonEstimatePilot.md
 docs/ComparisonEstimatePilotTrials.md
 docs/ComparisonEstimateTarget.md
+docs/ComparisonGroup.md
+docs/ComparisonGroupRange.md
+docs/ComparisonGroupValue.md
 docs/ComparisonRefused.md
 docs/CompleteOutputs200Response.md
 docs/CompleteOutputsRequest.md
@@ -104,10 +107,15 @@ docs/EstimateRepeat.md
 docs/EstimateRepeats.md
 docs/EstimateScorer.md
 docs/FinishRunRequest.md
+docs/GetComparison422Response.md
 docs/GetConversation200Response.md
 docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
 docs/GetTrace200Response.md
+docs/GroupMetric.md
+docs/GroupRefusal.md
+docs/GroupShare.md
+docs/GroupSharePart.md
 docs/JudgeCost.md
 docs/ListAcceptances200Response.md
 docs/ListApiKeys200Response.md
@@ -134,6 +142,8 @@ docs/MetricComparison.md
 docs/MetricDeclaration.md
 docs/MetricDifference.md
 docs/MetricDirectionRefusal.md
+docs/MetricPooled.md
+docs/MetricRatio.md
 docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelMachine.md
@@ -167,6 +177,8 @@ docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
+docs/PooledEstimate.md
+docs/PooledSums.md
 docs/PresentIn.md
 docs/Price.md
 docs/PriceChange.md
@@ -312,6 +324,9 @@ src/models/comparison_estimate_assumed.rs
 src/models/comparison_estimate_pilot.rs
 src/models/comparison_estimate_pilot_trials.rs
 src/models/comparison_estimate_target.rs
+src/models/comparison_group.rs
+src/models/comparison_group_range.rs
+src/models/comparison_group_value.rs
 src/models/comparison_refused.rs
 src/models/complete_outputs_200_response.rs
 src/models/complete_outputs_request.rs
@@ -374,10 +389,15 @@ src/models/estimate_repeat.rs
 src/models/estimate_repeats.rs
 src/models/estimate_scorer.rs
 src/models/finish_run_request.rs
+src/models/get_comparison_422_response.rs
 src/models/get_conversation_200_response.rs
 src/models/get_setup_200_response.rs
 src/models/get_setup_200_response_steps.rs
 src/models/get_trace_200_response.rs
+src/models/group_metric.rs
+src/models/group_refusal.rs
+src/models/group_share.rs
+src/models/group_share_part.rs
 src/models/judge_cost.rs
 src/models/list_acceptances_200_response.rs
 src/models/list_api_keys_200_response.rs
@@ -404,6 +424,8 @@ src/models/metric_comparison.rs
 src/models/metric_declaration.rs
 src/models/metric_difference.rs
 src/models/metric_direction_refusal.rs
+src/models/metric_pooled.rs
+src/models/metric_ratio.rs
 src/models/metric_refusal.rs
 src/models/mod.rs
 src/models/model_breakdown.rs
@@ -438,6 +460,8 @@ src/models/plan.rs
 src/models/playground_evaluation_refused.rs
 src/models/playground_evaluations_busy.rs
 src/models/playground_limit.rs
+src/models/pooled_estimate.rs
+src/models/pooled_sums.rs
 src/models/present_in.rs
 src/models/price.rs
 src/models/price_change.rs

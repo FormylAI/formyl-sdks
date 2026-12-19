@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -25,6 +25,8 @@ type MetricDeclaration struct {
 	Direction string `json:"direction"`
 	// Shown beside the numbers (`ms`, `reads`); display only, never converted. 1 to 24 characters, no control character, else 400 `invalid_unit`. Absent or null: none.
 	Unit NullableString `json:"unit,omitempty"`
+	// 1.56.0. Declares the metric a rate of two output metrics, so comparisons answer its totals. Absent keeps the stored ratio; null removes it. Every ratio failure is 400 `invalid_ratio` (setMetric's description has the rules).
+	Ratio NullableMetricRatio `json:"ratio,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -114,6 +116,48 @@ func (o *MetricDeclaration) UnsetUnit() {
 	o.Unit.Unset()
 }
 
+// GetRatio returns the Ratio field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MetricDeclaration) GetRatio() MetricRatio {
+	if o == nil || IsNil(o.Ratio.Get()) {
+		var ret MetricRatio
+		return ret
+	}
+	return *o.Ratio.Get()
+}
+
+// GetRatioOk returns a tuple with the Ratio field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MetricDeclaration) GetRatioOk() (*MetricRatio, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ratio.Get(), o.Ratio.IsSet()
+}
+
+// HasRatio returns a boolean if a field has been set.
+func (o *MetricDeclaration) HasRatio() bool {
+	if o != nil && o.Ratio.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRatio gets a reference to the given NullableMetricRatio and assigns it to the Ratio field.
+func (o *MetricDeclaration) SetRatio(v MetricRatio) {
+	o.Ratio.Set(&v)
+}
+// SetRatioNil sets the value for Ratio to be an explicit nil
+func (o *MetricDeclaration) SetRatioNil() {
+	o.Ratio.Set(nil)
+}
+
+// UnsetRatio ensures that no value is present for Ratio, not even an explicit nil
+func (o *MetricDeclaration) UnsetRatio() {
+	o.Ratio.Unset()
+}
+
 func (o MetricDeclaration) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -127,6 +171,9 @@ func (o MetricDeclaration) ToMap() (map[string]interface{}, error) {
 	toSerialize["direction"] = o.Direction
 	if o.Unit.IsSet() {
 		toSerialize["unit"] = o.Unit.Get()
+	}
+	if o.Ratio.IsSet() {
+		toSerialize["ratio"] = o.Ratio.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -173,6 +220,7 @@ func (o *MetricDeclaration) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "direction")
 		delete(additionalProperties, "unit")
+		delete(additionalProperties, "ratio")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **Difference** | Pointer to [**NullableMetricDifference**](MetricDifference.md) | 1.51.0. The numbers of a metric both runs carry whose &#x60;verdict&#x60; is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api. | [optional] 
 **Missing** | **int64** | Trials of the matched cases completed &#x60;ok&#x60; without the metric, both runs together. | 
 **OrderEffect** | Pointer to [**NullableOrderEffect**](OrderEffect.md) | 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren&#39;t a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair&#39;s order effects are counted before the breakdown). Absent from an older api. | [optional] 
+**Pooled** | Pointer to [**NullableMetricPooled**](MetricPooled.md) | 1.56.0. For a metric declared a ratio (&#x60;setMetric&#x60;): each run&#39;s total over the matched cases both completed, and the candidate&#39;s change and difference with their intervals. Never a verdict. Null for every other metric. Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -320,6 +321,41 @@ HasOrderEffect returns a boolean if a field has been set.
 `func (o *MetricComparison) UnsetOrderEffect()`
 
 UnsetOrderEffect ensures that no value is present for OrderEffect, not even an explicit nil
+### GetPooled
+
+`func (o *MetricComparison) GetPooled() MetricPooled`
+
+GetPooled returns the Pooled field if non-nil, zero value otherwise.
+
+### GetPooledOk
+
+`func (o *MetricComparison) GetPooledOk() (*MetricPooled, bool)`
+
+GetPooledOk returns a tuple with the Pooled field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPooled
+
+`func (o *MetricComparison) SetPooled(v MetricPooled)`
+
+SetPooled sets Pooled field to given value.
+
+### HasPooled
+
+`func (o *MetricComparison) HasPooled() bool`
+
+HasPooled returns a boolean if a field has been set.
+
+### SetPooledNil
+
+`func (o *MetricComparison) SetPooledNil(b bool)`
+
+ SetPooledNil sets the value for Pooled to be an explicit nil
+
+### UnsetPooled
+`func (o *MetricComparison) UnsetPooled()`
+
+UnsetPooled ensures that no value is present for Pooled, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

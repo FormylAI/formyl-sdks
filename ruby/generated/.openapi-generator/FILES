@@ -49,6 +49,9 @@ docs/ComparisonEstimateAssumed.md
 docs/ComparisonEstimatePilot.md
 docs/ComparisonEstimatePilotTrials.md
 docs/ComparisonEstimateTarget.md
+docs/ComparisonGroup.md
+docs/ComparisonGroupRange.md
+docs/ComparisonGroupValue.md
 docs/ComparisonRefused.md
 docs/ComparisonRefusedError.md
 docs/ComparisonRefusedNarrowWithInner.md
@@ -124,6 +127,7 @@ docs/EstimateScorer.md
 docs/FinishRunRequest.md
 docs/FinishRunRequestStatus.md
 docs/GetCaseComparisonOrderParameter.md
+docs/GetComparison422Response.md
 docs/GetComparisonMetricsParameter.md
 docs/GetConversation200Response.md
 docs/GetDailyTotalsGroupByParameter.md
@@ -131,6 +135,10 @@ docs/GetOverviewBucketParameter.md
 docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
 docs/GetTrace200Response.md
+docs/GroupMetric.md
+docs/GroupRefusal.md
+docs/GroupShare.md
+docs/GroupSharePart.md
 docs/JudgeCost.md
 docs/ListAcceptances200Response.md
 docs/ListApiKeys200Response.md
@@ -159,6 +167,8 @@ docs/MetricDeclaration.md
 docs/MetricDeclarationDirection.md
 docs/MetricDifference.md
 docs/MetricDirectionRefusal.md
+docs/MetricPooled.md
+docs/MetricRatio.md
 docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelCase.md
@@ -204,6 +214,8 @@ docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundEvaluationsBusyError.md
 docs/PlaygroundLimit.md
 docs/PlaygroundLimitError.md
+docs/PooledEstimate.md
+docs/PooledSums.md
 docs/PresentIn.md
 docs/Price.md
 docs/PriceChange.md
@@ -388,6 +400,9 @@ lib/formyl/models/comparison_estimate_assumed.rb
 lib/formyl/models/comparison_estimate_pilot.rb
 lib/formyl/models/comparison_estimate_pilot_trials.rb
 lib/formyl/models/comparison_estimate_target.rb
+lib/formyl/models/comparison_group.rb
+lib/formyl/models/comparison_group_range.rb
+lib/formyl/models/comparison_group_value.rb
 lib/formyl/models/comparison_refused.rb
 lib/formyl/models/comparison_refused_error.rb
 lib/formyl/models/comparison_refused_narrow_with_inner.rb
@@ -462,6 +477,7 @@ lib/formyl/models/estimate_scorer.rb
 lib/formyl/models/finish_run_request.rb
 lib/formyl/models/finish_run_request_status.rb
 lib/formyl/models/get_case_comparison_order_parameter.rb
+lib/formyl/models/get_comparison422_response.rb
 lib/formyl/models/get_comparison_metrics_parameter.rb
 lib/formyl/models/get_conversation200_response.rb
 lib/formyl/models/get_daily_totals_group_by_parameter.rb
@@ -469,6 +485,10 @@ lib/formyl/models/get_overview_bucket_parameter.rb
 lib/formyl/models/get_setup200_response.rb
 lib/formyl/models/get_setup200_response_steps.rb
 lib/formyl/models/get_trace200_response.rb
+lib/formyl/models/group_metric.rb
+lib/formyl/models/group_refusal.rb
+lib/formyl/models/group_share.rb
+lib/formyl/models/group_share_part.rb
 lib/formyl/models/judge_cost.rb
 lib/formyl/models/list_acceptances200_response.rb
 lib/formyl/models/list_api_keys200_response.rb
@@ -497,6 +517,8 @@ lib/formyl/models/metric_declaration.rb
 lib/formyl/models/metric_declaration_direction.rb
 lib/formyl/models/metric_difference.rb
 lib/formyl/models/metric_direction_refusal.rb
+lib/formyl/models/metric_pooled.rb
+lib/formyl/models/metric_ratio.rb
 lib/formyl/models/metric_refusal.rb
 lib/formyl/models/model_breakdown.rb
 lib/formyl/models/model_case.rb
@@ -542,6 +564,8 @@ lib/formyl/models/playground_evaluations_busy.rb
 lib/formyl/models/playground_evaluations_busy_error.rb
 lib/formyl/models/playground_limit.rb
 lib/formyl/models/playground_limit_error.rb
+lib/formyl/models/pooled_estimate.rb
+lib/formyl/models/pooled_sums.rb
 lib/formyl/models/present_in.rb
 lib/formyl/models/price.rb
 lib/formyl/models/price_change.rb

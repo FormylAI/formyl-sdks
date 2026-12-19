@@ -15,6 +15,8 @@ Name | Type | Description | Notes
 **BreakdownReason** | Pointer to **NullableString** | 1.9.0, always answered: null with a breakdown; else why there is none. &#x60;no_traces&#x60;: no matched case has a traced output in both runs (yet). &#x60;unavailable&#x60;: query did not answer, or not within 20 seconds. &#x60;slow&#x60;: the traces were still being read 5 seconds after the runs were. &#x60;too_large&#x60;: the breakdown would take the comparison past its size or case verdicts. &#x60;busy&#x60;: the comparison pool is full. | [optional] 
 **EnvironmentDiffers** | Pointer to [**[]EnvironmentDifference**](EnvironmentDifference.md) | 1.53.0. The environment keys that differ from the baseline&#39;s (formyl&#39;s in their own order, then the team&#39;s by name), each with &#x60;warns&#x60;; an empty list when none differ; null when the baseline or this run has no valid record. | [optional] 
 **OrderControlled** | Pointer to **bool** | 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their &#x60;formyl.pairing&#x60; records share &#x60;id&#x60;, &#x60;rule&#x60; and &#x60;seed&#x60;, the baseline&#39;s role &#x60;baseline&#x60; and this run&#39;s &#x60;candidate&#x60;): each case ran in a known order, alternating, so each scorer and metric has its &#x60;orderEffect&#x60;. False otherwise. Absent from an older api. | [optional] 
+**Groups** | Pointer to [**[]ComparisonGroup**](ComparisonGroup.md) | 1.56.0. With &#x60;groupBy&#x60;, this candidate&#39;s matched cases in groups of the key&#39;s values, in value order and &#x60;(not set)&#x60; last; a group none of them is in is not shown, and a candidate whose cases never set the key has &#x60;(not set)&#x60; alone. Null without &#x60;groupBy&#x60;, and when the comparison&#39;s case verdicts leave no room for them (&#x60;groupsReason&#x60;). Absent from an older api. | [optional] 
+**GroupsReason** | Pointer to **NullableString** | 1.56.0. Null with &#x60;groups&#x60;, and without &#x60;groupBy&#x60;; &#x60;too_large&#x60; when the groups would take the comparison past its case verdicts limit. A plain string, not an enum, so it can gain values. Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -305,6 +307,76 @@ SetOrderControlled sets OrderControlled field to given value.
 
 HasOrderControlled returns a boolean if a field has been set.
 
+### GetGroups
+
+`func (o *CandidateComparison) GetGroups() []ComparisonGroup`
+
+GetGroups returns the Groups field if non-nil, zero value otherwise.
+
+### GetGroupsOk
+
+`func (o *CandidateComparison) GetGroupsOk() (*[]ComparisonGroup, bool)`
+
+GetGroupsOk returns a tuple with the Groups field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGroups
+
+`func (o *CandidateComparison) SetGroups(v []ComparisonGroup)`
+
+SetGroups sets Groups field to given value.
+
+### HasGroups
+
+`func (o *CandidateComparison) HasGroups() bool`
+
+HasGroups returns a boolean if a field has been set.
+
+### SetGroupsNil
+
+`func (o *CandidateComparison) SetGroupsNil(b bool)`
+
+ SetGroupsNil sets the value for Groups to be an explicit nil
+
+### UnsetGroups
+`func (o *CandidateComparison) UnsetGroups()`
+
+UnsetGroups ensures that no value is present for Groups, not even an explicit nil
+### GetGroupsReason
+
+`func (o *CandidateComparison) GetGroupsReason() string`
+
+GetGroupsReason returns the GroupsReason field if non-nil, zero value otherwise.
+
+### GetGroupsReasonOk
+
+`func (o *CandidateComparison) GetGroupsReasonOk() (*string, bool)`
+
+GetGroupsReasonOk returns a tuple with the GroupsReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGroupsReason
+
+`func (o *CandidateComparison) SetGroupsReason(v string)`
+
+SetGroupsReason sets GroupsReason field to given value.
+
+### HasGroupsReason
+
+`func (o *CandidateComparison) HasGroupsReason() bool`
+
+HasGroupsReason returns a boolean if a field has been set.
+
+### SetGroupsReasonNil
+
+`func (o *CandidateComparison) SetGroupsReasonNil(b bool)`
+
+ SetGroupsReasonNil sets the value for GroupsReason to be an explicit nil
+
+### UnsetGroupsReason
+`func (o *CandidateComparison) UnsetGroupsReason()`
+
+UnsetGroupsReason ensures that no value is present for GroupsReason, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

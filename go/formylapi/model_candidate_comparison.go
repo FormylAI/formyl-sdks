@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -40,6 +40,10 @@ type CandidateComparison struct {
 	EnvironmentDiffers []EnvironmentDifference `json:"environmentDiffers,omitempty"`
 	// 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their `formyl.pairing` records share `id`, `rule` and `seed`, the baseline's role `baseline` and this run's `candidate`): each case ran in a known order, alternating, so each scorer and metric has its `orderEffect`. False otherwise. Absent from an older api.
 	OrderControlled *bool `json:"orderControlled,omitempty"`
+	// 1.56.0. With `groupBy`, this candidate's matched cases in groups of the key's values, in value order and `(not set)` last; a group none of them is in is not shown, and a candidate whose cases never set the key has `(not set)` alone. Null without `groupBy`, and when the comparison's case verdicts leave no room for them (`groupsReason`). Absent from an older api.
+	Groups []ComparisonGroup `json:"groups,omitempty"`
+	// 1.56.0. Null with `groups`, and without `groupBy`; `too_large` when the groups would take the comparison past its case verdicts limit. A plain string, not an enum, so it can gain values. Absent from an older api.
+	GroupsReason NullableString `json:"groupsReason,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -378,6 +382,81 @@ func (o *CandidateComparison) SetOrderControlled(v bool) {
 	o.OrderControlled = &v
 }
 
+// GetGroups returns the Groups field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CandidateComparison) GetGroups() []ComparisonGroup {
+	if o == nil {
+		var ret []ComparisonGroup
+		return ret
+	}
+	return o.Groups
+}
+
+// GetGroupsOk returns a tuple with the Groups field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CandidateComparison) GetGroupsOk() ([]ComparisonGroup, bool) {
+	if o == nil || IsNil(o.Groups) {
+		return nil, false
+	}
+	return o.Groups, true
+}
+
+// HasGroups returns a boolean if a field has been set.
+func (o *CandidateComparison) HasGroups() bool {
+	if o != nil && !IsNil(o.Groups) {
+		return true
+	}
+
+	return false
+}
+
+// SetGroups gets a reference to the given []ComparisonGroup and assigns it to the Groups field.
+func (o *CandidateComparison) SetGroups(v []ComparisonGroup) {
+	o.Groups = v
+}
+
+// GetGroupsReason returns the GroupsReason field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CandidateComparison) GetGroupsReason() string {
+	if o == nil || IsNil(o.GroupsReason.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.GroupsReason.Get()
+}
+
+// GetGroupsReasonOk returns a tuple with the GroupsReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CandidateComparison) GetGroupsReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.GroupsReason.Get(), o.GroupsReason.IsSet()
+}
+
+// HasGroupsReason returns a boolean if a field has been set.
+func (o *CandidateComparison) HasGroupsReason() bool {
+	if o != nil && o.GroupsReason.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetGroupsReason gets a reference to the given NullableString and assigns it to the GroupsReason field.
+func (o *CandidateComparison) SetGroupsReason(v string) {
+	o.GroupsReason.Set(&v)
+}
+// SetGroupsReasonNil sets the value for GroupsReason to be an explicit nil
+func (o *CandidateComparison) SetGroupsReasonNil() {
+	o.GroupsReason.Set(nil)
+}
+
+// UnsetGroupsReason ensures that no value is present for GroupsReason, not even an explicit nil
+func (o *CandidateComparison) UnsetGroupsReason() {
+	o.GroupsReason.Unset()
+}
+
 func (o CandidateComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -406,6 +485,12 @@ func (o CandidateComparison) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.OrderControlled) {
 		toSerialize["orderControlled"] = o.OrderControlled
+	}
+	if o.Groups != nil {
+		toSerialize["groups"] = o.Groups
+	}
+	if o.GroupsReason.IsSet() {
+		toSerialize["groupsReason"] = o.GroupsReason.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -467,6 +552,8 @@ func (o *CandidateComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "breakdownReason")
 		delete(additionalProperties, "environmentDiffers")
 		delete(additionalProperties, "orderControlled")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "groupsReason")
 		o.AdditionalProperties = additionalProperties
 	}
 

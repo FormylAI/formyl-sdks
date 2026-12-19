@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -27,7 +27,7 @@ type ComparisonRefused struct {
 	Candidates []string `json:"candidates,omitempty"`
 	// The limit, for the limits.
 	Limit *int64 `json:"limit,omitempty"`
-	// For `comparison_too_large` and `too_many_metrics`, what was asked.
+	// For `comparison_too_large` and `too_many_metrics`, what was asked; for `case_verdicts`, the count when the limit was passed, so at least that many.
 	Size *int64 `json:"size,omitempty"`
 	// For `comparison_too_large`, what `limit` and `size` count.
 	Unit *string `json:"unit,omitempty"`

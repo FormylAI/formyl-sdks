@@ -47,6 +47,9 @@ docs/ComparisonEstimateAssumed.md
 docs/ComparisonEstimatePilot.md
 docs/ComparisonEstimatePilotTrials.md
 docs/ComparisonEstimateTarget.md
+docs/ComparisonGroup.md
+docs/ComparisonGroupRange.md
+docs/ComparisonGroupValue.md
 docs/ComparisonRefused.md
 docs/CompleteOutputs200Response.md
 docs/CompleteOutputsRequest.md
@@ -110,10 +113,15 @@ docs/EstimateRepeat.md
 docs/EstimateRepeats.md
 docs/EstimateScorer.md
 docs/FinishRunRequest.md
+docs/GetComparison422Response.md
 docs/GetConversation200Response.md
 docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
 docs/GetTrace200Response.md
+docs/GroupMetric.md
+docs/GroupRefusal.md
+docs/GroupShare.md
+docs/GroupSharePart.md
 docs/JudgeCost.md
 docs/ListAcceptances200Response.md
 docs/ListApiKeys200Response.md
@@ -140,6 +148,8 @@ docs/MetricComparison.md
 docs/MetricDeclaration.md
 docs/MetricDifference.md
 docs/MetricDirectionRefusal.md
+docs/MetricPooled.md
+docs/MetricRatio.md
 docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelMachine.md
@@ -168,6 +178,8 @@ docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
+docs/PooledEstimate.md
+docs/PooledSums.md
 docs/PresentIn.md
 docs/Price.md
 docs/PriceChange.md
@@ -315,6 +327,9 @@ model_comparison_estimate_assumed.go
 model_comparison_estimate_pilot.go
 model_comparison_estimate_pilot_trials.go
 model_comparison_estimate_target.go
+model_comparison_group.go
+model_comparison_group_range.go
+model_comparison_group_value.go
 model_comparison_refused.go
 model_complete_outputs_200_response.go
 model_complete_outputs_request.go
@@ -377,10 +392,15 @@ model_estimate_repeat.go
 model_estimate_repeats.go
 model_estimate_scorer.go
 model_finish_run_request.go
+model_get_comparison_422_response.go
 model_get_conversation_200_response.go
 model_get_setup_200_response.go
 model_get_setup_200_response_steps.go
 model_get_trace_200_response.go
+model_group_metric.go
+model_group_refusal.go
+model_group_share.go
+model_group_share_part.go
 model_judge_cost.go
 model_list_acceptances_200_response.go
 model_list_api_keys_200_response.go
@@ -407,6 +427,8 @@ model_metric_comparison.go
 model_metric_declaration.go
 model_metric_difference.go
 model_metric_direction_refusal.go
+model_metric_pooled.go
+model_metric_ratio.go
 model_metric_refusal.go
 model_model_breakdown.go
 model_model_machine.go
@@ -435,6 +457,8 @@ model_plan.go
 model_playground_evaluation_refused.go
 model_playground_evaluations_busy.go
 model_playground_limit.go
+model_pooled_estimate.go
+model_pooled_sums.go
 model_present_in.go
 model_price.go
 model_price_change.go

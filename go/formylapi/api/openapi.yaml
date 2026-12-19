@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.55.0
+  version: 1.56.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -889,17 +889,10 @@ paths:
           description: The name is `agent_error_rate` (`reserved_metric`).
       summary: Take a metric's declared direction away
     put:
-      description: "Needs the `write` scope; any member or key (1.51.0). Declares\
-        \ the metric's direction in the project, replacing any declaration of the\
-        \ name: `higher` or `lower`, or `informational` (shown in comparisons with\
-        \ its numbers, never given a verdict, never a limit). It applies to every\
-        \ comparison read after, the runs already made included: the label changes,\
-        \ never the numbers. The name need not be on any output yet. A metric named\
-        \ `.` or `..` can't be declared (no URL path can carry it; 400 `bad_request`):\
-        \ rename it. `direction` anything else is 400 `invalid_direction`; a `unit`\
-        \ that isn't 1 to 24 characters, or holds a control character, 400 `invalid_unit`;\
-        \ `agent_error_rate`, fixed at lower, 422 `reserved_metric`; a project's 1,001st\
-        \ declaration 422 `limit_metric_definitions`, with `limit`."
+      description: |-
+        Needs the `write` scope; any member or key (1.51.0). Declares the metric's direction in the project, replacing any declaration of the name: `higher` or `lower`, or `informational` (shown in comparisons with its numbers, never given a verdict, never a limit). It applies to every comparison read after, the runs already made included: the label changes, never the numbers. The name need not be on any output yet. A metric named `.` or `..` can't be declared (no URL path can carry it; 400 `bad_request`): rename it. `direction` anything else is 400 `invalid_direction`; a `unit` that isn't 1 to 24 characters, or holds a control character, 400 `invalid_unit`; `agent_error_rate`, fixed at lower, 422 `reserved_metric`; a project's 1,001st declaration 422 `limit_metric_definitions`, with `limit`.
+
+        **Ratio** (1.56.0): `ratio` declares the metric a rate, `numerator` over `denominator`, each the name of an output metric, so comparisons also answer its totals (`MetricComparison.pooled`). Absent keeps the stored ratio, null removes it, an object sets it. Every ratio failure is 400 `invalid_ratio`: a ratio with other keys than the two, a part that isn't a name an output could carry, the two parts the same, a part that is this metric or `agent_error_rate`, a part that has a ratio of its own, or this metric being a part of another metric's ratio (no chains).
       operationId: setMetric
       parameters:
       - description: The project's slug or ID.
@@ -948,8 +941,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: "The request is not valid (`bad_request`: a name no output\
-            \ could carry, or a field not listed), or its `direction` (`invalid_direction`)\
-            \ or `unit` (`invalid_unit`) is."
+            \ could carry, or a field not listed), or its `direction` (`invalid_direction`),\
+            \ `unit` (`invalid_unit`) or, 1.56.0, `ratio` (`invalid_ratio`) is."
         "401":
           content:
             application/json:
@@ -4262,9 +4255,13 @@ paths:
 
         **Order** (1.55.0): a run pair is two runs made together, the baseline's version of the agent and the candidate's run case by case on one dataset version, the case's order alternating under the rule `alternate-v1` (the dataset version's case keys sorted by `sha256(seed + "\n" + key)`, the even places baseline first, the odd candidate first). Each run records `formyl.pairing` in its metadata (`id`, `role`, `rule`, `seed`). When the baseline and a candidate are the two roles of one pair, `orderControlled` is true, and each scorer and metric with per-case differences gets `orderEffect`: the mean difference over the cases where the candidate ran second, minus the same where it ran first, with a 95% bootstrap interval resampling cases within each order (10,000 resamples, seeded `<baseline>:<candidate>:<scorer ID or metric name>:order`), and the usable cases of each order. It is null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts (left out then, never the comparison refused for it). A run pair's order effects count toward the case verdicts before the breakdown, so a pair loses its breakdown sooner. The verdict is over both orders, and never reads it.
 
+        **Totals** (1.56.0): a metric declared a ratio (`setMetric`'s `ratio`) is a rate of two output metrics, and a rate is not the mean of each case's rate: the verdict above is that mean, which weighs a case with one request as much as one with a thousand. `pooled` is the other reading, each run's total, the sum of the numerator over the sum of the denominator (so a big case weighs more), with the candidate's `change` (its total over the baseline's, less 1) and `difference` (its total less the baseline's), each with a 95% interval from a paired bootstrap over the cases (10,000 resamples, each drawing cases with replacement and the same case for both runs, seeded `<baseline>:<candidate>:pooled:<metric name>`). A case's parts are the means over its usable trials: those completed `ok` that carry both parts, with a denominator that isn't negative. A case is used when both runs have a usable trial of it (`cases`); the trials of the matched cases that aren't usable are counted in `leftOut`, both runs together. A total never gets a verdict: `pooled` has numbers, never a `kind`, and nothing reads it to decide one. A run's total is null when its denominators sum to 0. `effectiveCases` is the number of equal-denominator cases that would give the same spread, the smaller of the two runs'. A total, an interval or `effectiveCases` that is missing is null, and `reason` says why: `no_cases` (no case used), `no_denominator` (a run's denominators sum to 0), `too_few` (under 10 cases), `few_denominators` (a resample left a quantity with a value undefined: a run's Σd of 0, or for `change` a baseline total of 0, as with a rare numerator), or `too_large` (past the comparison's case-verdict limit, or values too large to total; the counts stay, the totals are null): the totals themselves never refuse a comparison. Where neither run's outputs carry the ratio's own name but each carries at least one of its parts, the metric still has its row and verdict, from each trial's own rate (a trial with a denominator of 0 or less has none); that row counts toward the 50 metrics and its verdict toward the case verdicts limit, and a declared ratio whose row isn't derived counts for nothing. Every other metric has `pooled` null. Each ratio row's totals count toward the case verdicts limit as they are made, its matched cases before they are read, and again, twice their cases, after the verdicts and the order effects and before the breakdown: past it every total is `too_large`, with its `cases` and `leftOut`.
+
+        **Groups** (1.56.0): `groupBy=<key>` splits each candidate's matched cases by the value each holds of that key in the dataset version's case metadata (`groupEdges=a,b,…` bins a numeric key: a bin holds [low, high), and a bin no case falls in is not shown). `groups` lists them, each with its `cases` and, per metric both runs carry and per declared ratio (never `agent_error_rate`), a `GroupMetric`: a plain metric is each run's mean of its case means and the mean paired change (candidate less baseline), with `difference` null; a ratio is the totals as `pooled` has them, with each part's `share` of the whole comparison's sum (null when the whole's sum is 0 or not finite). A group never gets a verdict: a group is too small, and there are too many of them, for a verdict to mean what it does for the whole. Its interval is widened: the level is 1 − 0.05 / k, with k every group shown, `(not set)` and the small ones too, so the groups together hold about the 95% of one interval (`level` says it); a group's metric under 10 cases has its values and no interval (`reason` `too_few`, `level` null), and values too large to total are `too_large`. A value that is a string, a finite number or a boolean is set; anything else, and no key, is `(not set)`, the last group. Groups are in value order (booleans, then numbers ascending, then strings by code units). A numeric key without `groupEdges` groups by value with 8 or fewer distinct values, else in thirds. Empty groups aren't shown. The groups are decided once over the version's values, so every candidate shares labels and bins; a candidate whose matched cases never set the key has one `(not set)` group. At most 8 groups of values: more is 422 `too_many_groups`; a key no case of the version sets is 422 `unknown_group_key` (`groupBy` works on any key, listed in `groupable` or not); `groupEdges` that aren't numbers in increasing order, or on a key that isn't numeric, 400. Without `groupBy`, `groups` and `groupsReason` are null. The groups count toward the case verdicts limit as each metric is added (twice the matched cases for a ratio, a plain metric's cases), and their intervals again last, after the breakdown: past it every candidate answers `groups` null and `groupsReason` `too_large`, never a refused comparison.
+
         **Speed,** measured on api's half a CPU and 1 GiB: each run is read with one query, and the verdicts run on a pool of threads (one on half a CPU), off the request path, the comparison with the least work left first (but one waiting over 10 s before all; one with verdicts still waiting for a thread 50 s after it began is 503 `busy`). Two runs of 1,000 cases × 3 trials with 5 scorers and a metric answer in about 0.5 s, also while a large one runs; two runs of 50,000 cases, likewise, take about 30 s (a verdict is about 2.4 s at that size). A verdict's time grows with its matched cases, one per scorer and metric per candidate.
 
-        **Limits,** each 422 naming it in `limit` (with `size`, what was asked, and `narrowWith`, the ways to ask for less): 5 candidates (`too_many_candidates`); 2,200,000 trial values read (each run's completed outputs, its scores, a judge's every one, and its metric values; `comparison_too_large`, `unit` `trial_values`); 400,000 case verdicts (matched cases summed over every verdict; `comparison_too_large`, `unit` `case_verdicts`); 50 metrics, `agent_error_rate` included (`too_many_metrics`). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (`scorer=`), or leave out the outputs' metrics (`metrics=none`); each shrinks what is read. While other comparisons fill the pool the answer is 503 `busy` with Retry-After.
+        **Limits,** each 422 naming it in `limit` (with `size`, what was asked, and `narrowWith`, the ways to ask for less): 5 candidates (`too_many_candidates`); 2,200,000 trial values read (each run's completed outputs, its scores, a judge's every one, and its metric values; `comparison_too_large`, `unit` `trial_values`); 400,000 case verdicts (matched cases summed over every verdict; `comparison_too_large`, `unit` `case_verdicts`, whose `size` is the count when the limit was passed, so at least that many); 50 metrics, `agent_error_rate` and derived ratio rows included, a declared ratio whose row isn't derived not counted (`too_many_metrics`). To get under a limit, compare fewer candidates at a time, name only the scorers wanted (`scorer=`), or leave out the outputs' metrics (`metrics=none`); each shrinks what is read. While other comparisons fill the pool the answer is 503 `busy` with Retry-After.
       operationId: getComparison
       parameters:
       - description: The baseline run.
@@ -4315,6 +4312,32 @@ paths:
           enum:
           - all
           - none
+          type: string
+        style: form
+      - description: "A key of the cases' metadata to split each candidate's matched\
+          \ cases by (`groups`, 1.56.0). Any key works, listed in `groupable` or not;\
+          \ 422 `unknown_group_key` when no case of the version sets it, and `too_many_groups`\
+          \ over 8 groups of values."
+        explode: true
+        in: query
+        name: groupBy
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "With `groupBy` on a numeric key, comma-separated edges in increasing\
+          \ order (`11,21`), at most 7, to bin it (1.56.0): the bins are `< 11`, `11\
+          \ to < 21` and `≥ 21`. Edges asked for win over the key's own values. 400\
+          \ on any other key or on edges that aren't numbers in increasing order,\
+          \ and 400 `bad_request` without `groupBy`; 422 `too_many_groups` over 7\
+          \ edges."
+        explode: true
+        in: query
+        name: groupEdges
+        required: false
+        schema:
           type: string
         style: form
       responses:
@@ -4382,12 +4405,14 @@ paths:
                 candidates:
                 - 019e0000-0000-7000-8000-000000000001
               schema:
-                $ref: "#/components/schemas/ComparisonRefused"
+                $ref: "#/components/schemas/getComparison_422_response"
           description: "The runs don't share a dataset version (`dataset_versions_differ`,\
             \ with the candidates that differ); a `scorer` is none of the runs' (`unknown_scorer`,\
             \ with `scorers`); or the comparison is over a limit (`too_many_candidates`,\
             \ `comparison_too_large`, `too_many_metrics`), named in `limit`, with\
-            \ `narrowWith`."
+            \ `narrowWith`; or (1.56.0) `groupBy` names no key any case sets (`unknown_group_key`,\
+            \ with `groupBy`) or makes over 8 groups (`too_many_groups`, with `limit`),\
+            \ a `GroupRefusal`."
         "503":
           content:
             application/json:
@@ -12827,6 +12852,9 @@ components:
             unpriced: 0
           promptVersionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           environment: {}
+        groupable:
+        - groupable
+        - groupable
         candidates:
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -12931,6 +12959,7 @@ components:
             difference: {}
             missing: 0
             orderEffect: {}
+            pooled: {}
           - metric: metric
             builtIn: true
             direction: higher_is_better
@@ -12942,6 +12971,7 @@ components:
             difference: {}
             missing: 0
             orderEffect: {}
+            pooled: {}
           breakdown: {}
           breakdownReason: no_traces
           environmentDiffers:
@@ -12954,6 +12984,58 @@ components:
             candidate: null
             warns: true
           orderControlled: true
+          groups:
+          - label: label
+            value: ComparisonGroup_value
+            range:
+              low: 7.457744773683766
+              high: 1.1730742509559433
+            cases: 1
+            metrics:
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+          - label: label
+            value: ComparisonGroup_value
+            range:
+              low: 7.457744773683766
+              high: 1.1730742509559433
+            cases: 1
+            metrics:
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+          groupsReason: groupsReason
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
@@ -13057,6 +13139,7 @@ components:
             difference: {}
             missing: 0
             orderEffect: {}
+            pooled: {}
           - metric: metric
             builtIn: true
             direction: higher_is_better
@@ -13068,6 +13151,7 @@ components:
             difference: {}
             missing: 0
             orderEffect: {}
+            pooled: {}
           breakdown: {}
           breakdownReason: no_traces
           environmentDiffers:
@@ -13080,11 +13164,75 @@ components:
             candidate: null
             warns: true
           orderControlled: true
+          groups:
+          - label: label
+            value: ComparisonGroup_value
+            range:
+              low: 7.457744773683766
+              high: 1.1730742509559433
+            cases: 1
+            metrics:
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+          - label: label
+            value: ComparisonGroup_value
+            range:
+              low: 7.457744773683766
+              high: 1.1730742509559433
+            cases: 1
+            metrics:
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+            - metric: metric
+              cases: 0
+              baseline: 9.965781217890562
+              candidate: 9.369310271410669
+              change: ""
+              difference: {}
+              share: {}
+              level: 6.683562403749608
+              reason: reason
+          groupsReason: groupsReason
       properties:
         dataset:
           $ref: "#/components/schemas/Comparison_dataset"
         baseline:
           $ref: "#/components/schemas/RunRef"
+        groupable:
+          description: "1.56.0, advisory: the metadata keys found in the first 2,000\
+            \ cases of the baseline's dataset version; null when they couldn't be\
+            \ read in time. A version's cases don't change, so the list is the same\
+            \ each time it is read. The keys (by case key) hold a string, a number\
+            \ or a boolean in some of those cases, at most 20, in code-unit order.\
+            \ A null never fails the comparison. `groupBy` works on any key. Absent\
+            \ from an older api."
+          items:
+            type: string
+          nullable: true
+          type: array
         candidates:
           items:
             $ref: "#/components/schemas/CandidateComparison"
@@ -13199,6 +13347,7 @@ components:
           difference: {}
           missing: 0
           orderEffect: {}
+          pooled: {}
         - metric: metric
           builtIn: true
           direction: higher_is_better
@@ -13210,6 +13359,7 @@ components:
           difference: {}
           missing: 0
           orderEffect: {}
+          pooled: {}
         breakdown: {}
         breakdownReason: no_traces
         environmentDiffers:
@@ -13222,6 +13372,58 @@ components:
           candidate: null
           warns: true
         orderControlled: true
+        groups:
+        - label: label
+          value: ComparisonGroup_value
+          range:
+            low: 7.457744773683766
+            high: 1.1730742509559433
+          cases: 1
+          metrics:
+          - metric: metric
+            cases: 0
+            baseline: 9.965781217890562
+            candidate: 9.369310271410669
+            change: ""
+            difference: {}
+            share: {}
+            level: 6.683562403749608
+            reason: reason
+          - metric: metric
+            cases: 0
+            baseline: 9.965781217890562
+            candidate: 9.369310271410669
+            change: ""
+            difference: {}
+            share: {}
+            level: 6.683562403749608
+            reason: reason
+        - label: label
+          value: ComparisonGroup_value
+          range:
+            low: 7.457744773683766
+            high: 1.1730742509559433
+          cases: 1
+          metrics:
+          - metric: metric
+            cases: 0
+            baseline: 9.965781217890562
+            candidate: 9.369310271410669
+            change: ""
+            difference: {}
+            share: {}
+            level: 6.683562403749608
+            reason: reason
+          - metric: metric
+            cases: 0
+            baseline: 9.965781217890562
+            candidate: 9.369310271410669
+            change: ""
+            difference: {}
+            share: {}
+            level: 6.683562403749608
+            reason: reason
+        groupsReason: groupsReason
       properties:
         run:
           $ref: "#/components/schemas/RunRef"
@@ -13292,6 +13494,24 @@ components:
             \ each case ran in a known order, alternating, so each scorer and metric\
             \ has its `orderEffect`. False otherwise. Absent from an older api."
           type: boolean
+        groups:
+          description: "1.56.0. With `groupBy`, this candidate's matched cases in\
+            \ groups of the key's values, in value order and `(not set)` last; a group\
+            \ none of them is in is not shown, and a candidate whose cases never set\
+            \ the key has `(not set)` alone. Null without `groupBy`, and when the\
+            \ comparison's case verdicts leave no room for them (`groupsReason`).\
+            \ Absent from an older api."
+          items:
+            $ref: "#/components/schemas/ComparisonGroup"
+          nullable: true
+          type: array
+        groupsReason:
+          description: "1.56.0. Null with `groups`, and without `groupBy`; `too_large`\
+            \ when the groups would take the comparison past its case verdicts limit.\
+            \ A plain string, not an enum, so it can gain values. Absent from an older\
+            \ api."
+          nullable: true
+          type: string
       required:
       - agentErrors
       - breakdown
@@ -13300,6 +13520,196 @@ components:
       - run
       - scorers
       - unfinished
+      type: object
+    ComparisonGroup:
+      description: "1.56.0. One group of a candidate's matched cases, by the value\
+        \ each holds of the `groupBy` key. It has numbers, never a verdict."
+      example:
+        label: label
+        value: ComparisonGroup_value
+        range:
+          low: 7.457744773683766
+          high: 1.1730742509559433
+        cases: 1
+        metrics:
+        - metric: metric
+          cases: 0
+          baseline: 9.965781217890562
+          candidate: 9.369310271410669
+          change: ""
+          difference: {}
+          share: {}
+          level: 6.683562403749608
+          reason: reason
+        - metric: metric
+          cases: 0
+          baseline: 9.965781217890562
+          candidate: 9.369310271410669
+          change: ""
+          difference: {}
+          share: {}
+          level: 6.683562403749608
+          reason: reason
+      properties:
+        label:
+          description: "The value as written (`4`, `true`, `search`), a bin's range\
+            \ (`< 11`, `11 to < 21`, `≥ 21`), or `(not set)`."
+          type: string
+        value:
+          $ref: "#/components/schemas/ComparisonGroup_value"
+        range:
+          $ref: "#/components/schemas/ComparisonGroup_range"
+        cases:
+          description: The candidate's matched cases in the group.
+          format: int64
+          minimum: 1
+          type: integer
+        metrics:
+          description: "Each output metric both runs carry and each declared ratio,\
+            \ by name; never `agent_error_rate`."
+          items:
+            $ref: "#/components/schemas/GroupMetric"
+          type: array
+      required:
+      - cases
+      - label
+      - metrics
+      - range
+      - value
+      type: object
+    GroupMetric:
+      description: "1.56.0. A metric within a group: numbers, never a verdict. A plain\
+        \ metric is each run's mean of its case means over the group's cases that\
+        \ have it in both runs, and the mean paired change (candidate less baseline);\
+        \ a ratio is each run's total and the candidate's change and difference, as\
+        \ `MetricPooled` has them."
+      example:
+        metric: metric
+        cases: 0
+        baseline: 9.965781217890562
+        candidate: 9.369310271410669
+        change: ""
+        difference: {}
+        share: {}
+        level: 6.683562403749608
+        reason: reason
+      properties:
+        metric:
+          type: string
+        cases:
+          description: "The group's cases that have the metric in both runs (a ratio's:\
+            \ those both runs have a usable trial of)."
+          format: int64
+          minimum: 0
+          type: integer
+        baseline:
+          description: "The baseline's mean, or total for a ratio; null when undefined\
+            \ or too large."
+          format: double
+          nullable: true
+          type: number
+        candidate:
+          description: "The candidate's mean, or total for a ratio; null when undefined\
+            \ or too large."
+          format: double
+          nullable: true
+          type: number
+        change:
+          allOf:
+          - $ref: "#/components/schemas/PooledEstimate"
+          description: "A plain metric: the mean paired difference (candidate less\
+            \ baseline) in `value`. A ratio: the candidate's total over the baseline's,\
+            \ less 1. `low` and `high` are null without an interval (`reason`)."
+        difference:
+          allOf:
+          - $ref: "#/components/schemas/PooledEstimate"
+          description: A ratio's candidate total less the baseline's; null for a plain
+            metric.
+          nullable: true
+          type: object
+        share:
+          allOf:
+          - $ref: "#/components/schemas/GroupShare"
+          description: "A ratio's parts in this group as a share of the whole comparison's\
+            \ sums (the group's Σ over all matched cases' Σ), for each run; null for\
+            \ a plain metric and for a ratio too large to total. A part is null unless\
+            \ the whole comparison's sum is above 0 and the share is finite."
+          nullable: true
+          type: object
+        level:
+          description: "The interval's level, 1 − 0.05 / k for this candidate's groups\
+            \ (k: the groups it shows, so candidates of one comparison can differ).\
+            \ Null only when no interval was attempted (`reason` `too_few` or `too_large`);\
+            \ set with the ends null when the attempt left them undefined (`few_denominators`)."
+          format: double
+          nullable: true
+          type: number
+        reason:
+          description: "Null with an interval. `too_few`: under 10 cases, the values\
+            \ without an interval. `too_large`: values too large to total. A ratio\
+            \ under 10 cases (usable ones: 0, or a zero denominator, included) is\
+            \ `too_few`; with 10 or more it also has `no_denominator` and `few_denominators`,\
+            \ as `MetricPooled.reason`; `no_cases` is never a group's. A plain string,\
+            \ not an enum, so it can gain values."
+          nullable: true
+          type: string
+      required:
+      - baseline
+      - candidate
+      - cases
+      - change
+      - difference
+      - level
+      - metric
+      - reason
+      - share
+      type: object
+    GroupShare:
+      description: "1.56.0. A group's share of a ratio's parts, for each run."
+      properties:
+        baseline:
+          $ref: "#/components/schemas/GroupSharePart"
+        candidate:
+          $ref: "#/components/schemas/GroupSharePart"
+      required:
+      - baseline
+      - candidate
+      type: object
+    GroupSharePart:
+      properties:
+        numerator:
+          description: The group's numerator sum over the whole's; null unless the
+            whole comparison's sum is above 0 and the share is finite.
+          format: double
+          nullable: true
+          type: number
+        denominator:
+          description: The group's denominator sum over the whole's; null unless the
+            whole comparison's sum is above 0 and the share is finite.
+          format: double
+          nullable: true
+          type: number
+      required:
+      - denominator
+      - numerator
+      type: object
+    GroupRefusal:
+      description: "A grouping refused (1.56.0, `getComparison`): `unknown_group_key`\
+        \ (no case of the version sets the key; with `groupBy`) or `too_many_groups`\
+        \ (over 8 groups of values; with `limit`). A plain string, not an enum, so\
+        \ it can gain values."
+      properties:
+        error:
+          type: string
+        groupBy:
+          description: "For `unknown_group_key`, the key as sent."
+          type: string
+        limit:
+          description: "For `too_many_groups`, the most groups of values."
+          format: int64
+          type: integer
+      required:
+      - error
       type: object
     OrderEffect:
       description: "1.55.0. How much the order mattered, for a run pair: the mean\
@@ -14091,6 +14501,7 @@ components:
         difference: {}
         missing: 0
         orderEffect: {}
+        pooled: {}
       properties:
         metric:
           type: string
@@ -14162,6 +14573,15 @@ components:
             \ api."
           nullable: true
           type: object
+        pooled:
+          allOf:
+          - $ref: "#/components/schemas/MetricPooled"
+          description: "1.56.0. For a metric declared a ratio (`setMetric`): each\
+            \ run's total over the matched cases both completed, and the candidate's\
+            \ change and difference with their intervals. Never a verdict. Null for\
+            \ every other metric. Absent from an older api."
+          nullable: true
+          type: object
       required:
       - builtIn
       - direction
@@ -14169,6 +14589,124 @@ components:
       - missing
       - presentIn
       - verdict
+      type: object
+    MetricPooled:
+      description: "1.56.0. A declared ratio's totals: each run's Σ numerator / Σ\
+        \ denominator over the cases both runs have a usable trial of, and the candidate's\
+        \ change and difference with a 95% paired bootstrap interval over cases. Beside\
+        \ the metric's paired verdict, never one."
+      properties:
+        numerator:
+          description: The metric the ratio is the sum of.
+          type: string
+        denominator:
+          description: The metric the ratio is the sum over.
+          type: string
+        cases:
+          description: "The matched cases used: both runs have a usable trial of them."
+          format: int64
+          minimum: 0
+          type: integer
+        leftOut:
+          description: "Trials of the matched cases that weren't usable, both runs\
+            \ together."
+          format: int64
+          minimum: 0
+          type: integer
+        baseline:
+          allOf:
+          - $ref: "#/components/schemas/PooledSums"
+          description: The baseline's sums and total; null when `reason` is `too_large`.
+          nullable: true
+          type: object
+        candidate:
+          allOf:
+          - $ref: "#/components/schemas/PooledSums"
+          description: The candidate's sums and total; null when `reason` is `too_large`.
+          nullable: true
+          type: object
+        change:
+          allOf:
+          - $ref: "#/components/schemas/PooledEstimate"
+          description: "The candidate's total over the baseline's, less 1."
+        difference:
+          allOf:
+          - $ref: "#/components/schemas/PooledEstimate"
+          description: The candidate's total less the baseline's.
+        effectiveCases:
+          description: "The number of equal-denominator cases that would give the\
+            \ same spread, the smaller of the two runs'; never over `cases`. Null\
+            \ when it is undefined (`reason` says why)."
+          format: double
+          nullable: true
+          type: number
+        reason:
+          description: "Null when the totals and intervals are all given. Else why\
+            \ something is missing: `no_cases` (no case used), `no_denominator` (a\
+            \ run's denominators sum to 0), `too_few` (under 10 cases: the totals,\
+            \ no interval), `few_denominators` (a resample left a quantity with a\
+            \ value undefined: a run's Σd of 0, or for `change` a baseline total of\
+            \ 0, as with a rare numerator), `too_large` (past the comparison's case-verdict\
+            \ limit, or values too large to total). A plain string, not an enum, so\
+            \ it can gain values."
+          nullable: true
+          type: string
+      required:
+      - baseline
+      - candidate
+      - cases
+      - change
+      - denominator
+      - difference
+      - effectiveCases
+      - leftOut
+      - numerator
+      - reason
+      type: object
+    PooledSums:
+      description: 1.56.0. One run's sums over the cases used.
+      properties:
+        numerator:
+          description: Σ of the cases' mean numerators.
+          format: double
+          type: number
+        denominator:
+          description: Σ of the cases' mean denominators.
+          format: double
+          type: number
+        total:
+          description: Σ numerator / Σ denominator; null when the denominator sums
+            to 0.
+          format: double
+          nullable: true
+          type: number
+      required:
+      - denominator
+      - numerator
+      - total
+      type: object
+    PooledEstimate:
+      description: "1.56.0. A number and the ends of its interval, each null when\
+        \ undefined or not asked for (a reason says why)."
+      properties:
+        value:
+          format: double
+          nullable: true
+          type: number
+        low:
+          description: The interval's low end.
+          format: double
+          nullable: true
+          type: number
+        high:
+          description: The interval's high end.
+          format: double
+          nullable: true
+          type: number
+      required:
+      - high
+      - low
+      - value
       type: object
     MetricDifference:
       description: "A metric's numbers without a verdict (1.51.0), as a `Verdict`\
@@ -14207,6 +14745,7 @@ components:
         - name: name
           direction: direction
           unit: unit
+          ratio: {}
           source: source
           guessed: guessed
           setBy: setBy
@@ -14214,6 +14753,7 @@ components:
         - name: name
           direction: direction
           unit: unit
+          ratio: {}
           source: source
           guessed: guessed
           setBy: setBy
@@ -14232,6 +14772,7 @@ components:
         name: name
         direction: direction
         unit: unit
+        ratio: {}
         source: source
         guessed: guessed
         setBy: setBy
@@ -14249,6 +14790,13 @@ components:
           description: "The declared unit, for display only; null when none."
           nullable: true
           type: string
+        ratio:
+          allOf:
+          - $ref: "#/components/schemas/MetricRatio"
+          description: "1.56.0. The two output metrics this one is a rate of (`setMetric`),\
+            \ or null when it isn't a ratio. Absent from an older api."
+          nullable: true
+          type: object
         source:
           description: "Where a comparison takes the metric's direction from: `declared`,\
             \ `name` (a guess from its name) or `unset` (no verdict until one is declared).\
@@ -14283,6 +14831,7 @@ components:
       example:
         direction: higher
         unit: unit
+        ratio: {}
       properties:
         direction:
           description: Anything else is 400 `invalid_direction`.
@@ -14299,8 +14848,34 @@ components:
           minLength: 1
           nullable: true
           type: string
+        ratio:
+          allOf:
+          - $ref: "#/components/schemas/MetricRatio"
+          description: "1.56.0. Declares the metric a rate of two output metrics,\
+            \ so comparisons answer its totals. Absent keeps the stored ratio; null\
+            \ removes it. Every ratio failure is 400 `invalid_ratio` (setMetric's\
+            \ description has the rules)."
+          nullable: true
+          type: object
       required:
       - direction
+      type: object
+    MetricRatio:
+      description: "A rate's parts (1.56.0): the metric is `numerator` over `denominator`,\
+        \ each an output metric's name. Open, so an answer can gain fields; `setMetric`\
+        \ refuses any other key in a request (400 `invalid_ratio`)."
+      properties:
+        numerator:
+          maxLength: 200
+          minLength: 1
+          type: string
+        denominator:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+      - denominator
+      - numerator
       type: object
     MetricRefusal:
       description: "A metric declaration refused (1.51.0): `reserved_metric` (`agent_error_rate`\
@@ -14483,8 +15058,8 @@ components:
         candidates:
         - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        limit: 7
-        size: 1
+        limit: 8
+        size: 9
         unit: trial_values
         narrowWith:
         - candidate
@@ -14515,7 +15090,8 @@ components:
           type: integer
         size:
           description: "For `comparison_too_large` and `too_many_metrics`, what was\
-            \ asked."
+            \ asked; for `case_verdicts`, the count when the limit was passed, so\
+            \ at least that many."
           format: int64
           type: integer
         unit:
@@ -17438,6 +18014,10 @@ components:
       - acceptances
       - nextCursor
       type: object
+    getComparison_422_response:
+      anyOf:
+      - $ref: "#/components/schemas/ComparisonRefused"
+      - $ref: "#/components/schemas/GroupRefusal"
     estimateComparison_422_response:
       oneOf:
       - $ref: "#/components/schemas/ComparisonRefused"
@@ -18632,6 +19212,34 @@ components:
       required:
       - baseline
       - candidate
+      type: object
+    ComparisonGroup_value:
+      description: The group's value; null for a bin and for `(not set)`.
+      nullable: true
+      oneOf:
+      - type: string
+      - format: double
+        type: number
+      - type: boolean
+    ComparisonGroup_range:
+      description: "A bin's edges, [low, high), null at an open end; null for a group\
+        \ of one value and for `(not set)`."
+      example:
+        low: 7.457744773683766
+        high: 1.1730742509559433
+      nullable: true
+      properties:
+        low:
+          format: double
+          nullable: true
+          type: number
+        high:
+          format: double
+          nullable: true
+          type: number
+      required:
+      - high
+      - low
       type: object
     Breakdown_traces:
       description: "The traced trials of those cases, in each run."

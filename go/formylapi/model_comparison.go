@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -23,6 +23,8 @@ var _ MappedNullable = &Comparison{}
 type Comparison struct {
 	Dataset ComparisonDataset `json:"dataset"`
 	Baseline RunRef `json:"baseline"`
+	// 1.56.0, advisory: the metadata keys found in the first 2,000 cases of the baseline's dataset version; null when they couldn't be read in time. A version's cases don't change, so the list is the same each time it is read. The keys (by case key) hold a string, a number or a boolean in some of those cases, at most 20, in code-unit order. A null never fails the comparison. `groupBy` works on any key. Absent from an older api.
+	Groupable []string `json:"groupable,omitempty"`
 	Candidates []CandidateComparison `json:"candidates"`
 	AdditionalProperties map[string]interface{}
 }
@@ -97,6 +99,39 @@ func (o *Comparison) SetBaseline(v RunRef) {
 	o.Baseline = v
 }
 
+// GetGroupable returns the Groupable field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Comparison) GetGroupable() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.Groupable
+}
+
+// GetGroupableOk returns a tuple with the Groupable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Comparison) GetGroupableOk() ([]string, bool) {
+	if o == nil || IsNil(o.Groupable) {
+		return nil, false
+	}
+	return o.Groupable, true
+}
+
+// HasGroupable returns a boolean if a field has been set.
+func (o *Comparison) HasGroupable() bool {
+	if o != nil && !IsNil(o.Groupable) {
+		return true
+	}
+
+	return false
+}
+
+// SetGroupable gets a reference to the given []string and assigns it to the Groupable field.
+func (o *Comparison) SetGroupable(v []string) {
+	o.Groupable = v
+}
+
 // GetCandidates returns the Candidates field value
 func (o *Comparison) GetCandidates() []CandidateComparison {
 	if o == nil {
@@ -133,6 +168,9 @@ func (o Comparison) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["dataset"] = o.Dataset
 	toSerialize["baseline"] = o.Baseline
+	if o.Groupable != nil {
+		toSerialize["groupable"] = o.Groupable
+	}
 	toSerialize["candidates"] = o.Candidates
 
 	for key, value := range o.AdditionalProperties {
@@ -181,6 +219,7 @@ func (o *Comparison) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "dataset")
 		delete(additionalProperties, "baseline")
+		delete(additionalProperties, "groupable")
 		delete(additionalProperties, "candidates")
 		o.AdditionalProperties = additionalProperties
 	}

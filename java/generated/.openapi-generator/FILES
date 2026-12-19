@@ -40,6 +40,9 @@ docs/ComparisonEstimateAssumed.md
 docs/ComparisonEstimatePilot.md
 docs/ComparisonEstimatePilotTrials.md
 docs/ComparisonEstimateTarget.md
+docs/ComparisonGroup.md
+docs/ComparisonGroupRange.md
+docs/ComparisonGroupValue.md
 docs/ComparisonRefused.md
 docs/CompleteOutputs200Response.md
 docs/CompleteOutputsRequest.md
@@ -103,10 +106,15 @@ docs/EstimateRepeat.md
 docs/EstimateRepeats.md
 docs/EstimateScorer.md
 docs/FinishRunRequest.md
+docs/GetComparison422Response.md
 docs/GetConversation200Response.md
 docs/GetSetup200Response.md
 docs/GetSetup200ResponseSteps.md
 docs/GetTrace200Response.md
+docs/GroupMetric.md
+docs/GroupRefusal.md
+docs/GroupShare.md
+docs/GroupSharePart.md
 docs/JudgeCost.md
 docs/ListAcceptances200Response.md
 docs/ListApiKeys200Response.md
@@ -133,6 +141,8 @@ docs/MetricComparison.md
 docs/MetricDeclaration.md
 docs/MetricDifference.md
 docs/MetricDirectionRefusal.md
+docs/MetricPooled.md
+docs/MetricRatio.md
 docs/MetricRefusal.md
 docs/ModelBreakdown.md
 docs/ModelCase.md
@@ -167,6 +177,8 @@ docs/Plan.md
 docs/PlaygroundEvaluationRefused.md
 docs/PlaygroundEvaluationsBusy.md
 docs/PlaygroundLimit.md
+docs/PooledEstimate.md
+docs/PooledSums.md
 docs/PresentIn.md
 docs/Price.md
 docs/PriceChange.md
@@ -321,6 +333,9 @@ src/main/java/ai/formyl/model/ComparisonEstimateAssumed.java
 src/main/java/ai/formyl/model/ComparisonEstimatePilot.java
 src/main/java/ai/formyl/model/ComparisonEstimatePilotTrials.java
 src/main/java/ai/formyl/model/ComparisonEstimateTarget.java
+src/main/java/ai/formyl/model/ComparisonGroup.java
+src/main/java/ai/formyl/model/ComparisonGroupRange.java
+src/main/java/ai/formyl/model/ComparisonGroupValue.java
 src/main/java/ai/formyl/model/ComparisonRefused.java
 src/main/java/ai/formyl/model/CompleteOutputs200Response.java
 src/main/java/ai/formyl/model/CompleteOutputsRequest.java
@@ -383,10 +398,15 @@ src/main/java/ai/formyl/model/EstimateRepeat.java
 src/main/java/ai/formyl/model/EstimateRepeats.java
 src/main/java/ai/formyl/model/EstimateScorer.java
 src/main/java/ai/formyl/model/FinishRunRequest.java
+src/main/java/ai/formyl/model/GetComparison422Response.java
 src/main/java/ai/formyl/model/GetConversation200Response.java
 src/main/java/ai/formyl/model/GetSetup200Response.java
 src/main/java/ai/formyl/model/GetSetup200ResponseSteps.java
 src/main/java/ai/formyl/model/GetTrace200Response.java
+src/main/java/ai/formyl/model/GroupMetric.java
+src/main/java/ai/formyl/model/GroupRefusal.java
+src/main/java/ai/formyl/model/GroupShare.java
+src/main/java/ai/formyl/model/GroupSharePart.java
 src/main/java/ai/formyl/model/JudgeCost.java
 src/main/java/ai/formyl/model/ListAcceptances200Response.java
 src/main/java/ai/formyl/model/ListApiKeys200Response.java
@@ -413,6 +433,8 @@ src/main/java/ai/formyl/model/MetricComparison.java
 src/main/java/ai/formyl/model/MetricDeclaration.java
 src/main/java/ai/formyl/model/MetricDifference.java
 src/main/java/ai/formyl/model/MetricDirectionRefusal.java
+src/main/java/ai/formyl/model/MetricPooled.java
+src/main/java/ai/formyl/model/MetricRatio.java
 src/main/java/ai/formyl/model/MetricRefusal.java
 src/main/java/ai/formyl/model/ModelBreakdown.java
 src/main/java/ai/formyl/model/ModelCase.java
@@ -447,6 +469,8 @@ src/main/java/ai/formyl/model/Plan.java
 src/main/java/ai/formyl/model/PlaygroundEvaluationRefused.java
 src/main/java/ai/formyl/model/PlaygroundEvaluationsBusy.java
 src/main/java/ai/formyl/model/PlaygroundLimit.java
+src/main/java/ai/formyl/model/PooledEstimate.java
+src/main/java/ai/formyl/model/PooledSums.java
 src/main/java/ai/formyl/model/PresentIn.java
 src/main/java/ai/formyl/model/Price.java
 src/main/java/ai/formyl/model/PriceChange.java

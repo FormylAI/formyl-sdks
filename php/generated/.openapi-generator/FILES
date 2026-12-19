@@ -41,6 +41,9 @@ docs/Model/ComparisonEstimateAssumed.md
 docs/Model/ComparisonEstimatePilot.md
 docs/Model/ComparisonEstimatePilotTrials.md
 docs/Model/ComparisonEstimateTarget.md
+docs/Model/ComparisonGroup.md
+docs/Model/ComparisonGroupRange.md
+docs/Model/ComparisonGroupValue.md
 docs/Model/ComparisonRefused.md
 docs/Model/CompleteOutputs200Response.md
 docs/Model/CompleteOutputsRequest.md
@@ -103,10 +106,15 @@ docs/Model/EstimateRepeat.md
 docs/Model/EstimateRepeats.md
 docs/Model/EstimateScorer.md
 docs/Model/FinishRunRequest.md
+docs/Model/GetComparison422Response.md
 docs/Model/GetConversation200Response.md
 docs/Model/GetSetup200Response.md
 docs/Model/GetSetup200ResponseSteps.md
 docs/Model/GetTrace200Response.md
+docs/Model/GroupMetric.md
+docs/Model/GroupRefusal.md
+docs/Model/GroupShare.md
+docs/Model/GroupSharePart.md
 docs/Model/JudgeCost.md
 docs/Model/ListAcceptances200Response.md
 docs/Model/ListApiKeys200Response.md
@@ -133,6 +141,8 @@ docs/Model/MetricComparison.md
 docs/Model/MetricDeclaration.md
 docs/Model/MetricDifference.md
 docs/Model/MetricDirectionRefusal.md
+docs/Model/MetricPooled.md
+docs/Model/MetricRatio.md
 docs/Model/MetricRefusal.md
 docs/Model/ModelBreakdown.md
 docs/Model/ModelCase.md
@@ -167,6 +177,8 @@ docs/Model/Plan.md
 docs/Model/PlaygroundEvaluationRefused.md
 docs/Model/PlaygroundEvaluationsBusy.md
 docs/Model/PlaygroundLimit.md
+docs/Model/PooledEstimate.md
+docs/Model/PooledSums.md
 docs/Model/PresentIn.md
 docs/Model/Price.md
 docs/Model/PriceChange.md
@@ -310,6 +322,9 @@ lib/Model/ComparisonEstimateAssumed.php
 lib/Model/ComparisonEstimatePilot.php
 lib/Model/ComparisonEstimatePilotTrials.php
 lib/Model/ComparisonEstimateTarget.php
+lib/Model/ComparisonGroup.php
+lib/Model/ComparisonGroupRange.php
+lib/Model/ComparisonGroupValue.php
 lib/Model/ComparisonRefused.php
 lib/Model/CompleteOutputs200Response.php
 lib/Model/CompleteOutputsRequest.php
@@ -372,10 +387,15 @@ lib/Model/EstimateRepeat.php
 lib/Model/EstimateRepeats.php
 lib/Model/EstimateScorer.php
 lib/Model/FinishRunRequest.php
+lib/Model/GetComparison422Response.php
 lib/Model/GetConversation200Response.php
 lib/Model/GetSetup200Response.php
 lib/Model/GetSetup200ResponseSteps.php
 lib/Model/GetTrace200Response.php
+lib/Model/GroupMetric.php
+lib/Model/GroupRefusal.php
+lib/Model/GroupShare.php
+lib/Model/GroupSharePart.php
 lib/Model/JudgeCost.php
 lib/Model/ListAcceptances200Response.php
 lib/Model/ListApiKeys200Response.php
@@ -402,6 +422,8 @@ lib/Model/MetricComparison.php
 lib/Model/MetricDeclaration.php
 lib/Model/MetricDifference.php
 lib/Model/MetricDirectionRefusal.php
+lib/Model/MetricPooled.php
+lib/Model/MetricRatio.php
 lib/Model/MetricRefusal.php
 lib/Model/ModelBreakdown.php
 lib/Model/ModelCase.php
@@ -437,6 +459,8 @@ lib/Model/Plan.php
 lib/Model/PlaygroundEvaluationRefused.php
 lib/Model/PlaygroundEvaluationsBusy.php
 lib/Model/PlaygroundLimit.php
+lib/Model/PooledEstimate.php
+lib/Model/PooledSums.php
 lib/Model/PresentIn.php
 lib/Model/Price.php
 lib/Model/PriceChange.php

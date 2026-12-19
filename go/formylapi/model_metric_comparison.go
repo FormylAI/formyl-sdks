@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -41,6 +41,8 @@ type MetricComparison struct {
 	Missing int64 `json:"missing"`
 	// 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair's order effects are counted before the breakdown). Absent from an older api.
 	OrderEffect NullableOrderEffect `json:"orderEffect,omitempty"`
+	// 1.56.0. For a metric declared a ratio (`setMetric`): each run's total over the matched cases both completed, and the candidate's change and difference with their intervals. Never a verdict. Null for every other metric. Absent from an older api.
+	Pooled NullableMetricPooled `json:"pooled,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -405,6 +407,48 @@ func (o *MetricComparison) UnsetOrderEffect() {
 	o.OrderEffect.Unset()
 }
 
+// GetPooled returns the Pooled field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MetricComparison) GetPooled() MetricPooled {
+	if o == nil || IsNil(o.Pooled.Get()) {
+		var ret MetricPooled
+		return ret
+	}
+	return *o.Pooled.Get()
+}
+
+// GetPooledOk returns a tuple with the Pooled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MetricComparison) GetPooledOk() (*MetricPooled, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Pooled.Get(), o.Pooled.IsSet()
+}
+
+// HasPooled returns a boolean if a field has been set.
+func (o *MetricComparison) HasPooled() bool {
+	if o != nil && o.Pooled.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPooled gets a reference to the given NullableMetricPooled and assigns it to the Pooled field.
+func (o *MetricComparison) SetPooled(v MetricPooled) {
+	o.Pooled.Set(&v)
+}
+// SetPooledNil sets the value for Pooled to be an explicit nil
+func (o *MetricComparison) SetPooledNil() {
+	o.Pooled.Set(nil)
+}
+
+// UnsetPooled ensures that no value is present for Pooled, not even an explicit nil
+func (o *MetricComparison) UnsetPooled() {
+	o.Pooled.Unset()
+}
+
 func (o MetricComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -435,6 +479,9 @@ func (o MetricComparison) ToMap() (map[string]interface{}, error) {
 	toSerialize["missing"] = o.Missing
 	if o.OrderEffect.IsSet() {
 		toSerialize["orderEffect"] = o.OrderEffect.Get()
+	}
+	if o.Pooled.IsSet() {
+		toSerialize["pooled"] = o.Pooled.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -495,6 +542,7 @@ func (o *MetricComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "difference")
 		delete(additionalProperties, "missing")
 		delete(additionalProperties, "orderEffect")
+		delete(additionalProperties, "pooled")
 		o.AdditionalProperties = additionalProperties
 	}
 

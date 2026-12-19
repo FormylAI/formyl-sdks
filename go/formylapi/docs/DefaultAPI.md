@@ -2561,7 +2561,7 @@ Name | Type | Description  | Notes
 
 ## GetComparison
 
-> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).Execute()
+> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Execute()
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
@@ -2584,10 +2584,12 @@ func main() {
 	candidate := []string{"Inner_example"} // []string | The candidate runs, each compared with the baseline (`candidate=<id>&candidate=<id>`).
 	scorer := []string{"Inner_example"} // []string | Only these scorers (each an ID or a name of one of the runs' scorers, or, 1.18.0, of a pairwise scorer of the project; else 422 `unknown_scorer`), and only their scores (and pairings) are read. All of them when left out. (optional)
 	metrics := "metrics_example" // string | `none` leaves out the outputs' metrics, and doesn't read them; the built-in `agent_error_rate` stays. (optional) (default to "all")
+	groupBy := "groupBy_example" // string | A key of the cases' metadata to split each candidate's matched cases by (`groups`, 1.56.0). Any key works, listed in `groupable` or not; 422 `unknown_group_key` when no case of the version sets it, and `too_many_groups` over 8 groups of values. (optional)
+	groupEdges := "groupEdges_example" // string | With `groupBy` on a numeric key, comma-separated edges in increasing order (`11,21`), at most 7, to bin it (1.56.0): the bins are `< 11`, `11 to < 21` and `≥ 21`. Edges asked for win over the key's own values. 400 on any other key or on edges that aren't numbers in increasing order, and 400 `bad_request` without `groupBy`; 422 `too_many_groups` over 7 edges. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).Execute()
+	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2612,6 +2614,8 @@ Name | Type | Description  | Notes
  **candidate** | **[]string** | The candidate runs, each compared with the baseline (&#x60;candidate&#x3D;&lt;id&gt;&amp;candidate&#x3D;&lt;id&gt;&#x60;). | 
  **scorer** | **[]string** | Only these scorers (each an ID or a name of one of the runs&#39; scorers, or, 1.18.0, of a pairwise scorer of the project; else 422 &#x60;unknown_scorer&#x60;), and only their scores (and pairings) are read. All of them when left out. | 
  **metrics** | **string** | &#x60;none&#x60; leaves out the outputs&#39; metrics, and doesn&#39;t read them; the built-in &#x60;agent_error_rate&#x60; stays. | [default to &quot;all&quot;]
+ **groupBy** | **string** | A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values. | 
+ **groupEdges** | **string** | With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges. | 
 
 ### Return type
 

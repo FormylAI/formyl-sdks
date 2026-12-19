@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.55.0
+API version: 1.56.0
 Contact: support@formyl.ai
 */
 
@@ -27,6 +27,8 @@ type ProjectMetric struct {
 	Direction NullableString `json:"direction"`
 	// The declared unit, for display only; null when none.
 	Unit NullableString `json:"unit"`
+	// 1.56.0. The two output metrics this one is a rate of (`setMetric`), or null when it isn't a ratio. Absent from an older api.
+	Ratio NullableMetricRatio `json:"ratio,omitempty"`
 	// Where a comparison takes the metric's direction from: `declared`, `name` (a guess from its name) or `unset` (no verdict until one is declared). A plain string, not an enum, as `MetricComparison.directionSource`.
 	Source string `json:"source"`
 	// The direction the name alone gives, `higher_is_better` or `lower_is_better`, or null when the name isn't clear (getComparison's description has the rule).
@@ -138,6 +140,48 @@ func (o *ProjectMetric) GetUnitOk() (*string, bool) {
 // SetUnit sets field value
 func (o *ProjectMetric) SetUnit(v string) {
 	o.Unit.Set(&v)
+}
+
+// GetRatio returns the Ratio field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ProjectMetric) GetRatio() MetricRatio {
+	if o == nil || IsNil(o.Ratio.Get()) {
+		var ret MetricRatio
+		return ret
+	}
+	return *o.Ratio.Get()
+}
+
+// GetRatioOk returns a tuple with the Ratio field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ProjectMetric) GetRatioOk() (*MetricRatio, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ratio.Get(), o.Ratio.IsSet()
+}
+
+// HasRatio returns a boolean if a field has been set.
+func (o *ProjectMetric) HasRatio() bool {
+	if o != nil && o.Ratio.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRatio gets a reference to the given NullableMetricRatio and assigns it to the Ratio field.
+func (o *ProjectMetric) SetRatio(v MetricRatio) {
+	o.Ratio.Set(&v)
+}
+// SetRatioNil sets the value for Ratio to be an explicit nil
+func (o *ProjectMetric) SetRatioNil() {
+	o.Ratio.Set(nil)
+}
+
+// UnsetRatio ensures that no value is present for Ratio, not even an explicit nil
+func (o *ProjectMetric) UnsetRatio() {
+	o.Ratio.Unset()
 }
 
 // GetSource returns the Source field value
@@ -255,6 +299,9 @@ func (o ProjectMetric) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["direction"] = o.Direction.Get()
 	toSerialize["unit"] = o.Unit.Get()
+	if o.Ratio.IsSet() {
+		toSerialize["ratio"] = o.Ratio.Get()
+	}
 	toSerialize["source"] = o.Source
 	toSerialize["guessed"] = o.Guessed.Get()
 	toSerialize["setBy"] = o.SetBy.Get()
@@ -311,6 +358,7 @@ func (o *ProjectMetric) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "direction")
 		delete(additionalProperties, "unit")
+		delete(additionalProperties, "ratio")
 		delete(additionalProperties, "source")
 		delete(additionalProperties, "guessed")
 		delete(additionalProperties, "setBy")

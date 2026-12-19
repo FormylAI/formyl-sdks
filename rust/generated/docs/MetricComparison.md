@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **difference** | Option<[**models::MetricDifference**](MetricDifference.md)> | 1.51.0. The numbers of a metric both runs carry whose `verdict` is null because it is informational or unset: the mean difference (candidate minus baseline), its 95% interval and the cases compared, from the same seeded computation a verdict would use. Null otherwise; absent from an older api. | [optional]
 **missing** | **i64** | Trials of the matched cases completed `ok` without the metric, both runs together. | 
 **order_effect** | Option<[**models::OrderEffect**](OrderEffect.md)> | 1.55.0. For a metric both runs carry (informational and unset ones too), when they are a run pair: how much more the candidate measured where it ran second than where it ran first. Null when the runs aren't a pair, when either order has fewer than 5 usable cases, or when it would take the comparison past its case verdicts limit (a run pair's order effects are counted before the breakdown). Absent from an older api. | [optional]
+**pooled** | Option<[**models::MetricPooled**](MetricPooled.md)> | 1.56.0. For a metric declared a ratio (`setMetric`): each run's total over the matched cases both completed, and the candidate's change and difference with their intervals. Never a verdict. Null for every other metric. Absent from an older api. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

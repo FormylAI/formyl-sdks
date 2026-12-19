@@ -42,6 +42,9 @@ docs/models/ComparisonEstimateAssumed.md
 docs/models/ComparisonEstimatePilot.md
 docs/models/ComparisonEstimatePilotTrials.md
 docs/models/ComparisonEstimateTarget.md
+docs/models/ComparisonGroup.md
+docs/models/ComparisonGroupRange.md
+docs/models/ComparisonGroupValue.md
 docs/models/ComparisonRefused.md
 docs/models/CompleteOutputs200Response.md
 docs/models/CompleteOutputsRequest.md
@@ -104,10 +107,15 @@ docs/models/EstimateRepeat.md
 docs/models/EstimateRepeats.md
 docs/models/EstimateScorer.md
 docs/models/FinishRunRequest.md
+docs/models/GetComparison422Response.md
 docs/models/GetConversation200Response.md
 docs/models/GetSetup200Response.md
 docs/models/GetSetup200ResponseSteps.md
 docs/models/GetTrace200Response.md
+docs/models/GroupMetric.md
+docs/models/GroupRefusal.md
+docs/models/GroupShare.md
+docs/models/GroupSharePart.md
 docs/models/JudgeCost.md
 docs/models/ListAcceptances200Response.md
 docs/models/ListApiKeys200Response.md
@@ -134,6 +142,8 @@ docs/models/MetricComparison.md
 docs/models/MetricDeclaration.md
 docs/models/MetricDifference.md
 docs/models/MetricDirectionRefusal.md
+docs/models/MetricPooled.md
+docs/models/MetricRatio.md
 docs/models/MetricRefusal.md
 docs/models/ModelBreakdown.md
 docs/models/ModelMachine.md
@@ -167,6 +177,8 @@ docs/models/Plan.md
 docs/models/PlaygroundEvaluationRefused.md
 docs/models/PlaygroundEvaluationsBusy.md
 docs/models/PlaygroundLimit.md
+docs/models/PooledEstimate.md
+docs/models/PooledSums.md
 docs/models/PresentIn.md
 docs/models/Price.md
 docs/models/PriceChange.md
@@ -327,6 +339,9 @@ src/Formyl/Model/ComparisonEstimateAssumed.cs
 src/Formyl/Model/ComparisonEstimatePilot.cs
 src/Formyl/Model/ComparisonEstimatePilotTrials.cs
 src/Formyl/Model/ComparisonEstimateTarget.cs
+src/Formyl/Model/ComparisonGroup.cs
+src/Formyl/Model/ComparisonGroupRange.cs
+src/Formyl/Model/ComparisonGroupValue.cs
 src/Formyl/Model/ComparisonRefused.cs
 src/Formyl/Model/CompleteOutputs200Response.cs
 src/Formyl/Model/CompleteOutputsRequest.cs
@@ -389,10 +404,15 @@ src/Formyl/Model/EstimateRepeat.cs
 src/Formyl/Model/EstimateRepeats.cs
 src/Formyl/Model/EstimateScorer.cs
 src/Formyl/Model/FinishRunRequest.cs
+src/Formyl/Model/GetComparison422Response.cs
 src/Formyl/Model/GetConversation200Response.cs
 src/Formyl/Model/GetSetup200Response.cs
 src/Formyl/Model/GetSetup200ResponseSteps.cs
 src/Formyl/Model/GetTrace200Response.cs
+src/Formyl/Model/GroupMetric.cs
+src/Formyl/Model/GroupRefusal.cs
+src/Formyl/Model/GroupShare.cs
+src/Formyl/Model/GroupSharePart.cs
 src/Formyl/Model/JudgeCost.cs
 src/Formyl/Model/ListAcceptances200Response.cs
 src/Formyl/Model/ListApiKeys200Response.cs
@@ -419,6 +439,8 @@ src/Formyl/Model/MetricComparison.cs
 src/Formyl/Model/MetricDeclaration.cs
 src/Formyl/Model/MetricDifference.cs
 src/Formyl/Model/MetricDirectionRefusal.cs
+src/Formyl/Model/MetricPooled.cs
+src/Formyl/Model/MetricRatio.cs
 src/Formyl/Model/MetricRefusal.cs
 src/Formyl/Model/ModelBreakdown.cs
 src/Formyl/Model/ModelMachine.cs
@@ -452,6 +474,8 @@ src/Formyl/Model/Plan.cs
 src/Formyl/Model/PlaygroundEvaluationRefused.cs
 src/Formyl/Model/PlaygroundEvaluationsBusy.cs
 src/Formyl/Model/PlaygroundLimit.cs
+src/Formyl/Model/PooledEstimate.cs
+src/Formyl/Model/PooledSums.cs
 src/Formyl/Model/PresentIn.cs
 src/Formyl/Model/Price.cs
 src/Formyl/Model/PriceChange.cs

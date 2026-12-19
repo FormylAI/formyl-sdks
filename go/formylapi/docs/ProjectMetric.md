@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Name** | **string** |  | 
 **Direction** | **NullableString** | The project&#39;s declaration: &#x60;higher&#x60;, &#x60;lower&#x60; or &#x60;informational&#x60;; null when there is none. A plain string, not an enum, so it can gain values. | 
 **Unit** | **NullableString** | The declared unit, for display only; null when none. | 
+**Ratio** | Pointer to [**NullableMetricRatio**](MetricRatio.md) | 1.56.0. The two output metrics this one is a rate of (&#x60;setMetric&#x60;), or null when it isn&#39;t a ratio. Absent from an older api. | [optional] 
 **Source** | **string** | Where a comparison takes the metric&#39;s direction from: &#x60;declared&#x60;, &#x60;name&#x60; (a guess from its name) or &#x60;unset&#x60; (no verdict until one is declared). A plain string, not an enum, as &#x60;MetricComparison.directionSource&#x60;. | 
 **Guessed** | **NullableString** | The direction the name alone gives, &#x60;higher_is_better&#x60; or &#x60;lower_is_better&#x60;, or null when the name isn&#39;t clear (getComparison&#39;s description has the rule). | 
 **SetBy** | **NullableString** | Who declared it: a Clerk user ID, or &#x60;key:&lt;id&gt;&#x60;; null when none. | 
@@ -111,6 +112,41 @@ SetUnit sets Unit field to given value.
 `func (o *ProjectMetric) UnsetUnit()`
 
 UnsetUnit ensures that no value is present for Unit, not even an explicit nil
+### GetRatio
+
+`func (o *ProjectMetric) GetRatio() MetricRatio`
+
+GetRatio returns the Ratio field if non-nil, zero value otherwise.
+
+### GetRatioOk
+
+`func (o *ProjectMetric) GetRatioOk() (*MetricRatio, bool)`
+
+GetRatioOk returns a tuple with the Ratio field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRatio
+
+`func (o *ProjectMetric) SetRatio(v MetricRatio)`
+
+SetRatio sets Ratio field to given value.
+
+### HasRatio
+
+`func (o *ProjectMetric) HasRatio() bool`
+
+HasRatio returns a boolean if a field has been set.
+
+### SetRatioNil
+
+`func (o *ProjectMetric) SetRatioNil(b bool)`
+
+ SetRatioNil sets the value for Ratio to be an explicit nil
+
+### UnsetRatio
+`func (o *ProjectMetric) UnsetRatio()`
+
+UnsetRatio ensures that no value is present for Ratio, not even an explicit nil
 ### GetSource
 
 `func (o *ProjectMetric) GetSource() string`
