@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.58.0
+API version: 1.59.0
 Contact: support@formyl.ai
 */
 
@@ -23,6 +23,8 @@ var _ MappedNullable = &ComparableRunsRun{}
 type ComparableRunsRun struct {
 	Id string `json:"id"`
 	Dataset RefusedRunDataset `json:"dataset"`
+	// 1.59.0. The environment the run recorded, as `RunRef.environment` presents it, or null when it has none or the record isn't a valid version 1. Absent from an older api.
+	Environment NullableRunEnvironment `json:"environment,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -95,6 +97,48 @@ func (o *ComparableRunsRun) SetDataset(v RefusedRunDataset) {
 	o.Dataset = v
 }
 
+// GetEnvironment returns the Environment field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ComparableRunsRun) GetEnvironment() RunEnvironment {
+	if o == nil || IsNil(o.Environment.Get()) {
+		var ret RunEnvironment
+		return ret
+	}
+	return *o.Environment.Get()
+}
+
+// GetEnvironmentOk returns a tuple with the Environment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ComparableRunsRun) GetEnvironmentOk() (*RunEnvironment, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Environment.Get(), o.Environment.IsSet()
+}
+
+// HasEnvironment returns a boolean if a field has been set.
+func (o *ComparableRunsRun) HasEnvironment() bool {
+	if o != nil && o.Environment.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironment gets a reference to the given NullableRunEnvironment and assigns it to the Environment field.
+func (o *ComparableRunsRun) SetEnvironment(v RunEnvironment) {
+	o.Environment.Set(&v)
+}
+// SetEnvironmentNil sets the value for Environment to be an explicit nil
+func (o *ComparableRunsRun) SetEnvironmentNil() {
+	o.Environment.Set(nil)
+}
+
+// UnsetEnvironment ensures that no value is present for Environment, not even an explicit nil
+func (o *ComparableRunsRun) UnsetEnvironment() {
+	o.Environment.Unset()
+}
+
 func (o ComparableRunsRun) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -107,6 +151,9 @@ func (o ComparableRunsRun) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["dataset"] = o.Dataset
+	if o.Environment.IsSet() {
+		toSerialize["environment"] = o.Environment.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -153,6 +200,7 @@ func (o *ComparableRunsRun) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "dataset")
+		delete(additionalProperties, "environment")
 		o.AdditionalProperties = additionalProperties
 	}
 

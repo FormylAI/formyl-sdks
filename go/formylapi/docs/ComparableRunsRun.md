@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Id** | **string** |  | 
 **Dataset** | [**RefusedRunDataset**](RefusedRunDataset.md) |  | 
+**Environment** | Pointer to [**NullableRunEnvironment**](RunEnvironment.md) | 1.59.0. The environment the run recorded, as &#x60;RunRef.environment&#x60; presents it, or null when it has none or the record isn&#39;t a valid version 1. Absent from an older api. | [optional] 
 
 ## Methods
 
@@ -66,6 +67,41 @@ and a boolean to check if the value has been set.
 SetDataset sets Dataset field to given value.
 
 
+### GetEnvironment
+
+`func (o *ComparableRunsRun) GetEnvironment() RunEnvironment`
+
+GetEnvironment returns the Environment field if non-nil, zero value otherwise.
+
+### GetEnvironmentOk
+
+`func (o *ComparableRunsRun) GetEnvironmentOk() (*RunEnvironment, bool)`
+
+GetEnvironmentOk returns a tuple with the Environment field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvironment
+
+`func (o *ComparableRunsRun) SetEnvironment(v RunEnvironment)`
+
+SetEnvironment sets Environment field to given value.
+
+### HasEnvironment
+
+`func (o *ComparableRunsRun) HasEnvironment() bool`
+
+HasEnvironment returns a boolean if a field has been set.
+
+### SetEnvironmentNil
+
+`func (o *ComparableRunsRun) SetEnvironmentNil(b bool)`
+
+ SetEnvironmentNil sets the value for Environment to be an explicit nil
+
+### UnsetEnvironment
+`func (o *ComparableRunsRun) UnsetEnvironment()`
+
+UnsetEnvironment ensures that no value is present for Environment, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

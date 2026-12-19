@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.58.0
+  version: 1.59.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -15256,6 +15256,7 @@ components:
             name: name
             version: 0
             caseCount: 6
+          environment: {}
         runs:
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -15284,6 +15285,15 @@ components:
           reasons:
           - reasons
           - reasons
+          environmentDiffers:
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             projectId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -15311,6 +15321,15 @@ components:
           reasons:
           - reasons
           - reasons
+          environmentDiffers:
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
+          - key: key
+            baseline: EnvironmentDifference_baseline
+            candidate: null
+            warns: true
         nextCursor: nextCursor
       properties:
         run:
@@ -15356,6 +15375,15 @@ components:
         reasons:
         - reasons
         - reasons
+        environmentDiffers:
+        - key: key
+          baseline: EnvironmentDifference_baseline
+          candidate: null
+          warns: true
+        - key: key
+          baseline: EnvironmentDifference_baseline
+          candidate: null
+          warns: true
       properties:
         run:
           $ref: "#/components/schemas/Run"
@@ -15372,6 +15400,16 @@ components:
             \ failed). Plain strings, not an enum: show one you don't know as it is."
           items:
             type: string
+          type: array
+        environmentDiffers:
+          description: "1.59.0. The environment keys that differ from the listed run's\
+            \ (the baseline), as a comparison's candidate lists them: formyl's in\
+            \ their own order, then the team's by name, each with `warns`; an empty\
+            \ list when none differ; null when either run has no valid record, or\
+            \ when the run isn't `comparable`. Absent from an older api."
+          items:
+            $ref: "#/components/schemas/EnvironmentDifference"
+          nullable: true
           type: array
       required:
       - caseCount
@@ -19912,12 +19950,21 @@ components:
           name: name
           version: 0
           caseCount: 6
+        environment: {}
       properties:
         id:
           format: uuid
           type: string
         dataset:
           $ref: "#/components/schemas/RefusedRunDataset"
+        environment:
+          allOf:
+          - $ref: "#/components/schemas/RunEnvironment"
+          description: "1.59.0. The environment the run recorded, as `RunRef.environment`\
+            \ presents it, or null when it has none or the record isn't a valid version\
+            \ 1. Absent from an older api."
+          nullable: true
+          type: object
       required:
       - dataset
       - id

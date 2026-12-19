@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.58.0
+API version: 1.59.0
 Contact: support@formyl.ai
 */
 
@@ -28,6 +28,8 @@ type ComparableRun struct {
 	Comparable bool `json:"comparable"`
 	// Empty when `comparable`. Else `other_version` (another version of the dataset), `other_dataset`, `other_project` or `failed` (the run failed). Plain strings, not an enum: show one you don't know as it is.
 	Reasons []string `json:"reasons"`
+	// 1.59.0. The environment keys that differ from the listed run's (the baseline), as a comparison's candidate lists them: formyl's in their own order, then the team's by name, each with `warns`; an empty list when none differ; null when either run has no valid record, or when the run isn't `comparable`. Absent from an older api.
+	EnvironmentDiffers []EnvironmentDifference `json:"environmentDiffers,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -150,6 +152,39 @@ func (o *ComparableRun) SetReasons(v []string) {
 	o.Reasons = v
 }
 
+// GetEnvironmentDiffers returns the EnvironmentDiffers field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ComparableRun) GetEnvironmentDiffers() []EnvironmentDifference {
+	if o == nil {
+		var ret []EnvironmentDifference
+		return ret
+	}
+	return o.EnvironmentDiffers
+}
+
+// GetEnvironmentDiffersOk returns a tuple with the EnvironmentDiffers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ComparableRun) GetEnvironmentDiffersOk() ([]EnvironmentDifference, bool) {
+	if o == nil || IsNil(o.EnvironmentDiffers) {
+		return nil, false
+	}
+	return o.EnvironmentDiffers, true
+}
+
+// HasEnvironmentDiffers returns a boolean if a field has been set.
+func (o *ComparableRun) HasEnvironmentDiffers() bool {
+	if o != nil && !IsNil(o.EnvironmentDiffers) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironmentDiffers gets a reference to the given []EnvironmentDifference and assigns it to the EnvironmentDiffers field.
+func (o *ComparableRun) SetEnvironmentDiffers(v []EnvironmentDifference) {
+	o.EnvironmentDiffers = v
+}
+
 func (o ComparableRun) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -164,6 +199,9 @@ func (o ComparableRun) ToMap() (map[string]interface{}, error) {
 	toSerialize["caseCount"] = o.CaseCount
 	toSerialize["comparable"] = o.Comparable
 	toSerialize["reasons"] = o.Reasons
+	if o.EnvironmentDiffers != nil {
+		toSerialize["environmentDiffers"] = o.EnvironmentDiffers
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -214,6 +252,7 @@ func (o *ComparableRun) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "caseCount")
 		delete(additionalProperties, "comparable")
 		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "environmentDiffers")
 		o.AdditionalProperties = additionalProperties
 	}
 
