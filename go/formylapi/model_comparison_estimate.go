@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.59.0
+API version: 1.60.0
 Contact: support@formyl.ai
 */
 
@@ -28,7 +28,7 @@ type ComparisonEstimate struct {
 	Status string `json:"status"`
 	// The cases a run needs at the planned trials; null unless `ok`.
 	CasesNeeded NullableEstimateCases `json:"casesNeeded"`
-	// The smallest limit provable at the planned trials; null unless `ok`.
+	// The smallest limit provable at the planned trials; null unless `ok`, and for a range (`gain`).
 	SmallestLimit NullableEstimateLimits `json:"smallestLimit"`
 	// The cases needed at 1 to 10 trials a case; null unless `ok`.
 	Repeats NullableEstimateRepeats `json:"repeats"`

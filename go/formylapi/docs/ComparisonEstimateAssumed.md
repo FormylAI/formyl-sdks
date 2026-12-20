@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Trials** | **int64** |  | 
 **Cases** | **int64** |  | 
 **Arms** | **string** | &#x60;both&#x60; or &#x60;candidate&#x60;. | 
+**Gain** | Pointer to **NullableFloat64** | The range&#39;s second end as sent (1.60.0), null for a one-sided limit. Optional: missing from an older api, whose answer is a one-sided limit&#39;s. | [optional] 
 
 ## Methods
 
@@ -150,6 +151,41 @@ and a boolean to check if the value has been set.
 SetArms sets Arms field to given value.
 
 
+### GetGain
+
+`func (o *ComparisonEstimateAssumed) GetGain() float64`
+
+GetGain returns the Gain field if non-nil, zero value otherwise.
+
+### GetGainOk
+
+`func (o *ComparisonEstimateAssumed) GetGainOk() (*float64, bool)`
+
+GetGainOk returns a tuple with the Gain field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGain
+
+`func (o *ComparisonEstimateAssumed) SetGain(v float64)`
+
+SetGain sets Gain field to given value.
+
+### HasGain
+
+`func (o *ComparisonEstimateAssumed) HasGain() bool`
+
+HasGain returns a boolean if a field has been set.
+
+### SetGainNil
+
+`func (o *ComparisonEstimateAssumed) SetGainNil(b bool)`
+
+ SetGainNil sets the value for Gain to be an explicit nil
+
+### UnsetGain
+`func (o *ComparisonEstimateAssumed) UnsetGain()`
+
+UnsetGain ensures that no value is present for Gain, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

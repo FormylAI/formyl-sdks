@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Assumed** | [**ComparisonEstimateAssumed**](ComparisonEstimateAssumed.md) |  | 
 **Status** | **string** | &#x60;ok&#x60;, &#x60;not_comparable&#x60;, &#x60;too_few_cases&#x60;, &#x60;no_spread&#x60; or &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it; see the operation). A string, so later values don&#39;t break a client: treat one you don&#39;t know as no estimate. | 
 **CasesNeeded** | [**NullableEstimateCases**](EstimateCases.md) | The cases a run needs at the planned trials; null unless &#x60;ok&#x60;. | 
-**SmallestLimit** | [**NullableEstimateLimits**](EstimateLimits.md) | The smallest limit provable at the planned trials; null unless &#x60;ok&#x60;. | 
+**SmallestLimit** | [**NullableEstimateLimits**](EstimateLimits.md) | The smallest limit provable at the planned trials; null unless &#x60;ok&#x60;, and for a range (&#x60;gain&#x60;). | 
 **Repeats** | [**NullableEstimateRepeats**](EstimateRepeats.md) | The cases needed at 1 to 10 trials a case; null unless &#x60;ok&#x60;. | 
 **Cost** | [**NullableEstimateCost**](EstimateCost.md) | What the planned run would cost; null unless &#x60;ok&#x60;. | 
 

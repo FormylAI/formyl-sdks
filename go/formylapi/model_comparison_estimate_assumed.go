@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.59.0
+API version: 1.60.0
 Contact: support@formyl.ai
 */
 
@@ -28,6 +28,8 @@ type ComparisonEstimateAssumed struct {
 	Cases int64 `json:"cases"`
 	// `both` or `candidate`.
 	Arms string `json:"arms"`
+	// The range's second end as sent (1.60.0), null for a one-sided limit. Optional: missing from an older api, whose answer is a one-sided limit's.
+	Gain NullableFloat64 `json:"gain,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -200,6 +202,48 @@ func (o *ComparisonEstimateAssumed) SetArms(v string) {
 	o.Arms = v
 }
 
+// GetGain returns the Gain field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ComparisonEstimateAssumed) GetGain() float64 {
+	if o == nil || IsNil(o.Gain.Get()) {
+		var ret float64
+		return ret
+	}
+	return *o.Gain.Get()
+}
+
+// GetGainOk returns a tuple with the Gain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ComparisonEstimateAssumed) GetGainOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Gain.Get(), o.Gain.IsSet()
+}
+
+// HasGain returns a boolean if a field has been set.
+func (o *ComparisonEstimateAssumed) HasGain() bool {
+	if o != nil && o.Gain.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetGain gets a reference to the given NullableFloat64 and assigns it to the Gain field.
+func (o *ComparisonEstimateAssumed) SetGain(v float64) {
+	o.Gain.Set(&v)
+}
+// SetGainNil sets the value for Gain to be an explicit nil
+func (o *ComparisonEstimateAssumed) SetGainNil() {
+	o.Gain.Set(nil)
+}
+
+// UnsetGain ensures that no value is present for Gain, not even an explicit nil
+func (o *ComparisonEstimateAssumed) UnsetGain() {
+	o.Gain.Unset()
+}
+
 func (o ComparisonEstimateAssumed) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -216,6 +260,9 @@ func (o ComparisonEstimateAssumed) ToMap() (map[string]interface{}, error) {
 	toSerialize["trials"] = o.Trials
 	toSerialize["cases"] = o.Cases
 	toSerialize["arms"] = o.Arms
+	if o.Gain.IsSet() {
+		toSerialize["gain"] = o.Gain.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -270,6 +317,7 @@ func (o *ComparisonEstimateAssumed) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "trials")
 		delete(additionalProperties, "cases")
 		delete(additionalProperties, "arms")
+		delete(additionalProperties, "gain")
 		o.AdditionalProperties = additionalProperties
 	}
 

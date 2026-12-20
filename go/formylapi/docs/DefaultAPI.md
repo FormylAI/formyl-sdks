@@ -2330,7 +2330,7 @@ Name | Type | Description  | Notes
 
 ## EstimateComparison
 
-> ComparisonEstimate EstimateComparison(ctx).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Execute()
+> ComparisonEstimate EstimateComparison(ctx).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Execute()
 
 How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 
@@ -2359,10 +2359,11 @@ func main() {
 	trials := int64(789) // int64 | Planned trials a case; the candidate run's `trials` when left out. (optional)
 	cases := int64(789) // int64 | The size `smallestLimit.atCases` is given at; the dataset version's case count when left out. (optional)
 	arms := "arms_example" // string | `both`: both runs are planned (and costed) at `trials`. `candidate`: only the candidate is, the baseline kept as it was in the pilot (in CI, main's run is already paid for). (optional) (default to "both")
+	gain := float64(1.2) // float64 | A range's second end (1.60.0), in the same units, above 0 (0 and below are 400 `bad_request`): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range's; see the operation. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.EstimateComparison(context.Background()).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Execute()
+	resp, r, err := apiClient.DefaultAPI.EstimateComparison(context.Background()).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.EstimateComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2393,6 +2394,7 @@ Name | Type | Description  | Notes
  **trials** | **int64** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | 
  **cases** | **int64** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | 
  **arms** | **string** | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [default to &quot;both&quot;]
+ **gain** | **float64** | A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation. | 
 
 ### Return type
 

@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.59.0
+API version: 1.60.0
 Contact: support@formyl.ai
 */
 
@@ -5209,6 +5209,7 @@ type ApiEstimateComparisonRequest struct {
 	trials *int64
 	cases *int64
 	arms *string
+	gain *float64
 }
 
 // The pilot&#39;s baseline run.
@@ -5271,6 +5272,12 @@ func (r ApiEstimateComparisonRequest) Arms(arms string) ApiEstimateComparisonReq
 	return r
 }
 
+// A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation.
+func (r ApiEstimateComparisonRequest) Gain(gain float64) ApiEstimateComparisonRequest {
+	r.gain = &gain
+	return r
+}
+
 func (r ApiEstimateComparisonRequest) Execute() (*ComparisonEstimate, *http.Response, error) {
 	return r.ApiService.EstimateComparisonExecute(r)
 }
@@ -5281,6 +5288,8 @@ EstimateComparison How many cases would prove a quality limit, the smallest limi
 Needs the `read` scope (1.49.0). From a pilot, a comparison of a baseline run and one candidate run of the same dataset version (else 422 `dataset_versions_differ`), for one target (`scorer`, a number or yes/no scorer, or `metric`, an output metric or `agent_error_rate`): how many cases a run needs for the quality-limit test to prove `limit`, the smallest limit a run of a given size would prove, and what the run would cost. Advice only: a verdict and the limit decision are unchanged by it. Computed when read, the same body for the same request while the runs don't change.
 
 **The test sized** is the gate's: for a higher-is-better score with limit L, proven when the 95% interval of the mean difference has its low end above -L, with at least 10 cases; for lower-is-better, its high end below +L. Each case's difference is the target's exactly as `getComparison` forms it (candidate minus baseline, each side the mean of its usable trials). With an assumed true effect δ (`effect`) and a power P (`power`), the margin is m = L + δ (higher-is-better) or L - δ (lower), and the cases needed N = ceil(((z + z_P)·σ_T/m)²), at least 10, z = 1.96 and z_P the normal quantile of P. The smallest limit at N cases is (z + z_P)·σ_T/√N - δ (+ δ when lower is better), floored at 0, null under 10 cases.
+
+**A range** (`gain`, 1.60.0): proven when the interval lies inside [-L, +G] (higher-is-better) or [-G, +L] (lower), with at least 10 cases, so both ends at once. Its margins are m_L as above and m_G = G - δ (higher-is-better) or G + δ (lower), and N is the smallest whole number of cases, at least 10, at which Φ(m_L·√N/σ_T - z) + Φ(m_G·√N/σ_T - z) - 1 reaches P. `effect_beyond_limit` when either margin is 0 or less, or too small to count; `smallestLimit` is null, since the two ends trade against each other.
 
 **Cases and trials.** σ_T² = B + W_b/T_b + W_c/T_c: B the variance between cases, W each side's variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise `repeats` is unavailable (`single_trial`) and σ_T is the pilot's spread at its own trials. With `arms=both` both runs are planned at `trials`; with `arms=candidate` only the candidate is, the baseline's trials as in the pilot. `repeats` lists the cases needed at 1 to 10 trials a case, each with its cost, and `repeatingStopsHelpingAt`: the first trial count past which one more trial cuts the cases needed by less than 10%.
 
@@ -5372,6 +5381,9 @@ func (a *DefaultAPIService) EstimateComparisonExecute(r ApiEstimateComparisonReq
 		var defaultValue string = "both"
 		parameterAddToHeaderOrQuery(localVarQueryParams, "arms", defaultValue, "form", "")
 		r.arms = &defaultValue
+	}
+	if r.gain != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "gain", r.gain, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
