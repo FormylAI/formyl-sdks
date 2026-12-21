@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.60.0
+API version: 1.61.0
 Contact: support@formyl.ai
 */
 
@@ -22,6 +22,7 @@ var _ MappedNullable = &SubmitVerdict422Response{}
 // SubmitVerdict422Response struct for SubmitVerdict422Response
 type SubmitVerdict422Response struct {
 	Error string `json:"error"`
+	Scale *Scale `json:"scale,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -69,6 +70,38 @@ func (o *SubmitVerdict422Response) SetError(v string) {
 	o.Error = v
 }
 
+// GetScale returns the Scale field value if set, zero value otherwise.
+func (o *SubmitVerdict422Response) GetScale() Scale {
+	if o == nil || IsNil(o.Scale) {
+		var ret Scale
+		return ret
+	}
+	return *o.Scale
+}
+
+// GetScaleOk returns a tuple with the Scale field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SubmitVerdict422Response) GetScaleOk() (*Scale, bool) {
+	if o == nil || IsNil(o.Scale) {
+		return nil, false
+	}
+	return o.Scale, true
+}
+
+// HasScale returns a boolean if a field has been set.
+func (o *SubmitVerdict422Response) HasScale() bool {
+	if o != nil && !IsNil(o.Scale) {
+		return true
+	}
+
+	return false
+}
+
+// SetScale gets a reference to the given Scale and assigns it to the Scale field.
+func (o *SubmitVerdict422Response) SetScale(v Scale) {
+	o.Scale = &v
+}
+
 func (o SubmitVerdict422Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -80,6 +113,9 @@ func (o SubmitVerdict422Response) MarshalJSON() ([]byte, error) {
 func (o SubmitVerdict422Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["error"] = o.Error
+	if !IsNil(o.Scale) {
+		toSerialize["scale"] = o.Scale
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -124,6 +160,7 @@ func (o *SubmitVerdict422Response) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
+		delete(additionalProperties, "scale")
 		o.AdditionalProperties = additionalProperties
 	}
 

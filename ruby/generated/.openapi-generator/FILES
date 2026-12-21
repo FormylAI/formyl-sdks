@@ -298,6 +298,7 @@ docs/RunRefused.md
 docs/RunRefusedError.md
 docs/RunSource.md
 docs/RunStatus.md
+docs/Scale.md
 docs/Scope.md
 docs/Score.md
 docs/ScoreLimit.md
@@ -344,6 +345,7 @@ docs/UploadScoresRequest.md
 docs/UsageDay.md
 docs/Verdict.md
 docs/VerdictKind.md
+docs/VerdictLimitBound.md
 docs/VerdictSignTest.md
 docs/WinRate.md
 docs/WorkspaceUsage.md
@@ -654,6 +656,7 @@ lib/formyl/models/run_refused.rb
 lib/formyl/models/run_refused_error.rb
 lib/formyl/models/run_source.rb
 lib/formyl/models/run_status.rb
+lib/formyl/models/scale.rb
 lib/formyl/models/scope.rb
 lib/formyl/models/score.rb
 lib/formyl/models/score_limit.rb
@@ -700,6 +703,7 @@ lib/formyl/models/upload_scores_request.rb
 lib/formyl/models/usage_day.rb
 lib/formyl/models/verdict.rb
 lib/formyl/models/verdict_kind.rb
+lib/formyl/models/verdict_limit_bound.rb
 lib/formyl/models/verdict_sign_test.rb
 lib/formyl/models/win_rate.rb
 lib/formyl/models/workspace_usage.rb

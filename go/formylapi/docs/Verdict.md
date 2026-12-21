@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **N** | **int64** | The cases compared, unchanged ones included. | 
 **SignTest** | [**VerdictSignTest**](VerdictSignTest.md) |  | 
 **NoiseBecause** | Pointer to **[]string** | 1.54.0. Why a &#x60;within_noise&#x60; verdict isn&#39;t better or worse, never null: &#x60;interval&#x60; (the 95% interval includes zero; an end exactly at zero includes it), &#x60;sign_test&#x60; (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api. | [optional] 
+**LimitBound** | Pointer to [**NullableVerdictLimitBound**](VerdictLimitBound.md) |  | [optional] 
+**LimitBoundBecause** | Pointer to **NullableString** | 1.61.0. Why a score with a known range has no &#x60;limitBound&#x60;: &#x60;too_many_values&#x60; (more distinct values than its bound can be computed for within the comparison&#39;s time, its own or what the comparison&#39;s other bounds, cheaper ones first, leave of it). Null otherwise. Each a string (more values may come). | [optional] 
 
 ## Methods
 
@@ -206,6 +208,76 @@ SetNoiseBecause sets NoiseBecause field to given value.
 
 HasNoiseBecause returns a boolean if a field has been set.
 
+### GetLimitBound
+
+`func (o *Verdict) GetLimitBound() VerdictLimitBound`
+
+GetLimitBound returns the LimitBound field if non-nil, zero value otherwise.
+
+### GetLimitBoundOk
+
+`func (o *Verdict) GetLimitBoundOk() (*VerdictLimitBound, bool)`
+
+GetLimitBoundOk returns a tuple with the LimitBound field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLimitBound
+
+`func (o *Verdict) SetLimitBound(v VerdictLimitBound)`
+
+SetLimitBound sets LimitBound field to given value.
+
+### HasLimitBound
+
+`func (o *Verdict) HasLimitBound() bool`
+
+HasLimitBound returns a boolean if a field has been set.
+
+### SetLimitBoundNil
+
+`func (o *Verdict) SetLimitBoundNil(b bool)`
+
+ SetLimitBoundNil sets the value for LimitBound to be an explicit nil
+
+### UnsetLimitBound
+`func (o *Verdict) UnsetLimitBound()`
+
+UnsetLimitBound ensures that no value is present for LimitBound, not even an explicit nil
+### GetLimitBoundBecause
+
+`func (o *Verdict) GetLimitBoundBecause() string`
+
+GetLimitBoundBecause returns the LimitBoundBecause field if non-nil, zero value otherwise.
+
+### GetLimitBoundBecauseOk
+
+`func (o *Verdict) GetLimitBoundBecauseOk() (*string, bool)`
+
+GetLimitBoundBecauseOk returns a tuple with the LimitBoundBecause field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLimitBoundBecause
+
+`func (o *Verdict) SetLimitBoundBecause(v string)`
+
+SetLimitBoundBecause sets LimitBoundBecause field to given value.
+
+### HasLimitBoundBecause
+
+`func (o *Verdict) HasLimitBoundBecause() bool`
+
+HasLimitBoundBecause returns a boolean if a field has been set.
+
+### SetLimitBoundBecauseNil
+
+`func (o *Verdict) SetLimitBoundBecauseNil(b bool)`
+
+ SetLimitBoundBecauseNil sets the value for LimitBoundBecause to be an explicit nil
+
+### UnsetLimitBoundBecause
+`func (o *Verdict) UnsetLimitBoundBecause()`
+
+UnsetLimitBoundBecause ensures that no value is present for LimitBoundBecause, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

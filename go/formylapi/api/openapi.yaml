@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.60.0
+  version: 1.61.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -2852,8 +2852,10 @@ paths:
             \ judge's for its value type (`invalid_judge`, 1.17.0; a pairwise judge's\
             \ for `preference`, 1.19.0) or names a provider key the workspace hasn't\
             \ got (`no_provider_key`, 1.17.0); value type `preference` for a kind\
-            \ other than `judge` or `human` (`value_type`, 1.19.0). `problems` names\
-            \ the fields, never echoing a value."
+            \ other than `judge` or `human` (`value_type`, 1.19.0); an `upload` or\
+            \ `human` scorer's `scale` not `{ min, max }` with min below max, or on\
+            \ a scorer whose value type isn't `number` (`invalid_scale`, 1.61.0).\
+            \ `problems` names the fields, never echoing a value."
       summary: "The scorer of a definition, made if the project has none"
   /v1/scorers/{scorerId}/archive:
     post:
@@ -4134,10 +4136,10 @@ paths:
           description: "A scorer that is not the run's (`unknown_scorer`, with `scorers`\
             \ as sent) or takes no uploads (`scorer_not_uploadable`, with their names);\
             \ a value not of its scorer's type (`value_type`, each with the `valueType`),\
-            \ NaN or infinite (`value_not_finite`), or a label over 200 characters\
-            \ (`label_too_long`); one score sent twice (`duplicate_score`); a case\
-            \ key the run's version doesn't hold (`unknown_case`), or a trial past\
-            \ the run's (`trial_out_of_range`)."
+            \ NaN or infinite (`value_not_finite`), outside its scorer's scale (`value_out_of_scale`,\
+            \ each with the `scale`, 1.61.0), or a label over 200 characters (`label_too_long`);\
+            \ one score sent twice (`duplicate_score`); a case key the run's version\
+            \ doesn't hold (`unknown_case`), or a trial past the run's (`trial_out_of_range`)."
       summary: "Upload scores of completed outputs, all or none"
   /v1/runs/{runId}/acceptances:
     get:
@@ -4362,7 +4364,7 @@ paths:
   /v1/comparisons:
     get:
       description: |-
-        Needs the `read` scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 `dataset_versions_differ`), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don't change (each bootstrap is seeded `<baseline run ID>:<candidate run ID>:<scorer ID or metric name>`).
+        Needs the `read` scope. Compares a baseline run with 1 to 5 candidate runs of the same dataset version (else 422 `dataset_versions_differ`), matched by case key, and computes every verdict when read: nothing is stored, and the same request answers the same body, byte for byte, while the runs don't change (each bootstrap is seeded `<baseline run ID>:<candidate run ID>:<scorer ID or metric name>`, and each limit bound, 1.61.0, that seed followed by `:limit`).
 
         **Cases.** A case is in a run when the run has a completed output of it. Cases in both runs are matched; the others are counted (`onlyBaseline`, `onlyCandidate`) and never compared. A run that is not `finished`, or lacks a completed output of some case and trial of its version, is `unfinished`: it is compared over the cases it has, and flagged.
 
@@ -4731,6 +4733,8 @@ paths:
         **Cases and trials.** σ_T² = B + W_b/T_b + W_c/T_c: B the variance between cases, W each side's variance between trials of one case (pooled over its cases with 2 or more usable trials), T the trials a case. The split needs 2 or more usable trials on each side in at least 10 cases; otherwise `repeats` is unavailable (`single_trial`) and σ_T is the pilot's spread at its own trials. With `arms=both` both runs are planned at `trials`; with `arms=candidate` only the candidate is, the baseline's trials as in the pilot. `repeats` lists the cases needed at 1 to 10 trials a case, each with its cost, and `repeatingStopsHelpingAt`: the first trial count past which one more trial cuts the cases needed by less than 10%.
 
         **Ranges, never one number.** The pilot's standard deviation of the differences has an 80% percentile-bootstrap interval over cases (1,000 resamples, seeded `<baseline run ID>:<candidate run ID>:estimate:<scorer ID or metric name>`); σ_T is scaled by its ends, and every count, limit and cost is given at both (`low` from the low end). A low end of 0 (a sparse pilot) is floored at the spread one disagreeing case gives at the pilot's size (its largest distance from the median), so a zero spread never drives the answer to 10 cases or a limit of 0. The answer is `rough` exactly when `pilot.roughBecause` isn't empty: `few_cases` (under 30 pilot cases), `one_case_dominates` (`pilot.topCaseShare`, the largest single case's share of the differences' squared deviations, is over 1/3; the approximation behind the cases needed can then miss either way, so plan for the high end). `pilot.estimate`, `low` and `high` are the target's mean difference and 95% interval, as `getComparison` gives them. `smallestLimit.atPilot` is at the pilot's own trials.
+
+        **The limit bound** (1.61.0). A target with a known range (a yes/no scorer, a number scorer with a scale, `agent_error_rate`) is judged on its verdict's `limitBound`, Gaffke's bound, which allows for one case at the worst value the range allows; the cases needed then add its cost B: the smallest N with (z + z_P)·σ_T/√N + B/N ≤ m (each margin less B/N for a range), B measured on the pilot's own differences resampled to the planned size (the median gap between the bound and the normal interval, times N; seeded `…:bound:<r>`), and `smallestLimit` adds B/N. `provable` is true. A target with no known range (an output metric, a number scorer with no scale) can't be proven, since its mean has no ceiling: `provable` is false, and `casesNeeded` is the cases for its 95% interval to fit the limit, which passes it gray (limits passed, not proven).
 
         **Status** (a string; more values may come): `ok`; `not_comparable` (a label or pairwise scorer, or a target only one run has); `too_few_cases` (under 10 cases compared); `no_spread` (every case agreed, so no size can be said); `effect_beyond_limit` (m ≤ 0, or a margin so small no countable size proves it). `casesNeeded`, `smallestLimit`, `repeats` and `cost` come with `ok` only; `pilot` always.
 
@@ -5776,8 +5780,9 @@ paths:
                 error: value_type
               schema:
                 $ref: "#/components/schemas/submitVerdict_422_response"
-          description: "The value is not one of the scorer's (`value_type`), or not\
-            \ finite (`value_not_finite`)."
+          description: "The value is not one of the scorer's (`value_type`), not finite\
+            \ (`value_not_finite`), or outside the scorer's scale (`value_out_of_scale`,\
+            \ with the `scale`, 1.61.0; the item stays open)."
       summary: "The item's verdict, recorded once"
   /v1/review-items/{itemId}/skip:
     post:
@@ -12728,10 +12733,16 @@ components:
           trial: 7
           scorer: scorer
           valueType: number
+          scale:
+            min: 9.301444243932576
+            max: 3.616076749251911
         - caseKey: caseKey
           trial: 7
           scorer: scorer
           valueType: number
+          scale:
+            min: 9.301444243932576
+            max: 3.616076749251911
       properties:
         error:
           enum:
@@ -12758,6 +12769,9 @@ components:
         trial: 7
         scorer: scorer
         valueType: number
+        scale:
+          min: 9.301444243932576
+          max: 3.616076749251911
       properties:
         caseKey:
           type: string
@@ -12769,10 +12783,29 @@ components:
           type: string
         valueType:
           $ref: "#/components/schemas/ScoreValueType"
+        scale:
+          $ref: "#/components/schemas/Scale"
       required:
       - caseKey
       - scorer
       - trial
+      type: object
+    Scale:
+      description: "A number scorer's scale (1.61.0); its scores run from `min` to\
+        \ `max`, both taken."
+      example:
+        min: 9.301444243932576
+        max: 3.616076749251911
+      properties:
+        min:
+          format: double
+          type: number
+        max:
+          format: double
+          type: number
+      required:
+      - max
+      - min
       type: object
     ScoresRefused:
       example:
@@ -12795,10 +12828,16 @@ components:
           trial: 7
           scorer: scorer
           valueType: number
+          scale:
+            min: 9.301444243932576
+            max: 3.616076749251911
         - caseKey: caseKey
           trial: 7
           scorer: scorer
           valueType: number
+          scale:
+            min: 9.301444243932576
+            max: 3.616076749251911
       properties:
         error:
           enum:
@@ -12806,6 +12845,7 @@ components:
           - scorer_not_uploadable
           - value_type
           - value_not_finite
+          - value_out_of_scale
           - label_too_long
           - duplicate_score
           - unknown_case
@@ -12840,7 +12880,7 @@ components:
           type: array
         scores:
           description: "The scores refused, each by its scorer's name; for `value_type`,\
-            \ with the scorer's `valueType`."
+            \ with the scorer's `valueType`; for `value_out_of_scale`, with its `scale`."
           items:
             $ref: "#/components/schemas/ScoreNamed"
           type: array
@@ -15166,6 +15206,16 @@ components:
           items:
             type: string
           type: array
+        limitBound:
+          $ref: "#/components/schemas/Verdict_limitBound"
+        limitBoundBecause:
+          description: "1.61.0. Why a score with a known range has no `limitBound`:\
+            \ `too_many_values` (more distinct values than its bound can be computed\
+            \ for within the comparison's time, its own or what the comparison's other\
+            \ bounds, cheaper ones first, leave of it). Null otherwise. Each a string\
+            \ (more values may come)."
+          nullable: true
+          type: string
       required:
       - high
       - kind
@@ -15623,6 +15673,7 @@ components:
           arms: arms
           gain: 6.84685269835264
         status: status
+        provable: true
         casesNeeded: {}
         smallestLimit: {}
         repeats: {}
@@ -15640,6 +15691,13 @@ components:
             \ A string, so later values don't break a client: treat one you don't\
             \ know as no estimate."
           type: string
+        provable:
+          description: "1.61.0. Whether a run of the target can prove the limit: true\
+            \ for a target with a known range, whose cases needed plan for its limit\
+            \ bound; false for one with no known range (or a pilot case score outside\
+            \ it), whose `casesNeeded` are the cases for its 95% interval to fit,\
+            \ which passes it gray. Absent from an older api: read that as true."
+          type: boolean
         casesNeeded:
           allOf:
           - $ref: "#/components/schemas/EstimateCases"
@@ -18100,7 +18158,12 @@ components:
             \ and `{{output_b}}` and optionally `{{input}}` and `{{expected}}` (a\
             \ single judge's `{{output}}` is refused); each pair is judged in both\
             \ orders, the baseline's output in A and then the candidate's, its verdict\
-            \ A, B or a tie from a forced tool call (`record_preference`)."
+            \ A, B or a tie from a forced tool call (`record_preference`). An `upload`\
+            \ or `human` scorer of value type `number` may have a `scale` `{ min,\
+            \ max }` (1.61.0), by a number judge's rule, and then takes only scores\
+            \ on it (422 `value_out_of_scale`); a scale on one of another value type,\
+            \ or one not by the rule, is 422 `invalid_scale`. Any other config of\
+            \ theirs is kept as sent."
           type: object
         valueType:
           $ref: "#/components/schemas/ScoreValueType"
@@ -18122,6 +18185,7 @@ components:
           - invalid_judge
           - no_provider_key
           - value_type
+          - invalid_scale
           type: string
         problems:
           items:
@@ -18775,12 +18839,18 @@ components:
     submitVerdict_422_response:
       example:
         error: value_type
+        scale:
+          min: 9.301444243932576
+          max: 3.616076749251911
       properties:
         error:
           enum:
           - value_type
           - value_not_finite
+          - value_out_of_scale
           type: string
+        scale:
+          $ref: "#/components/schemas/Scale"
       required:
       - error
       type: object
@@ -19898,6 +19968,27 @@ components:
       - p
       - positive
       - zero
+      type: object
+    Verdict_limitBound:
+      description: "1.61.0. The interval a quality limit is judged on: Gaffke's bound,\
+        \ allowing for one case at the worst value the score's range allows (95%,\
+        \ seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with\
+        \ very many distinct values, or when the comparison's bounds together run\
+        \ past its time, the cheapest planned first). Null for a score with no known\
+        \ range, or with `limitBoundBecause`; null too, with no reason, when a case\
+        \ score stored before 1.61.0 lies outside the scorer's scale. The same runs\
+        \ and request always give the same bound. Absent from an older api."
+      nullable: true
+      properties:
+        low:
+          format: double
+          type: number
+        high:
+          format: double
+          type: number
+      required:
+      - high
+      - low
       type: object
     CaseSide_trials_inner_scores_inner:
       properties:

@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.60.0
+API version: 1.61.0
 Contact: support@formyl.ai
 */
 
@@ -32,7 +32,7 @@ type ScoresRefused struct {
 	Limit *int64 `json:"limit,omitempty"`
 	// For `output_not_complete`, the outputs not completed.
 	Outputs []OutputPair `json:"outputs,omitempty"`
-	// The scores refused, each by its scorer's name; for `value_type`, with the scorer's `valueType`.
+	// The scores refused, each by its scorer's name; for `value_type`, with the scorer's `valueType`; for `value_out_of_scale`, with its `scale`.
 	Scores []ScoreNamed `json:"scores,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

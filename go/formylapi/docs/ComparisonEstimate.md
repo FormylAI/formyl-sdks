@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Pilot** | [**ComparisonEstimatePilot**](ComparisonEstimatePilot.md) |  | 
 **Assumed** | [**ComparisonEstimateAssumed**](ComparisonEstimateAssumed.md) |  | 
 **Status** | **string** | &#x60;ok&#x60;, &#x60;not_comparable&#x60;, &#x60;too_few_cases&#x60;, &#x60;no_spread&#x60; or &#x60;effect_beyond_limit&#x60; (m ≤ 0, or a margin so small no countable size proves it; see the operation). A string, so later values don&#39;t break a client: treat one you don&#39;t know as no estimate. | 
+**Provable** | Pointer to **bool** | 1.61.0. Whether a run of the target can prove the limit: true for a target with a known range, whose cases needed plan for its limit bound; false for one with no known range (or a pilot case score outside it), whose &#x60;casesNeeded&#x60; are the cases for its 95% interval to fit, which passes it gray. Absent from an older api: read that as true. | [optional] 
 **CasesNeeded** | [**NullableEstimateCases**](EstimateCases.md) | The cases a run needs at the planned trials; null unless &#x60;ok&#x60;. | 
 **SmallestLimit** | [**NullableEstimateLimits**](EstimateLimits.md) | The smallest limit provable at the planned trials; null unless &#x60;ok&#x60;, and for a range (&#x60;gain&#x60;). | 
 **Repeats** | [**NullableEstimateRepeats**](EstimateRepeats.md) | The cases needed at 1 to 10 trials a case; null unless &#x60;ok&#x60;. | 
@@ -111,6 +112,31 @@ and a boolean to check if the value has been set.
 
 SetStatus sets Status field to given value.
 
+
+### GetProvable
+
+`func (o *ComparisonEstimate) GetProvable() bool`
+
+GetProvable returns the Provable field if non-nil, zero value otherwise.
+
+### GetProvableOk
+
+`func (o *ComparisonEstimate) GetProvableOk() (*bool, bool)`
+
+GetProvableOk returns a tuple with the Provable field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetProvable
+
+`func (o *ComparisonEstimate) SetProvable(v bool)`
+
+SetProvable sets Provable field to given value.
+
+### HasProvable
+
+`func (o *ComparisonEstimate) HasProvable() bool`
+
+HasProvable returns a boolean if a field has been set.
 
 ### GetCasesNeeded
 

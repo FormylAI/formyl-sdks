@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Trial** | **int64** |  | 
 **Scorer** | **string** | The scorer&#39;s name. | 
 **ValueType** | Pointer to [**ScoreValueType**](ScoreValueType.md) |  | [optional] 
+**Scale** | Pointer to [**Scale**](Scale.md) |  | [optional] 
 
 ## Methods
 
@@ -112,6 +113,31 @@ SetValueType sets ValueType field to given value.
 `func (o *ScoreNamed) HasValueType() bool`
 
 HasValueType returns a boolean if a field has been set.
+
+### GetScale
+
+`func (o *ScoreNamed) GetScale() Scale`
+
+GetScale returns the Scale field if non-nil, zero value otherwise.
+
+### GetScaleOk
+
+`func (o *ScoreNamed) GetScaleOk() (*Scale, bool)`
+
+GetScaleOk returns a tuple with the Scale field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetScale
+
+`func (o *ScoreNamed) SetScale(v Scale)`
+
+SetScale sets Scale field to given value.
+
+### HasScale
+
+`func (o *ScoreNamed) HasScale() bool`
+
+HasScale returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

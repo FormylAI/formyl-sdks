@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.60.0
+API version: 1.61.0
 Contact: support@formyl.ai
 */
 
@@ -26,6 +26,8 @@ type ComparisonEstimate struct {
 	Assumed ComparisonEstimateAssumed `json:"assumed"`
 	// `ok`, `not_comparable`, `too_few_cases`, `no_spread` or `effect_beyond_limit` (m ≤ 0, or a margin so small no countable size proves it; see the operation). A string, so later values don't break a client: treat one you don't know as no estimate.
 	Status string `json:"status"`
+	// 1.61.0. Whether a run of the target can prove the limit: true for a target with a known range, whose cases needed plan for its limit bound; false for one with no known range (or a pilot case score outside it), whose `casesNeeded` are the cases for its 95% interval to fit, which passes it gray. Absent from an older api: read that as true.
+	Provable *bool `json:"provable,omitempty"`
 	// The cases a run needs at the planned trials; null unless `ok`.
 	CasesNeeded NullableEstimateCases `json:"casesNeeded"`
 	// The smallest limit provable at the planned trials; null unless `ok`, and for a range (`gain`).
@@ -160,6 +162,38 @@ func (o *ComparisonEstimate) SetStatus(v string) {
 	o.Status = v
 }
 
+// GetProvable returns the Provable field value if set, zero value otherwise.
+func (o *ComparisonEstimate) GetProvable() bool {
+	if o == nil || IsNil(o.Provable) {
+		var ret bool
+		return ret
+	}
+	return *o.Provable
+}
+
+// GetProvableOk returns a tuple with the Provable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonEstimate) GetProvableOk() (*bool, bool) {
+	if o == nil || IsNil(o.Provable) {
+		return nil, false
+	}
+	return o.Provable, true
+}
+
+// HasProvable returns a boolean if a field has been set.
+func (o *ComparisonEstimate) HasProvable() bool {
+	if o != nil && !IsNil(o.Provable) {
+		return true
+	}
+
+	return false
+}
+
+// SetProvable gets a reference to the given bool and assigns it to the Provable field.
+func (o *ComparisonEstimate) SetProvable(v bool) {
+	o.Provable = &v
+}
+
 // GetCasesNeeded returns the CasesNeeded field value
 // If the value is explicit nil, the zero value for EstimateCases will be returned
 func (o *ComparisonEstimate) GetCasesNeeded() EstimateCases {
@@ -278,6 +312,9 @@ func (o ComparisonEstimate) ToMap() (map[string]interface{}, error) {
 	toSerialize["pilot"] = o.Pilot
 	toSerialize["assumed"] = o.Assumed
 	toSerialize["status"] = o.Status
+	if !IsNil(o.Provable) {
+		toSerialize["provable"] = o.Provable
+	}
 	toSerialize["casesNeeded"] = o.CasesNeeded.Get()
 	toSerialize["smallestLimit"] = o.SmallestLimit.Get()
 	toSerialize["repeats"] = o.Repeats.Get()
@@ -336,6 +373,7 @@ func (o *ComparisonEstimate) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "pilot")
 		delete(additionalProperties, "assumed")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "provable")
 		delete(additionalProperties, "casesNeeded")
 		delete(additionalProperties, "smallestLimit")
 		delete(additionalProperties, "repeats")

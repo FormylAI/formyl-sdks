@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.60.0
+API version: 1.61.0
 Contact: support@formyl.ai
 */
 
@@ -33,6 +33,9 @@ type Verdict struct {
 	SignTest VerdictSignTest `json:"signTest"`
 	// 1.54.0. Why a `within_noise` verdict isn't better or worse, never null: `interval` (the 95% interval includes zero; an end exactly at zero includes it), `sign_test` (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api.
 	NoiseBecause []string `json:"noiseBecause,omitempty"`
+	LimitBound NullableVerdictLimitBound `json:"limitBound,omitempty"`
+	// 1.61.0. Why a score with a known range has no `limitBound`: `too_many_values` (more distinct values than its bound can be computed for within the comparison's time, its own or what the comparison's other bounds, cheaper ones first, leave of it). Null otherwise. Each a string (more values may come).
+	LimitBoundBecause NullableString `json:"limitBoundBecause,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -243,6 +246,90 @@ func (o *Verdict) SetNoiseBecause(v []string) {
 	o.NoiseBecause = v
 }
 
+// GetLimitBound returns the LimitBound field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Verdict) GetLimitBound() VerdictLimitBound {
+	if o == nil || IsNil(o.LimitBound.Get()) {
+		var ret VerdictLimitBound
+		return ret
+	}
+	return *o.LimitBound.Get()
+}
+
+// GetLimitBoundOk returns a tuple with the LimitBound field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Verdict) GetLimitBoundOk() (*VerdictLimitBound, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LimitBound.Get(), o.LimitBound.IsSet()
+}
+
+// HasLimitBound returns a boolean if a field has been set.
+func (o *Verdict) HasLimitBound() bool {
+	if o != nil && o.LimitBound.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLimitBound gets a reference to the given NullableVerdictLimitBound and assigns it to the LimitBound field.
+func (o *Verdict) SetLimitBound(v VerdictLimitBound) {
+	o.LimitBound.Set(&v)
+}
+// SetLimitBoundNil sets the value for LimitBound to be an explicit nil
+func (o *Verdict) SetLimitBoundNil() {
+	o.LimitBound.Set(nil)
+}
+
+// UnsetLimitBound ensures that no value is present for LimitBound, not even an explicit nil
+func (o *Verdict) UnsetLimitBound() {
+	o.LimitBound.Unset()
+}
+
+// GetLimitBoundBecause returns the LimitBoundBecause field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Verdict) GetLimitBoundBecause() string {
+	if o == nil || IsNil(o.LimitBoundBecause.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.LimitBoundBecause.Get()
+}
+
+// GetLimitBoundBecauseOk returns a tuple with the LimitBoundBecause field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Verdict) GetLimitBoundBecauseOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LimitBoundBecause.Get(), o.LimitBoundBecause.IsSet()
+}
+
+// HasLimitBoundBecause returns a boolean if a field has been set.
+func (o *Verdict) HasLimitBoundBecause() bool {
+	if o != nil && o.LimitBoundBecause.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLimitBoundBecause gets a reference to the given NullableString and assigns it to the LimitBoundBecause field.
+func (o *Verdict) SetLimitBoundBecause(v string) {
+	o.LimitBoundBecause.Set(&v)
+}
+// SetLimitBoundBecauseNil sets the value for LimitBoundBecause to be an explicit nil
+func (o *Verdict) SetLimitBoundBecauseNil() {
+	o.LimitBoundBecause.Set(nil)
+}
+
+// UnsetLimitBoundBecause ensures that no value is present for LimitBoundBecause, not even an explicit nil
+func (o *Verdict) UnsetLimitBoundBecause() {
+	o.LimitBoundBecause.Unset()
+}
+
 func (o Verdict) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -261,6 +348,12 @@ func (o Verdict) ToMap() (map[string]interface{}, error) {
 	toSerialize["signTest"] = o.SignTest
 	if !IsNil(o.NoiseBecause) {
 		toSerialize["noiseBecause"] = o.NoiseBecause
+	}
+	if o.LimitBound.IsSet() {
+		toSerialize["limitBound"] = o.LimitBound.Get()
+	}
+	if o.LimitBoundBecause.IsSet() {
+		toSerialize["limitBoundBecause"] = o.LimitBoundBecause.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -317,6 +410,8 @@ func (o *Verdict) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "n")
 		delete(additionalProperties, "signTest")
 		delete(additionalProperties, "noiseBecause")
+		delete(additionalProperties, "limitBound")
+		delete(additionalProperties, "limitBoundBecause")
 		o.AdditionalProperties = additionalProperties
 	}
 

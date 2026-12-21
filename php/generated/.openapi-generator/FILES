@@ -247,6 +247,7 @@ docs/Model/RunRef.md
 docs/Model/RunRefused.md
 docs/Model/RunSource.md
 docs/Model/RunStatus.md
+docs/Model/Scale.md
 docs/Model/Scope.md
 docs/Model/Score.md
 docs/Model/ScoreLimit.md
@@ -277,6 +278,7 @@ docs/Model/UploadScores200Response.md
 docs/Model/UploadScoresRequest.md
 docs/Model/UsageDay.md
 docs/Model/Verdict.md
+docs/Model/VerdictLimitBound.md
 docs/Model/VerdictSignTest.md
 docs/Model/WinRate.md
 docs/Model/WorkspaceUsage.md
@@ -535,6 +537,7 @@ lib/Model/RunRef.php
 lib/Model/RunRefused.php
 lib/Model/RunSource.php
 lib/Model/RunStatus.php
+lib/Model/Scale.php
 lib/Model/Scope.php
 lib/Model/Score.php
 lib/Model/ScoreLimit.php
@@ -565,6 +568,7 @@ lib/Model/UploadScores200Response.php
 lib/Model/UploadScoresRequest.php
 lib/Model/UsageDay.php
 lib/Model/Verdict.php
+lib/Model/VerdictLimitBound.php
 lib/Model/VerdictSignTest.php
 lib/Model/WinRate.php
 lib/Model/WorkspaceUsage.php

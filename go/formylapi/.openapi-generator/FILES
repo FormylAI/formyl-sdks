@@ -252,6 +252,7 @@ docs/RunRefused.md
 docs/RunSource.md
 docs/RunSourceInput.md
 docs/RunStatus.md
+docs/Scale.md
 docs/Scope.md
 docs/Score.md
 docs/ScoreInput.md
@@ -285,6 +286,7 @@ docs/UploadScores200Response.md
 docs/UploadScoresRequest.md
 docs/UsageDay.md
 docs/Verdict.md
+docs/VerdictLimitBound.md
 docs/VerdictSignTest.md
 docs/WinRate.md
 docs/WorkspaceUsage.md
@@ -537,6 +539,7 @@ model_run_refused.go
 model_run_source.go
 model_run_source_input.go
 model_run_status.go
+model_scale.go
 model_scope.go
 model_score.go
 model_score_input.go
@@ -570,6 +573,7 @@ model_upload_scores_200_response.go
 model_upload_scores_request.go
 model_usage_day.go
 model_verdict.go
+model_verdict_limit_bound.go
 model_verdict_sign_test_.go
 model_win_rate.go
 model_workspace_usage.go

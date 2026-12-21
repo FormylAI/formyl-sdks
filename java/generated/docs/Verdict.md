@@ -15,6 +15,8 @@ The design's verdict (`@formyl/stats`): `better` or `worse` when the 95% paired-
 |**n** | **Long** | The cases compared, unchanged ones included. |  |
 |**signTest** | [**VerdictSignTest**](VerdictSignTest.md) |  |  |
 |**noiseBecause** | **List&lt;String&gt;** | 1.54.0. Why a &#x60;within_noise&#x60; verdict isn&#39;t better or worse, never null: &#x60;interval&#x60; (the 95% interval includes zero; an end exactly at zero includes it), &#x60;sign_test&#x60; (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api. |  [optional] |
+|**limitBound** | [**VerdictLimitBound**](VerdictLimitBound.md) |  |  [optional] |
+|**limitBoundBecause** | **String** | 1.61.0. Why a score with a known range has no &#x60;limitBound&#x60;: &#x60;too_many_values&#x60; (more distinct values than its bound can be computed for within the comparison&#39;s time, its own or what the comparison&#39;s other bounds, cheaper ones first, leave of it). Null otherwise. Each a string (more values may come). |  [optional] |
 
 
 

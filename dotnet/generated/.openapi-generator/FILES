@@ -248,6 +248,7 @@ docs/models/RunRef.md
 docs/models/RunRefused.md
 docs/models/RunSource.md
 docs/models/RunStatus.md
+docs/models/Scale.md
 docs/models/Scope.md
 docs/models/Score.md
 docs/models/ScoreLimit.md
@@ -280,6 +281,7 @@ docs/models/UploadScores200Response.md
 docs/models/UploadScoresRequest.md
 docs/models/UsageDay.md
 docs/models/Verdict.md
+docs/models/VerdictLimitBound.md
 docs/models/VerdictSignTest.md
 docs/models/WinRate.md
 docs/models/WorkspaceUsage.md
@@ -551,6 +553,7 @@ src/Formyl/Model/RunRef.cs
 src/Formyl/Model/RunRefused.cs
 src/Formyl/Model/RunSource.cs
 src/Formyl/Model/RunStatus.cs
+src/Formyl/Model/Scale.cs
 src/Formyl/Model/Scope.cs
 src/Formyl/Model/Score.cs
 src/Formyl/Model/ScoreLimit.cs
@@ -583,6 +586,7 @@ src/Formyl/Model/UploadScores200Response.cs
 src/Formyl/Model/UploadScoresRequest.cs
 src/Formyl/Model/UsageDay.cs
 src/Formyl/Model/Verdict.cs
+src/Formyl/Model/VerdictLimitBound.cs
 src/Formyl/Model/VerdictSignTest.cs
 src/Formyl/Model/WinRate.cs
 src/Formyl/Model/WorkspaceUsage.cs

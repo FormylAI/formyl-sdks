@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.60.0
+API version: 1.61.0
 Contact: support@formyl.ai
 */
 
@@ -26,6 +26,7 @@ type ScoreNamed struct {
 	// The scorer's name.
 	Scorer string `json:"scorer"`
 	ValueType *ScoreValueType `json:"valueType,omitempty"`
+	Scale *Scale `json:"scale,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -155,6 +156,38 @@ func (o *ScoreNamed) SetValueType(v ScoreValueType) {
 	o.ValueType = &v
 }
 
+// GetScale returns the Scale field value if set, zero value otherwise.
+func (o *ScoreNamed) GetScale() Scale {
+	if o == nil || IsNil(o.Scale) {
+		var ret Scale
+		return ret
+	}
+	return *o.Scale
+}
+
+// GetScaleOk returns a tuple with the Scale field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ScoreNamed) GetScaleOk() (*Scale, bool) {
+	if o == nil || IsNil(o.Scale) {
+		return nil, false
+	}
+	return o.Scale, true
+}
+
+// HasScale returns a boolean if a field has been set.
+func (o *ScoreNamed) HasScale() bool {
+	if o != nil && !IsNil(o.Scale) {
+		return true
+	}
+
+	return false
+}
+
+// SetScale gets a reference to the given Scale and assigns it to the Scale field.
+func (o *ScoreNamed) SetScale(v Scale) {
+	o.Scale = &v
+}
+
 func (o ScoreNamed) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -170,6 +203,9 @@ func (o ScoreNamed) ToMap() (map[string]interface{}, error) {
 	toSerialize["scorer"] = o.Scorer
 	if !IsNil(o.ValueType) {
 		toSerialize["valueType"] = o.ValueType
+	}
+	if !IsNil(o.Scale) {
+		toSerialize["scale"] = o.Scale
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -220,6 +256,7 @@ func (o *ScoreNamed) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "trial")
 		delete(additionalProperties, "scorer")
 		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "scale")
 		o.AdditionalProperties = additionalProperties
 	}
 
