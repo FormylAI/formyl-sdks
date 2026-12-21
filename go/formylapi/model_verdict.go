@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.61.0
+API version: 1.61.1
 Contact: support@formyl.ai
 */
 
@@ -34,7 +34,7 @@ type Verdict struct {
 	// 1.54.0. Why a `within_noise` verdict isn't better or worse, never null: `interval` (the 95% interval includes zero; an end exactly at zero includes it), `sign_test` (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api.
 	NoiseBecause []string `json:"noiseBecause,omitempty"`
 	LimitBound NullableVerdictLimitBound `json:"limitBound,omitempty"`
-	// 1.61.0. Why a score with a known range has no `limitBound`: `too_many_values` (more distinct values than its bound can be computed for within the comparison's time, its own or what the comparison's other bounds, cheaper ones first, leave of it). Null otherwise. Each a string (more values may come).
+	// 1.61.0. Why a score with a known range has no `limitBound`: `too_many_values` (more distinct values than its bound can be computed for within the comparison's time, its own or what the comparison's other bounds, cheaper ones first, leave of it); `values_out_of_range` (1.61.1: a stored trial of a compared case lies outside the scorer's scale, possible only for scores stored before 1.61.0). Null otherwise. Each a string (more values may come).
 	LimitBoundBecause NullableString `json:"limitBoundBecause,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

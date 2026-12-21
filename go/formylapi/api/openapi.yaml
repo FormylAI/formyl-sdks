@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.61.0
+  version: 1.61.1
 servers:
 - url: https://api.formyl.ai
 security:
@@ -15212,7 +15212,9 @@ components:
           description: "1.61.0. Why a score with a known range has no `limitBound`:\
             \ `too_many_values` (more distinct values than its bound can be computed\
             \ for within the comparison's time, its own or what the comparison's other\
-            \ bounds, cheaper ones first, leave of it). Null otherwise. Each a string\
+            \ bounds, cheaper ones first, leave of it); `values_out_of_range` (1.61.1:\
+            \ a stored trial of a compared case lies outside the scorer's scale, possible\
+            \ only for scores stored before 1.61.0). Null otherwise. Each a string\
             \ (more values may come)."
           nullable: true
           type: string
@@ -19975,9 +19977,8 @@ components:
         \ seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with\
         \ very many distinct values, or when the comparison's bounds together run\
         \ past its time, the cheapest planned first). Null for a score with no known\
-        \ range, or with `limitBoundBecause`; null too, with no reason, when a case\
-        \ score stored before 1.61.0 lies outside the scorer's scale. The same runs\
-        \ and request always give the same bound. Absent from an older api."
+        \ range, or with `limitBoundBecause`. The same runs and request always give\
+        \ the same bound. Absent from an older api."
       nullable: true
       properties:
         low:

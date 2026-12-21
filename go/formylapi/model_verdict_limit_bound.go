@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.61.0
+API version: 1.61.1
 Contact: support@formyl.ai
 */
 
@@ -19,7 +19,7 @@ import (
 // checks if the VerdictLimitBound type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &VerdictLimitBound{}
 
-// VerdictLimitBound 1.61.0. The interval a quality limit is judged on: Gaffke's bound, allowing for one case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`; null too, with no reason, when a case score stored before 1.61.0 lies outside the scorer's scale. The same runs and request always give the same bound. Absent from an older api.
+// VerdictLimitBound 1.61.0. The interval a quality limit is judged on: Gaffke's bound, allowing for one case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
 type VerdictLimitBound struct {
 	Low float64 `json:"low"`
 	High float64 `json:"high"`
