@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.61.1
+API version: 1.62.0
 Contact: support@formyl.ai
 */
 
@@ -19,14 +19,14 @@ import (
 // checks if the Verdict type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Verdict{}
 
-// Verdict The design's verdict (`@formyl/stats`): `better` or `worse` when the 95% paired-bootstrap interval of the mean difference (candidate minus baseline; 10,000 resamples, seeded) excludes zero and the sign test agrees at 5%, `within_noise` otherwise, `too_few` below 10 cases. With `lower_is_better` a drop is `better`. 1.54.0: a `within_noise` verdict says which check held it back in `noiseBecause`.
+// Verdict The design's verdict (`@formyl/stats`): `better` or `worse` when the 95% paired-bootstrap interval of the mean difference (candidate minus baseline; 10,000 resamples, seeded) excludes zero and the sign test agrees at 5% (1.62.0: or the interval at the request's `level` and the sign test at 1 − `level`), `within_noise` otherwise, `too_few` below 10 cases. With `lower_is_better` a drop is `better`. 1.54.0: a `within_noise` verdict says which check held it back in `noiseBecause`.
 type Verdict struct {
 	Kind string `json:"kind"`
 	// The mean difference; null with no cases.
 	Mean NullableFloat64 `json:"mean"`
-	// The 95% interval's low end; null with no cases.
+	// The interval's low end (95%, or the request's `level`); null with no cases.
 	Low NullableFloat64 `json:"low"`
-	// The 95% interval's high end; null with no cases.
+	// The interval's high end (95%, or the request's `level`); null with no cases.
 	High NullableFloat64 `json:"high"`
 	// The cases compared, unchanged ones included.
 	N int64 `json:"n"`
@@ -34,7 +34,7 @@ type Verdict struct {
 	// 1.54.0. Why a `within_noise` verdict isn't better or worse, never null: `interval` (the 95% interval includes zero; an end exactly at zero includes it), `sign_test` (p ≥ 0.05, or more changed cases moved against the interval), or both, in that order. Empty for every other kind. Each a string (more values may come). Always answered by 1.54.0; absent from an older api.
 	NoiseBecause []string `json:"noiseBecause,omitempty"`
 	LimitBound NullableVerdictLimitBound `json:"limitBound,omitempty"`
-	// 1.61.0. Why a score with a known range has no `limitBound`: `too_many_values` (more distinct values than its bound can be computed for within the comparison's time, its own or what the comparison's other bounds, cheaper ones first, leave of it); `values_out_of_range` (1.61.1: a stored trial of a compared case lies outside the scorer's scale, possible only for scores stored before 1.61.0). Null otherwise. Each a string (more values may come).
+	// 1.61.0. Why a score with a known range has no `limitBound`: `too_many_values` (more distinct values than its bound can be computed for within the comparison's time, its own or what the comparison's other bounds, cheaper ones first, leave of it); `values_out_of_range` (1.61.1: a stored trial of a compared case lies outside the scorer's scale, possible only for scores stored before 1.61.0). At a `level` of 0.99 or more (1.62.0), `too_many_values` also when the bound would have fewer than 10,000 draws. Null otherwise. Each a string (more values may come).
 	LimitBoundBecause NullableString `json:"limitBoundBecause,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

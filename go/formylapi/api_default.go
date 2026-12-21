@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.61.1
+API version: 1.62.0
 Contact: support@formyl.ai
 */
 
@@ -5909,6 +5909,7 @@ type ApiGetComparisonRequest struct {
 	metrics *string
 	groupBy *string
 	groupEdges *string
+	level *string
 }
 
 // The baseline run.
@@ -5944,6 +5945,12 @@ func (r ApiGetComparisonRequest) GroupBy(groupBy string) ApiGetComparisonRequest
 // With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges.
 func (r ApiGetComparisonRequest) GroupEdges(groupEdges string) ApiGetComparisonRequest {
 	r.groupEdges = &groupEdges
+	return r
+}
+
+// 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels.
+func (r ApiGetComparisonRequest) Level(level string) ApiGetComparisonRequest {
+	r.level = &level
 	return r
 }
 
@@ -6058,6 +6065,9 @@ func (a *DefaultAPIService) GetComparisonExecute(r ApiGetComparisonRequest) (*Co
 	}
 	if r.groupEdges != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "groupEdges", r.groupEdges, "form", "")
+	}
+	if r.level != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "level", r.level, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

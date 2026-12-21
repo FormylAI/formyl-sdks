@@ -2564,7 +2564,7 @@ Name | Type | Description  | Notes
 
 ## GetComparison
 
-> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Execute()
+> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Execute()
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
@@ -2589,10 +2589,11 @@ func main() {
 	metrics := "metrics_example" // string | `none` leaves out the outputs' metrics, and doesn't read them; the built-in `agent_error_rate` stays. (optional) (default to "all")
 	groupBy := "groupBy_example" // string | A key of the cases' metadata to split each candidate's matched cases by (`groups`, 1.56.0). Any key works, listed in `groupable` or not; 422 `unknown_group_key` when no case of the version sets it, and `too_many_groups` over 8 groups of values. (optional)
 	groupEdges := "groupEdges_example" // string | With `groupBy` on a numeric key, comma-separated edges in increasing order (`11,21`), at most 7, to bin it (1.56.0): the bins are `< 11`, `11 to < 21` and `≥ 21`. Edges asked for win over the key's own values. 400 on any other key or on edges that aren't numbers in increasing order, and 400 `bad_request` without `groupBy`; 422 `too_many_groups` over 7 edges. (optional)
+	level := "level_example" // string | 1.62.0. The confidence every scorer's and metric's verdict and limit bound is computed at, written `0.` and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 `bad_request`. A sequential run's looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict's interval is at `level` and its sign test at 1 − `level`. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (`too_many_values`). The breakdown, order effects, totals and groups keep their own levels. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Execute()
+	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2619,6 +2620,7 @@ Name | Type | Description  | Notes
  **metrics** | **string** | &#x60;none&#x60; leaves out the outputs&#39; metrics, and doesn&#39;t read them; the built-in &#x60;agent_error_rate&#x60; stays. | [default to &quot;all&quot;]
  **groupBy** | **string** | A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values. | 
  **groupEdges** | **string** | With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges. | 
+ **level** | **string** | 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels. | 
 
 ### Return type
 

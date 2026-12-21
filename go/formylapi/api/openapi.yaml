@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.61.1
+  version: 1.62.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -4465,6 +4465,22 @@ paths:
         name: groupEdges
         required: false
         schema:
+          type: string
+        style: form
+      - description: "1.62.0. The confidence every scorer's and metric's verdict and\
+          \ limit bound is computed at, written `0.` and 1 to 4 digits, from 0.95\
+          \ (the default) to 0.999; anything else is 400 `bad_request`. A sequential\
+          \ run's looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–\
+          Peto, #341). The verdict's interval is at `level` and its sign test at 1\
+          \ − `level`. At 0.99 or more a limit bound is answered only at its full\
+          \ 10,000 draws, else none (`too_many_values`). The breakdown, order effects,\
+          \ totals and groups keep their own levels."
+        explode: true
+        in: query
+        name: level
+        required: false
+        schema:
+          pattern: "^0\\.\\d{1,4}$"
           type: string
         style: form
       responses:
@@ -15163,9 +15179,10 @@ components:
       description: "The design's verdict (`@formyl/stats`): `better` or `worse` when\
         \ the 95% paired-bootstrap interval of the mean difference (candidate minus\
         \ baseline; 10,000 resamples, seeded) excludes zero and the sign test agrees\
-        \ at 5%, `within_noise` otherwise, `too_few` below 10 cases. With `lower_is_better`\
-        \ a drop is `better`. 1.54.0: a `within_noise` verdict says which check held\
-        \ it back in `noiseBecause`."
+        \ at 5% (1.62.0: or the interval at the request's `level` and the sign test\
+        \ at 1 − `level`), `within_noise` otherwise, `too_few` below 10 cases. With\
+        \ `lower_is_better` a drop is `better`. 1.54.0: a `within_noise` verdict says\
+        \ which check held it back in `noiseBecause`."
       properties:
         kind:
           enum:
@@ -15180,12 +15197,14 @@ components:
           nullable: true
           type: number
         low:
-          description: The 95% interval's low end; null with no cases.
+          description: "The interval's low end (95%, or the request's `level`); null\
+            \ with no cases."
           format: double
           nullable: true
           type: number
         high:
-          description: The 95% interval's high end; null with no cases.
+          description: "The interval's high end (95%, or the request's `level`); null\
+            \ with no cases."
           format: double
           nullable: true
           type: number
@@ -15214,8 +15233,9 @@ components:
             \ for within the comparison's time, its own or what the comparison's other\
             \ bounds, cheaper ones first, leave of it); `values_out_of_range` (1.61.1:\
             \ a stored trial of a compared case lies outside the scorer's scale, possible\
-            \ only for scores stored before 1.61.0). Null otherwise. Each a string\
-            \ (more values may come)."
+            \ only for scores stored before 1.61.0). At a `level` of 0.99 or more\
+            \ (1.62.0), `too_many_values` also when the bound would have fewer than\
+            \ 10,000 draws. Null otherwise. Each a string (more values may come)."
           nullable: true
           type: string
       required:
@@ -19974,11 +19994,12 @@ components:
     Verdict_limitBound:
       description: "1.61.0. The interval a quality limit is judged on: the limit bound,\
         \ which allows for one more case at the worst value the score's range allows\
-        \ (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict\
-        \ with very many distinct values, or when the comparison's bounds together\
-        \ run past its time, the cheapest planned first). Null for a score with no\
-        \ known range, or with `limitBoundBecause`. The same runs and request always\
-        \ give the same bound. Absent from an older api."
+        \ (95%, or the request's `level`, 1.62.0; seeded `…:limit`; 10,000 draws,\
+        \ fewer, down to 1,000, for a verdict with very many distinct values, or when\
+        \ the comparison's bounds together run past its time, the cheapest planned\
+        \ first). Null for a score with no known range, or with `limitBoundBecause`.\
+        \ The same runs and request always give the same bound. Absent from an older\
+        \ api."
       nullable: true
       properties:
         low:
