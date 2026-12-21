@@ -19,7 +19,7 @@ import (
 // checks if the VerdictLimitBound type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &VerdictLimitBound{}
 
-// VerdictLimitBound 1.61.0. The interval a quality limit is judged on: Gaffke's bound, allowing for one case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
+// VerdictLimitBound 1.61.0. The interval a quality limit is judged on: the limit bound, which allows for one more case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
 type VerdictLimitBound struct {
 	Low float64 `json:"low"`
 	High float64 `json:"high"`

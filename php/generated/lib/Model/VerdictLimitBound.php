@@ -36,7 +36,7 @@ use \Formyl\ObjectSerializer;
  * VerdictLimitBound Class Doc Comment
  *
  * @category Class
- * @description 1.61.0. The interval a quality limit is judged on: Gaffke&#39;s bound, allowing for one case at the worst value the score&#39;s range allows (95%, seeded &#x60;…:limit&#x60;; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison&#39;s bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with &#x60;limitBoundBecause&#x60;. The same runs and request always give the same bound. Absent from an older api.
+ * @description 1.61.0. The interval a quality limit is judged on: the limit bound, which allows for one more case at the worst value the score&#39;s range allows (95%, seeded &#x60;…:limit&#x60;; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison&#39;s bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with &#x60;limitBoundBecause&#x60;. The same runs and request always give the same bound. Absent from an older api.
  * @package  Formyl
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech

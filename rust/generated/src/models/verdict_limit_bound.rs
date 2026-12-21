@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// VerdictLimitBound : 1.61.0. The interval a quality limit is judged on: Gaffke's bound, allowing for one case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
+/// VerdictLimitBound : 1.61.0. The interval a quality limit is judged on: the limit bound, which allows for one more case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct VerdictLimitBound {
     #[serde(rename = "low")]
@@ -21,7 +21,7 @@ pub struct VerdictLimitBound {
 }
 
 impl VerdictLimitBound {
-    /// 1.61.0. The interval a quality limit is judged on: Gaffke's bound, allowing for one case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
+    /// 1.61.0. The interval a quality limit is judged on: the limit bound, which allows for one more case at the worst value the score's range allows (95%, seeded `…:limit`; 10,000 draws, fewer, down to 1,000, for a verdict with very many distinct values, or when the comparison's bounds together run past its time, the cheapest planned first). Null for a score with no known range, or with `limitBoundBecause`. The same runs and request always give the same bound. Absent from an older api.
     pub fn new(low: f64, high: f64) -> VerdictLimitBound {
         VerdictLimitBound {
             low,
