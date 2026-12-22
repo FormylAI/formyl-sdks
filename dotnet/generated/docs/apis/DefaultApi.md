@@ -2314,7 +2314,7 @@ public static class DeleteTraceExample
 
 <a id="estimatecomparison"></a>
 # **EstimateComparison**
-> Task&lt;IEstimateComparisonApiResponse&gt; EstimateComparisonAsync(Guid baseline, Guid candidate, double limit, Option<string> scorer = default, Option<string> metric = default, Option<double> effect = default, Option<double> power = default, Option<long> trials = default, Option<long> cases = default, Option<string> arms = default, Option<double> gain = default, System.Threading.CancellationToken cancellationToken = default)
+> Task&lt;IEstimateComparisonApiResponse&gt; EstimateComparisonAsync(Guid baseline, Guid candidate, double limit, Option<string> scorer = default, Option<string> metric = default, Option<double> effect = default, Option<double> power = default, Option<long> trials = default, Option<long> cases = default, Option<string> arms = default, Option<double> gain = default, Option<string> over = default, Option<string> under = default, System.Threading.CancellationToken cancellationToken = default)
 
 How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 
@@ -2332,11 +2332,11 @@ using Formyl.Model;
 
 public static class EstimateComparisonExample
 {
-    public static async Task RunAsync(Guid baseline, Guid candidate, double limit, Option<string> scorer = default, Option<string> metric = default, Option<double> effect = default, Option<double> power = default, Option<long> trials = default, Option<long> cases = default, Option<string> arms = default, Option<double> gain = default, System.Threading.CancellationToken cancellationToken = default)
+    public static async Task RunAsync(Guid baseline, Guid candidate, double limit, Option<string> scorer = default, Option<string> metric = default, Option<double> effect = default, Option<double> power = default, Option<long> trials = default, Option<long> cases = default, Option<string> arms = default, Option<double> gain = default, Option<string> over = default, Option<string> under = default, System.Threading.CancellationToken cancellationToken = default)
     {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         using FormylClient formyl = FormylClient.FromEnvironment();
-        IEstimateComparisonApiResponse response = await formyl.EstimateComparisonAsync(baseline, candidate, limit, scorer, metric, effect, power, trials, cases, arms, gain, cancellationToken);
+        IEstimateComparisonApiResponse response = await formyl.EstimateComparisonAsync(baseline, candidate, limit, scorer, metric, effect, power, trials, cases, arms, gain, over, under, cancellationToken);
         if (response.TryOk(out var result200))
         {
             Console.WriteLine(result200);
@@ -2357,13 +2357,15 @@ public static class EstimateComparisonExample
 | **candidate** | **Guid** | The pilot&#39;s candidate run (one). |  |
 | **limit** | **double** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. |  |
 | **scorer** | **string** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | [optional]  |
-| **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | [optional]  |
+| **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; (1.63.0), the target is that share of it instead. | [optional]  |
 | **effect** | **double** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [optional] [default to 0D] |
 | **power** | **double** | The share of runs of the planned size that should prove the limit. | [optional] [default to 0.8D] |
 | **trials** | **long** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | [optional]  |
 | **cases** | **long** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | [optional]  |
 | **arms** | **string** | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [optional] [default to both] |
 | **gain** | **double** | A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation. | [optional]  |
+| **over** | **string** | 1.63.0. With &#x60;metric&#x60;, the target is the share of cases whose values are above this threshold, a finite decimal number in the metric&#39;s units (else 422 &#x60;invalid_threshold&#x60;): lower is better whatever the metric&#39;s direction, so an informational or unset metric isn&#39;t refused, and its estimate is &#x60;provable&#x60;. One of &#x60;over&#x60; and &#x60;under&#x60; at most, and never with &#x60;scorer&#x60; (else 400). | [optional]  |
+| **under** | **string** | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold. | [optional]  |
 
 ### Return type
 
@@ -2387,7 +2389,7 @@ public static class EstimateComparisonExample
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
-| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values (&#x60;ComparisonRefused&#x60;); or (1.51.0) the metric has no verdict to size, informational (&#x60;metric_informational&#x60;) or with its direction unset (&#x60;metric_direction_unset&#x60;), with &#x60;metric&#x60; (&#x60;MetricDirectionRefusal&#x60;). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;), the scorer is neither run&#39;s (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60; as sent), or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values (&#x60;ComparisonRefused&#x60;); or (1.51.0) the metric has no verdict to size, informational (&#x60;metric_informational&#x60;) or with its direction unset (&#x60;metric_direction_unset&#x60;), with &#x60;metric&#x60; (&#x60;MetricDirectionRefusal&#x60;); or (1.63.0) the &#x60;over&#x60; or &#x60;under&#x60; threshold isn&#39;t a finite number (&#x60;invalid_threshold&#x60;, with &#x60;parameter&#x60;, a &#x60;ThresholdRefusal&#x60;). |  -  |
 | **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
@@ -2538,7 +2540,7 @@ public static class GetCaseComparisonExample
 
 <a id="getcomparison"></a>
 # **GetComparison**
-> Task&lt;IGetComparisonApiResponse&gt; GetComparisonAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, Option<string> groupBy = default, Option<string> groupEdges = default, Option<string> level = default, System.Threading.CancellationToken cancellationToken = default)
+> Task&lt;IGetComparisonApiResponse&gt; GetComparisonAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, Option<string> groupBy = default, Option<string> groupEdges = default, Option<string> level = default, Option<List<string>> over = default, Option<List<string>> under = default, System.Threading.CancellationToken cancellationToken = default)
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
@@ -2556,11 +2558,11 @@ using Formyl.Model;
 
 public static class GetComparisonExample
 {
-    public static async Task RunAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, Option<string> groupBy = default, Option<string> groupEdges = default, Option<string> level = default, System.Threading.CancellationToken cancellationToken = default)
+    public static async Task RunAsync(Guid baseline, List<Guid> candidate, Option<List<string>> scorer = default, Option<string> metrics = default, Option<string> groupBy = default, Option<string> groupEdges = default, Option<string> level = default, Option<List<string>> over = default, Option<List<string>> under = default, System.Threading.CancellationToken cancellationToken = default)
     {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         using FormylClient formyl = FormylClient.FromEnvironment();
-        IGetComparisonApiResponse response = await formyl.GetComparisonAsync(baseline, candidate, scorer, metrics, groupBy, groupEdges, level, cancellationToken);
+        IGetComparisonApiResponse response = await formyl.GetComparisonAsync(baseline, candidate, scorer, metrics, groupBy, groupEdges, level, over, under, cancellationToken);
         if (response.TryOk(out var result200))
         {
             Console.WriteLine(result200);
@@ -2584,6 +2586,8 @@ public static class GetComparisonExample
 | **groupBy** | **string** | A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values. | [optional]  |
 | **groupEdges** | **string** | With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges. | [optional]  |
 | **level** | **string** | 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels. | [optional]  |
+| **over** | [**List&lt;string&gt;**](../models/string.md) | 1.63.0. A share past a threshold to compare, &#x60;&lt;metric&gt;:&lt;threshold&gt;&#x60; (&#x60;over&#x3D;latency_ms:5000&#x60;): the share of cases whose values are above the threshold, in the metric&#39;s own units. Split at the last colon, so a metric name may hold colons; the threshold a finite decimal number of at most 32 characters (else 422 &#x60;invalid_threshold&#x60;), and no colon or an empty metric 400. Repeatable; with &#x60;under&#x60;, at most 8 distinct shares (else 422 &#x60;too_many_shares&#x60;); a share asked twice (&#x60;5000&#x60;, &#x60;5e3&#x60;) is answered once. 400 with &#x60;metrics&#x3D;none&#x60;. Each candidate then has &#x60;shares&#x60;. | [optional]  |
+| **under** | [**List&lt;string&gt;**](../models/string.md) | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold (a throughput, where lower values are bad). | [optional]  |
 
 ### Return type
 
@@ -2607,7 +2611,7 @@ public static class GetComparisonExample
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
 | **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
-| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, with the candidates that differ); a &#x60;scorer&#x60; is none of the runs&#39; (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60;); or the comparison is over a limit (&#x60;too_many_candidates&#x60;, &#x60;comparison_too_large&#x60;, &#x60;too_many_metrics&#x60;), named in &#x60;limit&#x60;, with &#x60;narrowWith&#x60;; or (1.56.0) &#x60;groupBy&#x60; names no key any case sets (&#x60;unknown_group_key&#x60;, with &#x60;groupBy&#x60;) or makes over 8 groups (&#x60;too_many_groups&#x60;, with &#x60;limit&#x60;), a &#x60;GroupRefusal&#x60;. |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, with the candidates that differ); a &#x60;scorer&#x60; is none of the runs&#39; (&#x60;unknown_scorer&#x60;, with &#x60;scorers&#x60;); or the comparison is over a limit (&#x60;too_many_candidates&#x60;, &#x60;comparison_too_large&#x60;, &#x60;too_many_metrics&#x60;), named in &#x60;limit&#x60;, with &#x60;narrowWith&#x60;; or (1.56.0) &#x60;groupBy&#x60; names no key any case sets (&#x60;unknown_group_key&#x60;, with &#x60;groupBy&#x60;) or makes over 8 groups (&#x60;too_many_groups&#x60;, with &#x60;limit&#x60;), a &#x60;GroupRefusal&#x60;; or (1.63.0) an &#x60;over&#x60; or &#x60;under&#x60; threshold isn&#39;t a finite number (&#x60;invalid_threshold&#x60;, with &#x60;parameter&#x60;) or over 8 shares are asked (&#x60;too_many_shares&#x60;, with &#x60;limit&#x60;), a &#x60;ShareRefusal&#x60;. |  -  |
 | **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)

@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -19,10 +19,14 @@ import (
 // checks if the AcceptanceMetric type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AcceptanceMetric{}
 
-// AcceptanceMetric struct for AcceptanceMetric
+// AcceptanceMetric A metric's mean, or (1.63.0) with `over` or `under`, at most one, the share of its cases' trials past that threshold, as a share limit's failure names it.
 type AcceptanceMetric struct {
 	// The metric's name.
 	Metric string `json:"metric"`
+	// 1.63.0. A share limit's threshold: the share above it.
+	Over *float64 `json:"over,omitempty"`
+	// 1.63.0. A share limit's threshold: the share below it.
+	Under *float64 `json:"under,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -70,6 +74,70 @@ func (o *AcceptanceMetric) SetMetric(v string) {
 	o.Metric = v
 }
 
+// GetOver returns the Over field value if set, zero value otherwise.
+func (o *AcceptanceMetric) GetOver() float64 {
+	if o == nil || IsNil(o.Over) {
+		var ret float64
+		return ret
+	}
+	return *o.Over
+}
+
+// GetOverOk returns a tuple with the Over field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AcceptanceMetric) GetOverOk() (*float64, bool) {
+	if o == nil || IsNil(o.Over) {
+		return nil, false
+	}
+	return o.Over, true
+}
+
+// HasOver returns a boolean if a field has been set.
+func (o *AcceptanceMetric) HasOver() bool {
+	if o != nil && !IsNil(o.Over) {
+		return true
+	}
+
+	return false
+}
+
+// SetOver gets a reference to the given float64 and assigns it to the Over field.
+func (o *AcceptanceMetric) SetOver(v float64) {
+	o.Over = &v
+}
+
+// GetUnder returns the Under field value if set, zero value otherwise.
+func (o *AcceptanceMetric) GetUnder() float64 {
+	if o == nil || IsNil(o.Under) {
+		var ret float64
+		return ret
+	}
+	return *o.Under
+}
+
+// GetUnderOk returns a tuple with the Under field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AcceptanceMetric) GetUnderOk() (*float64, bool) {
+	if o == nil || IsNil(o.Under) {
+		return nil, false
+	}
+	return o.Under, true
+}
+
+// HasUnder returns a boolean if a field has been set.
+func (o *AcceptanceMetric) HasUnder() bool {
+	if o != nil && !IsNil(o.Under) {
+		return true
+	}
+
+	return false
+}
+
+// SetUnder gets a reference to the given float64 and assigns it to the Under field.
+func (o *AcceptanceMetric) SetUnder(v float64) {
+	o.Under = &v
+}
+
 func (o AcceptanceMetric) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -81,6 +149,12 @@ func (o AcceptanceMetric) MarshalJSON() ([]byte, error) {
 func (o AcceptanceMetric) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["metric"] = o.Metric
+	if !IsNil(o.Over) {
+		toSerialize["over"] = o.Over
+	}
+	if !IsNil(o.Under) {
+		toSerialize["under"] = o.Under
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -125,6 +199,8 @@ func (o *AcceptanceMetric) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "metric")
+		delete(additionalProperties, "over")
+		delete(additionalProperties, "under")
 		o.AdditionalProperties = additionalProperties
 	}
 

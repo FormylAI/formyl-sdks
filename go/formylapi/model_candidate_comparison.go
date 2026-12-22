@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -44,6 +44,8 @@ type CandidateComparison struct {
 	Groups []ComparisonGroup `json:"groups,omitempty"`
 	// 1.56.0. Null with `groups`, and without `groupBy`; `too_large` when the groups would take the comparison past its case verdicts limit. A plain string, not an enum, so it can gain values. Absent from an older api.
 	GroupsReason NullableString `json:"groupsReason,omitempty"`
+	// 1.63.0. One per share asked with `over` or `under`, each `over` then each `under` in the order asked. Absent when none is asked, and from an older api.
+	Shares []ShareComparison `json:"shares,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -457,6 +459,38 @@ func (o *CandidateComparison) UnsetGroupsReason() {
 	o.GroupsReason.Unset()
 }
 
+// GetShares returns the Shares field value if set, zero value otherwise.
+func (o *CandidateComparison) GetShares() []ShareComparison {
+	if o == nil || IsNil(o.Shares) {
+		var ret []ShareComparison
+		return ret
+	}
+	return o.Shares
+}
+
+// GetSharesOk returns a tuple with the Shares field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CandidateComparison) GetSharesOk() ([]ShareComparison, bool) {
+	if o == nil || IsNil(o.Shares) {
+		return nil, false
+	}
+	return o.Shares, true
+}
+
+// HasShares returns a boolean if a field has been set.
+func (o *CandidateComparison) HasShares() bool {
+	if o != nil && !IsNil(o.Shares) {
+		return true
+	}
+
+	return false
+}
+
+// SetShares gets a reference to the given []ShareComparison and assigns it to the Shares field.
+func (o *CandidateComparison) SetShares(v []ShareComparison) {
+	o.Shares = v
+}
+
 func (o CandidateComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -491,6 +525,9 @@ func (o CandidateComparison) ToMap() (map[string]interface{}, error) {
 	}
 	if o.GroupsReason.IsSet() {
 		toSerialize["groupsReason"] = o.GroupsReason.Get()
+	}
+	if !IsNil(o.Shares) {
+		toSerialize["shares"] = o.Shares
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -554,6 +591,7 @@ func (o *CandidateComparison) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "orderControlled")
 		delete(additionalProperties, "groups")
 		delete(additionalProperties, "groupsReason")
+		delete(additionalProperties, "shares")
 		o.AdditionalProperties = additionalProperties
 	}
 

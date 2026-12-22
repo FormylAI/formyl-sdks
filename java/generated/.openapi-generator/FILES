@@ -263,6 +263,8 @@ docs/ScoresRefused.md
 docs/SearchTraces200Response.md
 docs/SetEmailChoiceRequest.md
 docs/SetPromptLabelRequest.md
+docs/ShareComparison.md
+docs/ShareRefusal.md
 docs/SpanCompute.md
 docs/SpanMachine.md
 docs/SpanView.md
@@ -271,6 +273,7 @@ docs/SubmitVerdict422Response.md
 docs/SubmitVerdictRequest.md
 docs/SubmitVerdictRequestValue.md
 docs/Thinking.md
+docs/ThresholdRefusal.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
 docs/TraceMetric.md
@@ -563,6 +566,8 @@ src/main/java/ai/formyl/model/ScoresRefused.java
 src/main/java/ai/formyl/model/SearchTraces200Response.java
 src/main/java/ai/formyl/model/SetEmailChoiceRequest.java
 src/main/java/ai/formyl/model/SetPromptLabelRequest.java
+src/main/java/ai/formyl/model/ShareComparison.java
+src/main/java/ai/formyl/model/ShareRefusal.java
 src/main/java/ai/formyl/model/SpanCompute.java
 src/main/java/ai/formyl/model/SpanMachine.java
 src/main/java/ai/formyl/model/SpanView.java
@@ -571,6 +576,7 @@ src/main/java/ai/formyl/model/SubmitVerdict422Response.java
 src/main/java/ai/formyl/model/SubmitVerdictRequest.java
 src/main/java/ai/formyl/model/SubmitVerdictRequestValue.java
 src/main/java/ai/formyl/model/Thinking.java
+src/main/java/ai/formyl/model/ThresholdRefusal.java
 src/main/java/ai/formyl/model/ToolBreakdown.java
 src/main/java/ai/formyl/model/ToolTotals.java
 src/main/java/ai/formyl/model/TraceMetric.java

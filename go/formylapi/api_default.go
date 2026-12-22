@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -5210,6 +5210,8 @@ type ApiEstimateComparisonRequest struct {
 	cases *int64
 	arms *string
 	gain *float64
+	over *string
+	under *string
 }
 
 // The pilot&#39;s baseline run.
@@ -5236,7 +5238,7 @@ func (r ApiEstimateComparisonRequest) Scorer(scorer string) ApiEstimateCompariso
 	return r
 }
 
-// The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;.
+// The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; (1.63.0), the target is that share of it instead.
 func (r ApiEstimateComparisonRequest) Metric(metric string) ApiEstimateComparisonRequest {
 	r.metric = &metric
 	return r
@@ -5275,6 +5277,18 @@ func (r ApiEstimateComparisonRequest) Arms(arms string) ApiEstimateComparisonReq
 // A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation.
 func (r ApiEstimateComparisonRequest) Gain(gain float64) ApiEstimateComparisonRequest {
 	r.gain = &gain
+	return r
+}
+
+// 1.63.0. With &#x60;metric&#x60;, the target is the share of cases whose values are above this threshold, a finite decimal number in the metric&#39;s units (else 422 &#x60;invalid_threshold&#x60;): lower is better whatever the metric&#39;s direction, so an informational or unset metric isn&#39;t refused, and its estimate is &#x60;provable&#x60;. One of &#x60;over&#x60; and &#x60;under&#x60; at most, and never with &#x60;scorer&#x60; (else 400).
+func (r ApiEstimateComparisonRequest) Over(over string) ApiEstimateComparisonRequest {
+	r.over = &over
+	return r
+}
+
+// 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold.
+func (r ApiEstimateComparisonRequest) Under(under string) ApiEstimateComparisonRequest {
+	r.under = &under
 	return r
 }
 
@@ -5386,6 +5400,12 @@ func (a *DefaultAPIService) EstimateComparisonExecute(r ApiEstimateComparisonReq
 	}
 	if r.gain != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "gain", r.gain, "form", "")
+	}
+	if r.over != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "over", r.over, "form", "")
+	}
+	if r.under != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "under", r.under, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -5910,6 +5930,8 @@ type ApiGetComparisonRequest struct {
 	groupBy *string
 	groupEdges *string
 	level *string
+	over *[]string
+	under *[]string
 }
 
 // The baseline run.
@@ -5951,6 +5973,18 @@ func (r ApiGetComparisonRequest) GroupEdges(groupEdges string) ApiGetComparisonR
 // 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels.
 func (r ApiGetComparisonRequest) Level(level string) ApiGetComparisonRequest {
 	r.level = &level
+	return r
+}
+
+// 1.63.0. A share past a threshold to compare, &#x60;&lt;metric&gt;:&lt;threshold&gt;&#x60; (&#x60;over&#x3D;latency_ms:5000&#x60;): the share of cases whose values are above the threshold, in the metric&#39;s own units. Split at the last colon, so a metric name may hold colons; the threshold a finite decimal number of at most 32 characters (else 422 &#x60;invalid_threshold&#x60;), and no colon or an empty metric 400. Repeatable; with &#x60;under&#x60;, at most 8 distinct shares (else 422 &#x60;too_many_shares&#x60;); a share asked twice (&#x60;5000&#x60;, &#x60;5e3&#x60;) is answered once. 400 with &#x60;metrics&#x3D;none&#x60;. Each candidate then has &#x60;shares&#x60;.
+func (r ApiGetComparisonRequest) Over(over []string) ApiGetComparisonRequest {
+	r.over = &over
+	return r
+}
+
+// 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold (a throughput, where lower values are bad).
+func (r ApiGetComparisonRequest) Under(under []string) ApiGetComparisonRequest {
+	r.under = &under
 	return r
 }
 
@@ -6068,6 +6102,28 @@ func (a *DefaultAPIService) GetComparisonExecute(r ApiGetComparisonRequest) (*Co
 	}
 	if r.level != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "level", r.level, "form", "")
+	}
+	if r.over != nil {
+		t := *r.over
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				parameterAddToHeaderOrQuery(localVarQueryParams, "over", s.Index(i).Interface(), "form", "multi")
+			}
+		} else {
+			parameterAddToHeaderOrQuery(localVarQueryParams, "over", t, "form", "multi")
+		}
+	}
+	if r.under != nil {
+		t := *r.under
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				parameterAddToHeaderOrQuery(localVarQueryParams, "under", s.Index(i).Interface(), "form", "multi")
+			}
+		} else {
+			parameterAddToHeaderOrQuery(localVarQueryParams, "under", t, "form", "multi")
+		}
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

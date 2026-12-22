@@ -6,6 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Scorer** | **string** | The scorer&#39;s name, as the check named it. | 
 **Metric** | **string** | The metric&#39;s name. | 
+**Over** | Pointer to **float64** | 1.63.0. A share limit&#39;s threshold: the share above it. | [optional] 
+**Under** | Pointer to **float64** | 1.63.0. A share limit&#39;s threshold: the share below it. | [optional] 
 
 ## Methods
 
@@ -65,6 +67,56 @@ and a boolean to check if the value has been set.
 
 SetMetric sets Metric field to given value.
 
+
+### GetOver
+
+`func (o *AcceptanceFailureTarget) GetOver() float64`
+
+GetOver returns the Over field if non-nil, zero value otherwise.
+
+### GetOverOk
+
+`func (o *AcceptanceFailureTarget) GetOverOk() (*float64, bool)`
+
+GetOverOk returns a tuple with the Over field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOver
+
+`func (o *AcceptanceFailureTarget) SetOver(v float64)`
+
+SetOver sets Over field to given value.
+
+### HasOver
+
+`func (o *AcceptanceFailureTarget) HasOver() bool`
+
+HasOver returns a boolean if a field has been set.
+
+### GetUnder
+
+`func (o *AcceptanceFailureTarget) GetUnder() float64`
+
+GetUnder returns the Under field if non-nil, zero value otherwise.
+
+### GetUnderOk
+
+`func (o *AcceptanceFailureTarget) GetUnderOk() (*float64, bool)`
+
+GetUnderOk returns a tuple with the Under field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUnder
+
+`func (o *AcceptanceFailureTarget) SetUnder(v float64)`
+
+SetUnder sets Under field to given value.
+
+### HasUnder
+
+`func (o *AcceptanceFailureTarget) HasUnder() bool`
+
+HasUnder returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

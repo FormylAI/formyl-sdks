@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **order_controlled** | Option<**bool**> | 1.55.0. True when the baseline and this candidate are the two roles of one run pair (their `formyl.pairing` records share `id`, `rule` and `seed`, the baseline's role `baseline` and this run's `candidate`): each case ran in a known order, alternating, so each scorer and metric has its `orderEffect`. False otherwise. Absent from an older api. | [optional]
 **groups** | Option<[**Vec<models::ComparisonGroup>**](ComparisonGroup.md)> | 1.56.0. With `groupBy`, this candidate's matched cases in groups of the key's values, in value order and `(not set)` last; a group none of them is in is not shown, and a candidate whose cases never set the key has `(not set)` alone. Null without `groupBy`, and when the comparison's case verdicts leave no room for them (`groupsReason`). Absent from an older api. | [optional]
 **groups_reason** | Option<**String**> | 1.56.0. Null with `groups`, and without `groupBy`; `too_large` when the groups would take the comparison past its case verdicts limit. A plain string, not an enum, so it can gain values. Absent from an older api. | [optional]
+**shares** | Option<[**Vec<models::ShareComparison>**](ShareComparison.md)> | 1.63.0. One per share asked with `over` or `under`, each `over` then each `under` in the order asked. Absent when none is asked, and from an older api. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

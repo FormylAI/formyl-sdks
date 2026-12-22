@@ -1844,7 +1844,7 @@ client = Formyl.client
 baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The pilot's baseline run.
 candidate = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The pilot's candidate run (one).
 limit = 1.2 # Float | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
-opts = {} # Optional, by name: scorer, metric, effect, power, trials, cases, arms, gain (see Parameters).
+opts = {} # Optional, by name: scorer, metric, effect, power, trials, cases, arms, gain, over, under (see Parameters).
 
 begin
   # How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
@@ -1870,13 +1870,15 @@ end
 | **candidate** | **String** | The pilot&#39;s candidate run (one). |  |
 | **limit** | **Float** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. |  |
 | **scorer** | **String** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | [optional] |
-| **metric** | **String** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | [optional] |
+| **metric** | **String** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; (1.63.0), the target is that share of it instead. | [optional] |
 | **effect** | **Float** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [optional][default to 0] |
 | **power** | **Float** | The share of runs of the planned size that should prove the limit. | [optional][default to 0.8] |
 | **trials** | **Integer** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | [optional] |
 | **cases** | **Integer** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | [optional] |
 | **arms** | [**EstimateComparisonArmsParameter**](.md) | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [optional][default to &#39;both&#39;] |
 | **gain** | **Float** | A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation. | [optional] |
+| **over** | **String** | 1.63.0. With &#x60;metric&#x60;, the target is the share of cases whose values are above this threshold, a finite decimal number in the metric&#39;s units (else 422 &#x60;invalid_threshold&#x60;): lower is better whatever the metric&#39;s direction, so an informational or unset metric isn&#39;t refused, and its estimate is &#x60;provable&#x60;. One of &#x60;over&#x60; and &#x60;under&#x60; at most, and never with &#x60;scorer&#x60; (else 400). | [optional] |
+| **under** | **String** | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold. | [optional] |
 
 ### Return type
 
@@ -2025,7 +2027,7 @@ require 'formyl'
 client = Formyl.client
 baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The baseline run.
 candidate = ['inner_example'] # Array<String> | The candidate runs, each compared with the baseline (`candidate=<id>&candidate=<id>`).
-opts = {} # Optional, by name: scorer, metrics, group_by, group_edges, level (see Parameters).
+opts = {} # Optional, by name: scorer, metrics, group_by, group_edges, level, over, under (see Parameters).
 
 begin
   # Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
@@ -2054,6 +2056,8 @@ end
 | **group_by** | **String** | A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values. | [optional] |
 | **group_edges** | **String** | With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges. | [optional] |
 | **level** | **String** | 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels. | [optional] |
+| **over** | [**Array&lt;String&gt;**](String.md) | 1.63.0. A share past a threshold to compare, &#x60;&lt;metric&gt;:&lt;threshold&gt;&#x60; (&#x60;over&#x3D;latency_ms:5000&#x60;): the share of cases whose values are above the threshold, in the metric&#39;s own units. Split at the last colon, so a metric name may hold colons; the threshold a finite decimal number of at most 32 characters (else 422 &#x60;invalid_threshold&#x60;), and no colon or an empty metric 400. Repeatable; with &#x60;under&#x60;, at most 8 distinct shares (else 422 &#x60;too_many_shares&#x60;); a share asked twice (&#x60;5000&#x60;, &#x60;5e3&#x60;) is answered once. 400 with &#x60;metrics&#x3D;none&#x60;. Each candidate then has &#x60;shares&#x60;. | [optional] |
+| **under** | [**Array&lt;String&gt;**](String.md) | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold (a throughput, where lower values are bad). | [optional] |
 
 ### Return type
 

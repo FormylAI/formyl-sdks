@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -21,6 +21,7 @@ import (
 type EstimateComparison422Response struct {
 	ComparisonRefused *ComparisonRefused
 	MetricDirectionRefusal *MetricDirectionRefusal
+	ThresholdRefusal *ThresholdRefusal
 }
 
 // ComparisonRefusedAsEstimateComparison422Response is a convenience function that returns ComparisonRefused wrapped in EstimateComparison422Response
@@ -34,6 +35,13 @@ func ComparisonRefusedAsEstimateComparison422Response(v *ComparisonRefused) Esti
 func MetricDirectionRefusalAsEstimateComparison422Response(v *MetricDirectionRefusal) EstimateComparison422Response {
 	return EstimateComparison422Response{
 		MetricDirectionRefusal: v,
+	}
+}
+
+// ThresholdRefusalAsEstimateComparison422Response is a convenience function that returns ThresholdRefusal wrapped in EstimateComparison422Response
+func ThresholdRefusalAsEstimateComparison422Response(v *ThresholdRefusal) EstimateComparison422Response {
+	return EstimateComparison422Response{
+		ThresholdRefusal: v,
 	}
 }
 
@@ -76,10 +84,28 @@ func (dst *EstimateComparison422Response) UnmarshalJSON(data []byte) error {
 		dst.MetricDirectionRefusal = nil
 	}
 
+	// try to unmarshal data into ThresholdRefusal
+	err = newStrictDecoder(data).Decode(&dst.ThresholdRefusal)
+	if err == nil {
+		jsonThresholdRefusal, _ := json.Marshal(dst.ThresholdRefusal)
+		if string(jsonThresholdRefusal) == "{}" { // empty struct
+			dst.ThresholdRefusal = nil
+		} else {
+			if err = validator.Validate(dst.ThresholdRefusal); err != nil {
+				dst.ThresholdRefusal = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.ThresholdRefusal = nil
+	}
+
 	if match > 1 { // more than 1 match
 		// reset to nil
 		dst.ComparisonRefused = nil
 		dst.MetricDirectionRefusal = nil
+		dst.ThresholdRefusal = nil
 
 		return fmt.Errorf("data matches more than one schema in oneOf(EstimateComparison422Response)")
 	} else if match == 1 {
@@ -103,6 +129,10 @@ func (src EstimateComparison422Response) MarshalJSON() ([]byte, error) {
 		return json.Marshal(&src.MetricDirectionRefusal)
 	}
 
+	if src.ThresholdRefusal != nil {
+		return json.Marshal(&src.ThresholdRefusal)
+	}
+
 	return nil, nil // no data in oneOf schemas
 }
 
@@ -119,6 +149,10 @@ func (obj *EstimateComparison422Response) GetActualInstance() (interface{}) {
 		return obj.MetricDirectionRefusal
 	}
 
+	if obj.ThresholdRefusal != nil {
+		return obj.ThresholdRefusal
+	}
+
 	// all schemas are nil
 	return nil
 }
@@ -131,6 +165,10 @@ func (obj EstimateComparison422Response) GetActualInstanceValue() (interface{}) 
 
 	if obj.MetricDirectionRefusal != nil {
 		return *obj.MetricDirectionRefusal
+	}
+
+	if obj.ThresholdRefusal != nil {
+		return *obj.ThresholdRefusal
 	}
 
 	// all schemas are nil

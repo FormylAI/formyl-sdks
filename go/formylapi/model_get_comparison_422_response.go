@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -21,6 +21,7 @@ import (
 type GetComparison422Response struct {
 	ComparisonRefused *ComparisonRefused
 	GroupRefusal *GroupRefusal
+	ShareRefusal *ShareRefusal
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
@@ -52,6 +53,19 @@ func (dst *GetComparison422Response) UnmarshalJSON(data []byte) error {
 		dst.GroupRefusal = nil
 	}
 
+	// try to unmarshal JSON data into ShareRefusal
+	err = json.Unmarshal(data, &dst.ShareRefusal);
+	if err == nil {
+		jsonShareRefusal, _ := json.Marshal(dst.ShareRefusal)
+		if string(jsonShareRefusal) == "{}" { // empty struct
+			dst.ShareRefusal = nil
+		} else {
+			return nil // data stored in dst.ShareRefusal, return on the first match
+		}
+	} else {
+		dst.ShareRefusal = nil
+	}
+
 	return fmt.Errorf("data failed to match schemas in anyOf(GetComparison422Response)")
 }
 
@@ -63,6 +77,10 @@ func (src GetComparison422Response) MarshalJSON() ([]byte, error) {
 
 	if src.GroupRefusal != nil {
 		return json.Marshal(&src.GroupRefusal)
+	}
+
+	if src.ShareRefusal != nil {
+		return json.Marshal(&src.ShareRefusal)
 	}
 
 	return nil, nil // no data in anyOf schemas

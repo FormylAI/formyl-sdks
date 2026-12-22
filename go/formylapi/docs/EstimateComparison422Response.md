@@ -10,15 +10,16 @@ Name | Type | Description | Notes
 **Limit** | Pointer to **int64** | The limit, for the limits. | [optional] 
 **Size** | Pointer to **int64** | For &#x60;comparison_too_large&#x60; and &#x60;too_many_metrics&#x60;, what was asked; for &#x60;case_verdicts&#x60;, the count when the limit was passed, so at least that many. | [optional] 
 **Unit** | Pointer to **string** | For &#x60;comparison_too_large&#x60;, what &#x60;limit&#x60; and &#x60;size&#x60; count. | [optional] 
-**NarrowWith** | Pointer to **[]string** | For the limits, the ways to ask for less: fewer &#x60;candidate&#x60;s, only some &#x60;scorer&#x60;s, or &#x60;metrics&#x3D;none&#x60;. | [optional] 
+**NarrowWith** | Pointer to **[]string** | For the limits, the ways to ask for less: fewer &#x60;candidate&#x60;s, only some &#x60;scorer&#x60;s, or &#x60;metrics&#x3D;none&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; asked (1.63.0), never &#x60;metrics&#x3D;none&#x60;, which is a 400 with them: &#x60;too_many_metrics&#x60; then offers none. | [optional] 
 **Scorers** | Pointer to **[]string** | For &#x60;unknown_scorer&#x60; and &#x60;scorer_not_compared&#x60;, the scorers as sent that are not the runs&#39;. | [optional] 
 **Metric** | **string** | The metric, as sent. | 
+**Parameter** | **string** | The parameter: &#x60;over&#x60; or &#x60;under&#x60;. | 
 
 ## Methods
 
 ### NewEstimateComparison422Response
 
-`func NewEstimateComparison422Response(error_ string, metric string, ) *EstimateComparison422Response`
+`func NewEstimateComparison422Response(error_ string, metric string, parameter string, ) *EstimateComparison422Response`
 
 NewEstimateComparison422Response instantiates a new EstimateComparison422Response object
 This constructor will assign default values to properties that have it defined,
@@ -246,6 +247,26 @@ and a boolean to check if the value has been set.
 `func (o *EstimateComparison422Response) SetMetric(v string)`
 
 SetMetric sets Metric field to given value.
+
+
+### GetParameter
+
+`func (o *EstimateComparison422Response) GetParameter() string`
+
+GetParameter returns the Parameter field if non-nil, zero value otherwise.
+
+### GetParameterOk
+
+`func (o *EstimateComparison422Response) GetParameterOk() (*string, bool)`
+
+GetParameterOk returns a tuple with the Parameter field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetParameter
+
+`func (o *EstimateComparison422Response) SetParameter(v string)`
+
+SetParameter sets Parameter field to given value.
 
 
 

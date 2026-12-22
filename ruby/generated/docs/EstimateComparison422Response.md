@@ -15,7 +15,8 @@ Formyl::EstimateComparison422Response.openapi_one_of
 # =>
 # [
 #   :'ComparisonRefused',
-#   :'MetricDirectionRefusal'
+#   :'MetricDirectionRefusal',
+#   :'ThresholdRefusal'
 # ]
 ```
 
@@ -43,5 +44,6 @@ Formyl::EstimateComparison422Response.build(nil)
 
 - `ComparisonRefused`
 - `MetricDirectionRefusal`
+- `ThresholdRefusal`
 - `nil` (if no type matches)
 

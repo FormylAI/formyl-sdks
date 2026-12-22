@@ -7,12 +7,13 @@ Name | Type | Description | Notes
 **Error** | **string** |  | 
 **Candidates** | Pointer to **[]string** | For &#x60;dataset_versions_differ&#x60;, the candidates whose version is not the baseline&#39;s. | [optional] 
 **Runs** | Pointer to [**[]RefusedRun**](RefusedRun.md) | 1.58.0. For &#x60;dataset_versions_differ&#x60;, the baseline first, then each candidate whose version is not the baseline&#39;s, each with its dataset, version, case count and &#x60;reasons&#x60;. | [optional] 
-**Limit** | Pointer to **int64** | For &#x60;too_many_groups&#x60;, the most groups of values. | [optional] 
+**Limit** | Pointer to **int64** | For &#x60;too_many_shares&#x60;, the most shares. | [optional] 
 **Size** | Pointer to **int64** | For &#x60;comparison_too_large&#x60; and &#x60;too_many_metrics&#x60;, what was asked; for &#x60;case_verdicts&#x60;, the count when the limit was passed, so at least that many. | [optional] 
 **Unit** | Pointer to **string** | For &#x60;comparison_too_large&#x60;, what &#x60;limit&#x60; and &#x60;size&#x60; count. | [optional] 
-**NarrowWith** | Pointer to **[]string** | For the limits, the ways to ask for less: fewer &#x60;candidate&#x60;s, only some &#x60;scorer&#x60;s, or &#x60;metrics&#x3D;none&#x60;. | [optional] 
+**NarrowWith** | Pointer to **[]string** | For the limits, the ways to ask for less: fewer &#x60;candidate&#x60;s, only some &#x60;scorer&#x60;s, or &#x60;metrics&#x3D;none&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; asked (1.63.0), never &#x60;metrics&#x3D;none&#x60;, which is a 400 with them: &#x60;too_many_metrics&#x60; then offers none. | [optional] 
 **Scorers** | Pointer to **[]string** | For &#x60;unknown_scorer&#x60; and &#x60;scorer_not_compared&#x60;, the scorers as sent that are not the runs&#39;. | [optional] 
 **GroupBy** | Pointer to **string** | For &#x60;unknown_group_key&#x60;, the key as sent. | [optional] 
+**Parameter** | Pointer to **string** | For &#x60;invalid_threshold&#x60;, the parameter: &#x60;over&#x60; or &#x60;under&#x60;. | [optional] 
 
 ## Methods
 
@@ -252,6 +253,31 @@ SetGroupBy sets GroupBy field to given value.
 `func (o *GetComparison422Response) HasGroupBy() bool`
 
 HasGroupBy returns a boolean if a field has been set.
+
+### GetParameter
+
+`func (o *GetComparison422Response) GetParameter() string`
+
+GetParameter returns the Parameter field if non-nil, zero value otherwise.
+
+### GetParameterOk
+
+`func (o *GetComparison422Response) GetParameterOk() (*string, bool)`
+
+GetParameterOk returns a tuple with the Parameter field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetParameter
+
+`func (o *GetComparison422Response) SetParameter(v string)`
+
+SetParameter sets Parameter field to given value.
+
+### HasParameter
+
+`func (o *GetComparison422Response) HasParameter() bool`
+
+HasParameter returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

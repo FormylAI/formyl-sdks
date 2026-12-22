@@ -8,6 +8,8 @@ Name | Type | Description | Notes
 **Metric** | **NullableString** | The metric sized; null for a scorer. | 
 **Direction** | **string** | &#x60;higher_is_better&#x60; or &#x60;lower_is_better&#x60;, as &#x60;getComparison&#x60; gives it. | 
 **ValueType** | **string** | The scorer&#39;s value type; &#x60;number&#x60; for a metric. | 
+**Over** | Pointer to **float64** | 1.63.0. The threshold of a share target asked with &#x60;over&#x60;. | [optional] 
+**Under** | Pointer to **float64** | 1.63.0. The threshold of a share target asked with &#x60;under&#x60;. | [optional] 
 
 ## Methods
 
@@ -127,6 +129,56 @@ and a boolean to check if the value has been set.
 
 SetValueType sets ValueType field to given value.
 
+
+### GetOver
+
+`func (o *ComparisonEstimateTarget) GetOver() float64`
+
+GetOver returns the Over field if non-nil, zero value otherwise.
+
+### GetOverOk
+
+`func (o *ComparisonEstimateTarget) GetOverOk() (*float64, bool)`
+
+GetOverOk returns a tuple with the Over field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOver
+
+`func (o *ComparisonEstimateTarget) SetOver(v float64)`
+
+SetOver sets Over field to given value.
+
+### HasOver
+
+`func (o *ComparisonEstimateTarget) HasOver() bool`
+
+HasOver returns a boolean if a field has been set.
+
+### GetUnder
+
+`func (o *ComparisonEstimateTarget) GetUnder() float64`
+
+GetUnder returns the Under field if non-nil, zero value otherwise.
+
+### GetUnderOk
+
+`func (o *ComparisonEstimateTarget) GetUnderOk() (*float64, bool)`
+
+GetUnderOk returns a tuple with the Under field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUnder
+
+`func (o *ComparisonEstimateTarget) SetUnder(v float64)`
+
+SetUnder sets Under field to given value.
+
+### HasUnder
+
+`func (o *ComparisonEstimateTarget) HasUnder() bool`
+
+HasUnder returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

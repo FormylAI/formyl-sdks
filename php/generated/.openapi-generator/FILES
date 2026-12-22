@@ -261,6 +261,8 @@ docs/Model/ScoresRefused.md
 docs/Model/SearchTraces200Response.md
 docs/Model/SetEmailChoiceRequest.md
 docs/Model/SetPromptLabelRequest.md
+docs/Model/ShareComparison.md
+docs/Model/ShareRefusal.md
 docs/Model/SpanCompute.md
 docs/Model/SpanMachine.md
 docs/Model/SpanView.md
@@ -268,6 +270,7 @@ docs/Model/SubmitVerdict409Response.md
 docs/Model/SubmitVerdict422Response.md
 docs/Model/SubmitVerdictRequest.md
 docs/Model/Thinking.md
+docs/Model/ThresholdRefusal.md
 docs/Model/ToolBreakdown.md
 docs/Model/ToolTotals.md
 docs/Model/TraceMetric.md
@@ -551,6 +554,8 @@ lib/Model/ScoresRefused.php
 lib/Model/SearchTraces200Response.php
 lib/Model/SetEmailChoiceRequest.php
 lib/Model/SetPromptLabelRequest.php
+lib/Model/ShareComparison.php
+lib/Model/ShareRefusal.php
 lib/Model/SpanCompute.php
 lib/Model/SpanMachine.php
 lib/Model/SpanView.php
@@ -558,6 +563,7 @@ lib/Model/SubmitVerdict409Response.php
 lib/Model/SubmitVerdict422Response.php
 lib/Model/SubmitVerdictRequest.php
 lib/Model/Thinking.php
+lib/Model/ThresholdRefusal.php
 lib/Model/ToolBreakdown.php
 lib/Model/ToolTotals.php
 lib/Model/TraceMetric.php

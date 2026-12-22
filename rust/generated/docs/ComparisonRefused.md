@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **limit** | Option<**i64**> | The limit, for the limits. | [optional]
 **size** | Option<**i64**> | For `comparison_too_large` and `too_many_metrics`, what was asked; for `case_verdicts`, the count when the limit was passed, so at least that many. | [optional]
 **unit** | Option<**Unit**> | For `comparison_too_large`, what `limit` and `size` count. (enum: trial_values, case_verdicts) | [optional]
-**narrow_with** | Option<**Vec<NarrowWith>**> | For the limits, the ways to ask for less: fewer `candidate`s, only some `scorer`s, or `metrics=none`. (enum: candidate, scorer, metrics=none) | [optional]
+**narrow_with** | Option<**Vec<NarrowWith>**> | For the limits, the ways to ask for less: fewer `candidate`s, only some `scorer`s, or `metrics=none`. With `over` or `under` asked (1.63.0), never `metrics=none`, which is a 400 with them: `too_many_metrics` then offers none. (enum: candidate, scorer, metrics=none) | [optional]
 **scorers** | Option<**Vec<String>**> | For `unknown_scorer` and `scorer_not_compared`, the scorers as sent that are not the runs'. | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

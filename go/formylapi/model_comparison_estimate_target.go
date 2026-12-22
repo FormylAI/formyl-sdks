@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.62.0
+API version: 1.63.0
 Contact: support@formyl.ai
 */
 
@@ -29,6 +29,10 @@ type ComparisonEstimateTarget struct {
 	Direction string `json:"direction"`
 	// The scorer's value type; `number` for a metric.
 	ValueType string `json:"valueType"`
+	// 1.63.0. The threshold of a share target asked with `over`.
+	Over *float64 `json:"over,omitempty"`
+	// 1.63.0. The threshold of a share target asked with `under`.
+	Under *float64 `json:"under,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -155,6 +159,70 @@ func (o *ComparisonEstimateTarget) SetValueType(v string) {
 	o.ValueType = v
 }
 
+// GetOver returns the Over field value if set, zero value otherwise.
+func (o *ComparisonEstimateTarget) GetOver() float64 {
+	if o == nil || IsNil(o.Over) {
+		var ret float64
+		return ret
+	}
+	return *o.Over
+}
+
+// GetOverOk returns a tuple with the Over field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonEstimateTarget) GetOverOk() (*float64, bool) {
+	if o == nil || IsNil(o.Over) {
+		return nil, false
+	}
+	return o.Over, true
+}
+
+// HasOver returns a boolean if a field has been set.
+func (o *ComparisonEstimateTarget) HasOver() bool {
+	if o != nil && !IsNil(o.Over) {
+		return true
+	}
+
+	return false
+}
+
+// SetOver gets a reference to the given float64 and assigns it to the Over field.
+func (o *ComparisonEstimateTarget) SetOver(v float64) {
+	o.Over = &v
+}
+
+// GetUnder returns the Under field value if set, zero value otherwise.
+func (o *ComparisonEstimateTarget) GetUnder() float64 {
+	if o == nil || IsNil(o.Under) {
+		var ret float64
+		return ret
+	}
+	return *o.Under
+}
+
+// GetUnderOk returns a tuple with the Under field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonEstimateTarget) GetUnderOk() (*float64, bool) {
+	if o == nil || IsNil(o.Under) {
+		return nil, false
+	}
+	return o.Under, true
+}
+
+// HasUnder returns a boolean if a field has been set.
+func (o *ComparisonEstimateTarget) HasUnder() bool {
+	if o != nil && !IsNil(o.Under) {
+		return true
+	}
+
+	return false
+}
+
+// SetUnder gets a reference to the given float64 and assigns it to the Under field.
+func (o *ComparisonEstimateTarget) SetUnder(v float64) {
+	o.Under = &v
+}
+
 func (o ComparisonEstimateTarget) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -169,6 +237,12 @@ func (o ComparisonEstimateTarget) ToMap() (map[string]interface{}, error) {
 	toSerialize["metric"] = o.Metric.Get()
 	toSerialize["direction"] = o.Direction
 	toSerialize["valueType"] = o.ValueType
+	if !IsNil(o.Over) {
+		toSerialize["over"] = o.Over
+	}
+	if !IsNil(o.Under) {
+		toSerialize["under"] = o.Under
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -219,6 +293,8 @@ func (o *ComparisonEstimateTarget) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "metric")
 		delete(additionalProperties, "direction")
 		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "over")
+		delete(additionalProperties, "under")
 		o.AdditionalProperties = additionalProperties
 	}
 

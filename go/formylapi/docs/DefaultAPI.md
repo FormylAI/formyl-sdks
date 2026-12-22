@@ -2330,7 +2330,7 @@ Name | Type | Description  | Notes
 
 ## EstimateComparison
 
-> ComparisonEstimate EstimateComparison(ctx).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Execute()
+> ComparisonEstimate EstimateComparison(ctx).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Over(over).Under(under).Execute()
 
 How many cases would prove a quality limit, the smallest limit a size proves, and what the run would cost
 
@@ -2353,17 +2353,19 @@ func main() {
 	candidate := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | The pilot's candidate run (one).
 	limit := float64(1.2) // float64 | The limit, in the score's own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points.
 	scorer := "scorer_example" // string | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of `scorer` and `metric` (else 400). (optional)
-	metric := "metric_example" // string | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is `not_comparable`. (optional)
+	metric := "metric_example" // string | The target, a numeric metric of the runs' outputs, or `agent_error_rate`. Its direction is the one `getComparison` gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is `not_comparable`. With `over` or `under` (1.63.0), the target is that share of it instead. (optional)
 	effect := float64(1.2) // float64 | The assumed true mean difference, candidate minus baseline, in the score's units. (optional) (default to 0)
 	power := float64(1.2) // float64 | The share of runs of the planned size that should prove the limit. (optional) (default to 0.8)
 	trials := int64(789) // int64 | Planned trials a case; the candidate run's `trials` when left out. (optional)
 	cases := int64(789) // int64 | The size `smallestLimit.atCases` is given at; the dataset version's case count when left out. (optional)
 	arms := "arms_example" // string | `both`: both runs are planned (and costed) at `trials`. `candidate`: only the candidate is, the baseline kept as it was in the pilot (in CI, main's run is already paid for). (optional) (default to "both")
 	gain := float64(1.2) // float64 | A range's second end (1.60.0), in the same units, above 0 (0 and below are 400 `bad_request`): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range's; see the operation. (optional)
+	over := "over_example" // string | 1.63.0. With `metric`, the target is the share of cases whose values are above this threshold, a finite decimal number in the metric's units (else 422 `invalid_threshold`): lower is better whatever the metric's direction, so an informational or unset metric isn't refused, and its estimate is `provable`. One of `over` and `under` at most, and never with `scorer` (else 400). (optional)
+	under := "under_example" // string | 1.63.0. As `over`, for the share of cases whose values are below the threshold. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.EstimateComparison(context.Background()).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Execute()
+	resp, r, err := apiClient.DefaultAPI.EstimateComparison(context.Background()).Baseline(baseline).Candidate(candidate).Limit(limit).Scorer(scorer).Metric(metric).Effect(effect).Power(power).Trials(trials).Cases(cases).Arms(arms).Gain(gain).Over(over).Under(under).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.EstimateComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2388,13 +2390,15 @@ Name | Type | Description  | Notes
  **candidate** | **string** | The pilot&#39;s candidate run (one). | 
  **limit** | **float64** | The limit, in the score&#39;s own units (≥ 0): the loss tolerated (higher-is-better) or the increase (lower). A yes/no scorer is 0 to 1, so 0.02 is 2 points. | 
  **scorer** | **string** | The target, a scorer of the runs by ID or name (a name of two scorers is a 400: name one by ID). Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60; (else 400). | 
- **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. | 
+ **metric** | **string** | The target, a numeric metric of the runs&#39; outputs, or &#x60;agent_error_rate&#x60;. Its direction is the one &#x60;getComparison&#x60; gives it; an informational or unset one is 422 (1.51.0). A metric only one run carries, or neither, is &#x60;not_comparable&#x60;. With &#x60;over&#x60; or &#x60;under&#x60; (1.63.0), the target is that share of it instead. | 
  **effect** | **float64** | The assumed true mean difference, candidate minus baseline, in the score&#39;s units. | [default to 0]
  **power** | **float64** | The share of runs of the planned size that should prove the limit. | [default to 0.8]
  **trials** | **int64** | Planned trials a case; the candidate run&#39;s &#x60;trials&#x60; when left out. | 
  **cases** | **int64** | The size &#x60;smallestLimit.atCases&#x60; is given at; the dataset version&#39;s case count when left out. | 
  **arms** | **string** | &#x60;both&#x60;: both runs are planned (and costed) at &#x60;trials&#x60;. &#x60;candidate&#x60;: only the candidate is, the baseline kept as it was in the pilot (in CI, main&#39;s run is already paid for). | [default to &quot;both&quot;]
  **gain** | **float64** | A range&#39;s second end (1.60.0), in the same units, above 0 (0 and below are 400 &#x60;bad_request&#x60;): the gain tolerated (higher-is-better) or the decrease (lower). With it the cases needed are a range&#39;s; see the operation. | 
+ **over** | **string** | 1.63.0. With &#x60;metric&#x60;, the target is the share of cases whose values are above this threshold, a finite decimal number in the metric&#39;s units (else 422 &#x60;invalid_threshold&#x60;): lower is better whatever the metric&#39;s direction, so an informational or unset metric isn&#39;t refused, and its estimate is &#x60;provable&#x60;. One of &#x60;over&#x60; and &#x60;under&#x60; at most, and never with &#x60;scorer&#x60; (else 400). | 
+ **under** | **string** | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold. | 
 
 ### Return type
 
@@ -2564,7 +2568,7 @@ Name | Type | Description  | Notes
 
 ## GetComparison
 
-> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Execute()
+> Comparison GetComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Over(over).Under(under).Execute()
 
 Whether each candidate run is better, worse or within noise of the baseline, per scorer and metric
 
@@ -2590,10 +2594,12 @@ func main() {
 	groupBy := "groupBy_example" // string | A key of the cases' metadata to split each candidate's matched cases by (`groups`, 1.56.0). Any key works, listed in `groupable` or not; 422 `unknown_group_key` when no case of the version sets it, and `too_many_groups` over 8 groups of values. (optional)
 	groupEdges := "groupEdges_example" // string | With `groupBy` on a numeric key, comma-separated edges in increasing order (`11,21`), at most 7, to bin it (1.56.0): the bins are `< 11`, `11 to < 21` and `≥ 21`. Edges asked for win over the key's own values. 400 on any other key or on edges that aren't numbers in increasing order, and 400 `bad_request` without `groupBy`; 422 `too_many_groups` over 7 edges. (optional)
 	level := "level_example" // string | 1.62.0. The confidence every scorer's and metric's verdict and limit bound is computed at, written `0.` and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 `bad_request`. A sequential run's looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict's interval is at `level` and its sign test at 1 − `level`. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (`too_many_values`). The breakdown, order effects, totals and groups keep their own levels. (optional)
+	over := []string{"Inner_example"} // []string | 1.63.0. A share past a threshold to compare, `<metric>:<threshold>` (`over=latency_ms:5000`): the share of cases whose values are above the threshold, in the metric's own units. Split at the last colon, so a metric name may hold colons; the threshold a finite decimal number of at most 32 characters (else 422 `invalid_threshold`), and no colon or an empty metric 400. Repeatable; with `under`, at most 8 distinct shares (else 422 `too_many_shares`); a share asked twice (`5000`, `5e3`) is answered once. 400 with `metrics=none`. Each candidate then has `shares`. (optional)
+	under := []string{"Inner_example"} // []string | 1.63.0. As `over`, for the share of cases whose values are below the threshold (a throughput, where lower values are bad). (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Execute()
+	resp, r, err := apiClient.DefaultAPI.GetComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metrics(metrics).GroupBy(groupBy).GroupEdges(groupEdges).Level(level).Over(over).Under(under).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2621,6 +2627,8 @@ Name | Type | Description  | Notes
  **groupBy** | **string** | A key of the cases&#39; metadata to split each candidate&#39;s matched cases by (&#x60;groups&#x60;, 1.56.0). Any key works, listed in &#x60;groupable&#x60; or not; 422 &#x60;unknown_group_key&#x60; when no case of the version sets it, and &#x60;too_many_groups&#x60; over 8 groups of values. | 
  **groupEdges** | **string** | With &#x60;groupBy&#x60; on a numeric key, comma-separated edges in increasing order (&#x60;11,21&#x60;), at most 7, to bin it (1.56.0): the bins are &#x60;&lt; 11&#x60;, &#x60;11 to &lt; 21&#x60; and &#x60;≥ 21&#x60;. Edges asked for win over the key&#39;s own values. 400 on any other key or on edges that aren&#39;t numbers in increasing order, and 400 &#x60;bad_request&#x60; without &#x60;groupBy&#x60;; 422 &#x60;too_many_groups&#x60; over 7 edges. | 
  **level** | **string** | 1.62.0. The confidence every scorer&#39;s and metric&#39;s verdict and limit bound is computed at, written &#x60;0.&#x60; and 1 to 4 digits, from 0.95 (the default) to 0.999; anything else is 400 &#x60;bad_request&#x60;. A sequential run&#39;s looks ask 0.9973 at its early looks and 0.9524 at its last (Haybittle–Peto, #341). The verdict&#39;s interval is at &#x60;level&#x60; and its sign test at 1 − &#x60;level&#x60;. At 0.99 or more a limit bound is answered only at its full 10,000 draws, else none (&#x60;too_many_values&#x60;). The breakdown, order effects, totals and groups keep their own levels. | 
+ **over** | **[]string** | 1.63.0. A share past a threshold to compare, &#x60;&lt;metric&gt;:&lt;threshold&gt;&#x60; (&#x60;over&#x3D;latency_ms:5000&#x60;): the share of cases whose values are above the threshold, in the metric&#39;s own units. Split at the last colon, so a metric name may hold colons; the threshold a finite decimal number of at most 32 characters (else 422 &#x60;invalid_threshold&#x60;), and no colon or an empty metric 400. Repeatable; with &#x60;under&#x60;, at most 8 distinct shares (else 422 &#x60;too_many_shares&#x60;); a share asked twice (&#x60;5000&#x60;, &#x60;5e3&#x60;) is answered once. 400 with &#x60;metrics&#x3D;none&#x60;. Each candidate then has &#x60;shares&#x60;. | 
+ **under** | **[]string** | 1.63.0. As &#x60;over&#x60;, for the share of cases whose values are below the threshold (a throughput, where lower values are bad). | 
 
 ### Return type
 

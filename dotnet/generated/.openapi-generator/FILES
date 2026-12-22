@@ -263,6 +263,8 @@ docs/models/ScoresRefused.md
 docs/models/SearchTraces200Response.md
 docs/models/SetEmailChoiceRequest.md
 docs/models/SetPromptLabelRequest.md
+docs/models/ShareComparison.md
+docs/models/ShareRefusal.md
 docs/models/SpanCompute.md
 docs/models/SpanMachine.md
 docs/models/SpanView.md
@@ -271,6 +273,7 @@ docs/models/SubmitVerdict422Response.md
 docs/models/SubmitVerdictRequest.md
 docs/models/SubmitVerdictRequestValue.md
 docs/models/Thinking.md
+docs/models/ThresholdRefusal.md
 docs/models/ToolBreakdown.md
 docs/models/ToolTotals.md
 docs/models/TraceMetric.md
@@ -568,6 +571,8 @@ src/Formyl/Model/ScoresRefused.cs
 src/Formyl/Model/SearchTraces200Response.cs
 src/Formyl/Model/SetEmailChoiceRequest.cs
 src/Formyl/Model/SetPromptLabelRequest.cs
+src/Formyl/Model/ShareComparison.cs
+src/Formyl/Model/ShareRefusal.cs
 src/Formyl/Model/SpanCompute.cs
 src/Formyl/Model/SpanMachine.cs
 src/Formyl/Model/SpanView.cs
@@ -576,6 +581,7 @@ src/Formyl/Model/SubmitVerdict422Response.cs
 src/Formyl/Model/SubmitVerdictRequest.cs
 src/Formyl/Model/SubmitVerdictRequestValue.cs
 src/Formyl/Model/Thinking.cs
+src/Formyl/Model/ThresholdRefusal.cs
 src/Formyl/Model/ToolBreakdown.cs
 src/Formyl/Model/ToolTotals.cs
 src/Formyl/Model/TraceMetric.cs

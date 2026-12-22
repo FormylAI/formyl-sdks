@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.62.0
+  version: 1.63.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -4483,6 +4483,36 @@ paths:
           pattern: "^0\\.\\d{1,4}$"
           type: string
         style: form
+      - description: "1.63.0. A share past a threshold to compare, `<metric>:<threshold>`\
+          \ (`over=latency_ms:5000`): the share of cases whose values are above the\
+          \ threshold, in the metric's own units. Split at the last colon, so a metric\
+          \ name may hold colons; the threshold a finite decimal number of at most\
+          \ 32 characters (else 422 `invalid_threshold`), and no colon or an empty\
+          \ metric 400. Repeatable; with `under`, at most 8 distinct shares (else\
+          \ 422 `too_many_shares`); a share asked twice (`5000`, `5e3`) is answered\
+          \ once. 400 with `metrics=none`. Each candidate then has `shares`."
+        explode: true
+        in: query
+        name: over
+        required: false
+        schema:
+          items:
+            minLength: 3
+            type: string
+          type: array
+        style: form
+      - description: "1.63.0. As `over`, for the share of cases whose values are below\
+          \ the threshold (a throughput, where lower values are bad)."
+        explode: true
+        in: query
+        name: under
+        required: false
+        schema:
+          items:
+            minLength: 3
+            type: string
+          type: array
+        style: form
       responses:
         "200":
           content:
@@ -4555,7 +4585,9 @@ paths:
             \ `comparison_too_large`, `too_many_metrics`), named in `limit`, with\
             \ `narrowWith`; or (1.56.0) `groupBy` names no key any case sets (`unknown_group_key`,\
             \ with `groupBy`) or makes over 8 groups (`too_many_groups`, with `limit`),\
-            \ a `GroupRefusal`."
+            \ a `GroupRefusal`; or (1.63.0) an `over` or `under` threshold isn't a\
+            \ finite number (`invalid_threshold`, with `parameter`) or over 8 shares\
+            \ are asked (`too_many_shares`, with `limit`), a `ShareRefusal`."
         "503":
           content:
             application/json:
@@ -4794,7 +4826,8 @@ paths:
       - description: "The target, a numeric metric of the runs' outputs, or `agent_error_rate`.\
           \ Its direction is the one `getComparison` gives it; an informational or\
           \ unset one is 422 (1.51.0). A metric only one run carries, or neither,\
-          \ is `not_comparable`."
+          \ is `not_comparable`. With `over` or `under` (1.63.0), the target is that\
+          \ share of it instead."
         explode: true
         in: query
         name: metric
@@ -4891,6 +4924,30 @@ paths:
           minimum: 0
           type: number
         style: form
+      - description: "1.63.0. With `metric`, the target is the share of cases whose\
+          \ values are above this threshold, a finite decimal number in the metric's\
+          \ units (else 422 `invalid_threshold`): lower is better whatever the metric's\
+          \ direction, so an informational or unset metric isn't refused, and its\
+          \ estimate is `provable`. One of `over` and `under` at most, and never with\
+          \ `scorer` (else 400)."
+        explode: true
+        in: query
+        name: over
+        required: false
+        schema:
+          minLength: 1
+          type: string
+        style: form
+      - description: "1.63.0. As `over`, for the share of cases whose values are below\
+          \ the threshold."
+        explode: true
+        in: query
+        name: under
+        required: false
+        schema:
+          minLength: 1
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -4962,7 +5019,8 @@ paths:
             \ or the runs are over `comparison_too_large`'s trial values (`ComparisonRefused`);\
             \ or (1.51.0) the metric has no verdict to size, informational (`metric_informational`)\
             \ or with its direction unset (`metric_direction_unset`), with `metric`\
-            \ (`MetricDirectionRefusal`)."
+            \ (`MetricDirectionRefusal`); or (1.63.0) the `over` or `under` threshold\
+            \ isn't a finite number (`invalid_threshold`, with `parameter`, a `ThresholdRefusal`)."
         "503":
           content:
             application/json:
@@ -12446,12 +12504,23 @@ components:
       - scorer
       type: object
     AcceptanceMetric:
+      description: "A metric's mean, or (1.63.0) with `over` or `under`, at most one,\
+        \ the share of its cases' trials past that threshold, as a share limit's failure\
+        \ names it."
       properties:
         metric:
           description: The metric's name.
           maxLength: 1000
           minLength: 1
           type: string
+        over:
+          description: "1.63.0. A share limit's threshold: the share above it."
+          format: double
+          type: number
+        under:
+          description: "1.63.0. A share limit's threshold: the share below it."
+          format: double
+          type: number
       required:
       - metric
       type: object
@@ -13291,6 +13360,23 @@ components:
               level: 6.683562403749608
               reason: reason
           groupsReason: groupsReason
+          shares:
+          - metric: metric
+            side: over
+            threshold: 8.762042012749001
+            presentIn: both
+            baseline: 9.018348186070783
+            candidate: 6.438423552598547
+            verdict: {}
+            missing: 0
+          - metric: metric
+            side: over
+            threshold: 8.762042012749001
+            presentIn: both
+            baseline: 9.018348186070783
+            candidate: 6.438423552598547
+            verdict: {}
+            missing: 0
         - run:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
@@ -13476,6 +13562,23 @@ components:
               level: 6.683562403749608
               reason: reason
           groupsReason: groupsReason
+          shares:
+          - metric: metric
+            side: over
+            threshold: 8.762042012749001
+            presentIn: both
+            baseline: 9.018348186070783
+            candidate: 6.438423552598547
+            verdict: {}
+            missing: 0
+          - metric: metric
+            side: over
+            threshold: 8.762042012749001
+            presentIn: both
+            baseline: 9.018348186070783
+            candidate: 6.438423552598547
+            verdict: {}
+            missing: 0
       properties:
         dataset:
           $ref: "#/components/schemas/Comparison_dataset"
@@ -13689,6 +13792,23 @@ components:
             level: 6.683562403749608
             reason: reason
         groupsReason: groupsReason
+        shares:
+        - metric: metric
+          side: over
+          threshold: 8.762042012749001
+          presentIn: both
+          baseline: 9.018348186070783
+          candidate: 6.438423552598547
+          verdict: {}
+          missing: 0
+        - metric: metric
+          side: over
+          threshold: 8.762042012749001
+          presentIn: both
+          baseline: 9.018348186070783
+          candidate: 6.438423552598547
+          verdict: {}
+          missing: 0
       properties:
         run:
           $ref: "#/components/schemas/RunRef"
@@ -13777,6 +13897,13 @@ components:
             \ api."
           nullable: true
           type: string
+        shares:
+          description: "1.63.0. One per share asked with `over` or `under`, each `over`\
+            \ then each `under` in the order asked. Absent when none is asked, and\
+            \ from an older api."
+          items:
+            $ref: "#/components/schemas/ShareComparison"
+          type: array
       required:
       - agentErrors
       - breakdown
@@ -13785,6 +13912,110 @@ components:
       - run
       - scorers
       - unfinished
+      type: object
+    ShareComparison:
+      description: "1.63.0. A share past a threshold: per matched case, the share\
+        \ of its `ok` trials with the metric whose values are past it (above for `over`,\
+        \ below for `under`; a value at it isn't), so a case's share lies in [0, 1].\
+        \ Errored trials carry no metric: neither counted nor past it."
+      example:
+        metric: metric
+        side: over
+        threshold: 8.762042012749001
+        presentIn: both
+        baseline: 9.018348186070783
+        candidate: 6.438423552598547
+        verdict: {}
+        missing: 0
+      properties:
+        metric:
+          type: string
+        side:
+          enum:
+          - over
+          - under
+          type: string
+        threshold:
+          description: "The threshold, in the metric's own units."
+          format: double
+          type: number
+        presentIn:
+          description: "Which runs' outputs carry the metric (`agent_error_rate`,\
+            \ formyl's own, and a derived ratio are no output's: `neither`). Only\
+            \ `both` is compared."
+          enum:
+          - both
+          - baseline
+          - candidate
+          - neither
+          type: string
+        baseline:
+          description: "The baseline's share, the mean of its cases' shares over the\
+            \ cases compared; null with none."
+          format: double
+          nullable: true
+          type: number
+        candidate:
+          description: "The candidate's share, as `baseline`; null with none."
+          format: double
+          nullable: true
+          type: number
+        verdict:
+          allOf:
+          - $ref: "#/components/schemas/Verdict"
+          description: "Lower is better (more cases past the threshold is `worse`),\
+            \ at `level`, with its `limitBound` as `agent_error_rate`'s. Null unless\
+            \ `presentIn` is `both`."
+          nullable: true
+          type: object
+        missing:
+          description: "Trials completed `ok` without the metric, in both runs."
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - baseline
+      - candidate
+      - metric
+      - missing
+      - presentIn
+      - side
+      - threshold
+      - verdict
+      type: object
+    ShareRefusal:
+      description: "getComparison's shares past a threshold refused (1.63.0): `invalid_threshold`\
+        \ (an `over` or `under` threshold isn't a finite decimal number of at most\
+        \ 32 characters; with `parameter`) or `too_many_shares` (over 8 asked; with\
+        \ `limit`). Plain strings, not enums, as `GroupRefusal`'s, so they can gain\
+        \ values."
+      properties:
+        error:
+          type: string
+        parameter:
+          description: "For `invalid_threshold`, the parameter: `over` or `under`."
+          type: string
+        limit:
+          description: "For `too_many_shares`, the most shares."
+          format: int64
+          type: integer
+      required:
+      - error
+      type: object
+    ThresholdRefusal:
+      description: "estimateComparison's share threshold refused (1.63.0): `invalid_threshold`,\
+        \ the `over` or `under` value isn't a finite decimal number of at most 32\
+        \ characters. `parameter` is required, so no other refusal of the operation\
+        \ fits it. Plain strings, so they can gain values."
+      properties:
+        error:
+          type: string
+        parameter:
+          description: "The parameter: `over` or `under`."
+          type: string
+      required:
+      - error
+      - parameter
       type: object
     ComparisonGroup:
       description: "1.56.0. One group of a candidate's matched cases, by the value\
@@ -15591,8 +15822,8 @@ components:
           reasons:
           - reasons
           - reasons
-        limit: 8
-        size: 9
+        limit: 6
+        size: 1
         unit: trial_values
         narrowWith:
         - candidate
@@ -15642,7 +15873,9 @@ components:
           type: string
         narrowWith:
           description: "For the limits, the ways to ask for less: fewer `candidate`s,\
-            \ only some `scorer`s, or `metrics=none`."
+            \ only some `scorer`s, or `metrics=none`. With `over` or `under` asked\
+            \ (1.63.0), never `metrics=none`, which is a 400 with them: `too_many_metrics`\
+            \ then offers none."
           items:
             enum:
             - candidate
@@ -15670,30 +15903,32 @@ components:
           metric: metric
           direction: direction
           valueType: valueType
+          over: 0.8008281904610115
+          under: 6.027456183070403
         pilot:
           cases: 0
           trials:
             baseline: 1
             candidate: 1
-          estimate: 5.962133916683182
-          low: 5.637376656633329
-          high: 2.3021358869347655
-          sd: 7.061401241503109
-          sdLow: 9.301444243932576
-          sdHigh: 3.616076749251911
-          topCaseShare: 0.20271230230023218
+          estimate: 2.3021358869347655
+          low: 7.061401241503109
+          high: 9.301444243932576
+          sd: 3.616076749251911
+          sdLow: 2.027123023002322
+          sdHigh: 4.145608029883936
+          topCaseShare: 0.7386281948385884
           roughBecause:
           - roughBecause
           - roughBecause
           rough: true
         assumed:
-          limit: 4.145608029883936
-          effect: 7.386281948385884
-          power: 1.2315135367772556
-          trials: 1
-          cases: 1
+          limit: 1.2315135367772556
+          effect: 1.0246457001441578
+          power: 1.4894159098541704
+          trials: 6
+          cases: 7
           arms: arms
-          gain: 6.84685269835264
+          gain: 1.1730742509559433
         status: status
         provable: true
         casesNeeded: {}
@@ -18573,10 +18808,12 @@ components:
       anyOf:
       - $ref: "#/components/schemas/ComparisonRefused"
       - $ref: "#/components/schemas/GroupRefusal"
+      - $ref: "#/components/schemas/ShareRefusal"
     estimateComparison_422_response:
       oneOf:
       - $ref: "#/components/schemas/ComparisonRefused"
       - $ref: "#/components/schemas/MetricDirectionRefusal"
+      - $ref: "#/components/schemas/ThresholdRefusal"
     listPairings_200_response:
       example:
         pairings:
@@ -20105,6 +20342,8 @@ components:
         metric: metric
         direction: direction
         valueType: valueType
+        over: 0.8008281904610115
+        under: 6.027456183070403
       properties:
         scorer:
           allOf:
@@ -20123,6 +20362,14 @@ components:
         valueType:
           description: The scorer's value type; `number` for a metric.
           type: string
+        over:
+          description: 1.63.0. The threshold of a share target asked with `over`.
+          format: double
+          type: number
+        under:
+          description: 1.63.0. The threshold of a share target asked with `under`.
+          format: double
+          type: number
       required:
       - direction
       - metric
@@ -20154,13 +20401,13 @@ components:
         trials:
           baseline: 1
           candidate: 1
-        estimate: 5.962133916683182
-        low: 5.637376656633329
-        high: 2.3021358869347655
-        sd: 7.061401241503109
-        sdLow: 9.301444243932576
-        sdHigh: 3.616076749251911
-        topCaseShare: 0.20271230230023218
+        estimate: 2.3021358869347655
+        low: 7.061401241503109
+        high: 9.301444243932576
+        sd: 3.616076749251911
+        sdLow: 2.027123023002322
+        sdHigh: 4.145608029883936
+        topCaseShare: 0.7386281948385884
         roughBecause:
         - roughBecause
         - roughBecause
@@ -20239,13 +20486,13 @@ components:
     ComparisonEstimate_assumed:
       description: "What the estimate assumed, defaults filled in."
       example:
-        limit: 4.145608029883936
-        effect: 7.386281948385884
-        power: 1.2315135367772556
-        trials: 1
-        cases: 1
+        limit: 1.2315135367772556
+        effect: 1.0246457001441578
+        power: 1.4894159098541704
+        trials: 6
+        cases: 7
         arms: arms
-        gain: 6.84685269835264
+        gain: 1.1730742509559433
       properties:
         limit:
           format: double
