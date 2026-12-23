@@ -16,6 +16,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**create_compute_machine**](DefaultApi.md#create_compute_machine) | **POST** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period |
 | [**create_dataset**](DefaultApi.md#create_dataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**create_dataset_version**](DefaultApi.md#create_dataset_version) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
+| [**create_decision**](DefaultApi.md#create_decision) | **POST** /v1/runs/{runId}/decisions | Record a check&#39;s decision on the run, with what it was decided on |
 | [**create_outputs**](DefaultApi.md#create_outputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
 | [**create_pairing**](DefaultApi.md#create_pairing) | **POST** /v1/pairings | The pairing of two runs by a pairwise judge, made if there is none, and judged |
 | [**create_playground_evaluation**](DefaultApi.md#create_playground_evaluation) | **POST** /v1/playground/evaluations | Evaluate a prompt version over a dataset, its outputs generated with the team&#39;s own key |
@@ -44,6 +45,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_conversation**](DefaultApi.md#get_conversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first |
 | [**get_daily_totals**](DefaultApi.md#get_daily_totals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**get_dataset**](DefaultApi.md#get_dataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
+| [**get_decision**](DefaultApi.md#get_decision) | **GET** /v1/decisions/{decisionId} | One decision record, whole |
 | [**get_deletion**](DefaultApi.md#get_deletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**get_email_choices**](DefaultApi.md#get_email_choices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
 | [**get_me**](DefaultApi.md#get_me) | **GET** /v1/me | The caller&#39;s workspace and role |
@@ -66,6 +68,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**list_compute_periods**](DefaultApi.md#list_compute_periods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first |
 | [**list_conversations**](DefaultApi.md#list_conversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
 | [**list_datasets**](DefaultApi.md#list_datasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
+| [**list_decisions**](DefaultApi.md#list_decisions) | **GET** /v1/runs/{runId}/decisions | The run&#39;s decision records, newest first |
 | [**list_metrics**](DefaultApi.md#list_metrics) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions |
 | [**list_outputs**](DefaultApi.md#list_outputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
 | [**list_pairings**](DefaultApi.md#list_pairings) | **GET** /v1/pairings | The project&#39;s pairings, newest first |
@@ -742,6 +745,63 @@ end
 ### Return type
 
 [**DatasetVersion**](DatasetVersion.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## create_decision
+
+> <DecisionRecordSummary> create_decision(run_id, idempotency_key, decision_record_input)
+
+Record a check's decision on the run, with what it was decided on
+
+Needs the `write` scope and an `Idempotency-Key`. 1.64.0. Records a decision a check made on the run, its candidate, with what it was decided on, so it can be read back and decided again: the colour and `why`, the decision itself (`result`), the comparison read (its body's text exactly as getComparison answered it, that text's SHA-256, the request and its `Formyl-Signature` header), the policy files, the other inputs, the pull request and the client. The record's format is `v` 1. While recording is off, the answer is 404 `decisions_off` and nothing is stored, so a client records an acceptance instead, as with an api that has no decision records. The first request with an `Idempotency-Key` records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 records: past that, a new one is 409 `too_many_decisions`, while a repeat of a key already recorded still answers its record. A body is at most 4 MiB: a client whose comparison would pass that sends its SHA-256 without its text (`leftOut` `too_large`). A comparison recorded on the run already can be sent again by its SHA-256 alone (`leftOut` `from_record`): the newest such record of the run against the same baseline lends its comparison and its signature's state; with none, the SHA-256 and the request as sent are kept, without the comparison's body or signature. A record is deleted with its run; when its baseline run is deleted, the record keeps what was decided and loses its comparison (`stripped`). It answers the record's summary, as listDecisions lists it. For a key limited to a project, a baseline run in another project is 403 `forbidden_project`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+idempotency_key = 'idempotency_key_example' # String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+decision_record_input = Formyl::DecisionRecordInput.new({v: 3.56, colour: Formyl::DecisionColour::GREEN, why: 'why_example', by: Formyl::AcceptanceByException.new({kind: Formyl::AcceptanceByExceptionKind::EXCEPTION, path: 'path_example', line: 3.56}), result: { key: 3.56}, error: Formyl::DecisionError.new({step: Formyl::DecisionErrorStep::SCORES, message: 'message_example'}), comparison: Formyl::DecisionComparisonInput.new({text: 'text_example', sha256: 'sha256_example', request: { key: ['inner_example']}, signature: 'signature_example', left_out: Formyl::DecisionComparisonInputLeftOut::TOO_LARGE}), policy: Formyl::DecisionPolicy.new({sha256: 'sha256_example', parsed: { key: 3.56}, error: { key: 3.56}, files: [Formyl::DecisionPolicyFile.new({role: Formyl::DecisionPolicyFileRole::BASE, path: 'path_example', commit: 'commit_example', sha256: 'sha256_example', text: 'text_example', error: 'error_example'})]}), inputs: { key: 3.56}, pull_request: Formyl::DecisionPullRequest.new({repository: 'repository_example', number: 3.56, head_sha: 'head_sha_example', base_sha: 'base_sha_example'}), baseline_run_id: 'baseline_run_id_example', client: Formyl::DecisionClient.new({name: Formyl::DecisionClientName::CLI, version: 'version_example', rules_hash: 'rules_hash_example'})}) # DecisionRecordInput | 
+
+begin
+  # Record a check's decision on the run, with what it was decided on
+  result = client.create_decision(run_id, idempotency_key, decision_record_input)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "create_decision: #{e.code} #{e.response_body}"
+end
+```
+
+#### The create_decision_with_http_info variant
+
+`client.create_decision_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<DecisionRecordSummary>, Integer, Hash)> create_decision_with_http_info(run_id, idempotency_key, decision_record_input)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run_id** | **String** |  |  |
+| **idempotency_key** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. |  |
+| **decision_record_input** | [**DecisionRecordInput**](DecisionRecordInput.md) |  |  |
+
+### Return type
+
+[**DecisionRecordSummary**](DecisionRecordSummary.md)
 
 ### Authorization
 
@@ -2294,6 +2354,59 @@ end
 - **Accept**: application/json
 
 
+## get_decision
+
+> <DecisionRecord> get_decision(decision_id)
+
+One decision record, whole
+
+Needs the `read` scope. 1.64.0. The record as createDecision stored it: the comparison's body as it was read (without each candidate's `breakdown`), each policy file's text, whether the comparison's signature checked out (`verification`), the runs as they were when it was recorded, and the api that stored it. It answers whether recording is on or off. A key limited to a project doesn't see records whose baseline run is in another project: such a record is 404 `not_found`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+decision_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+
+begin
+  # One decision record, whole
+  result = client.get_decision(decision_id)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "get_decision: #{e.code} #{e.response_body}"
+end
+```
+
+#### The get_decision_with_http_info variant
+
+`client.get_decision_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<DecisionRecord>, Integer, Hash)> get_decision_with_http_info(decision_id)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **decision_id** | **String** |  |  |
+
+### Return type
+
+[**DecisionRecord**](DecisionRecord.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## get_deletion
 
 > <Deletion> get_deletion(deletion_id)
@@ -3051,7 +3164,7 @@ end
 
 The run's acceptances, newest first
 
-Needs the `read` scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most `limit` acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. A run holds at most 100.
+Needs the `read` scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most `limit` acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. A run holds at most 100. It also answers (1.64.0) the run's decision records that let something pass (createDecision's gray `accepted`, `exception`, `no_baseline` and `warn_mode`), in this shape and merged newest first, the decision's ID as `id`; one that repeats an acceptance (the same baseline, `why`, `by` and head commit) is answered once, as the acceptance. A key limited to a project doesn't see decision records whose baseline run is in another project.
 
 ### Examples
 
@@ -3473,6 +3586,62 @@ end
 ### Return type
 
 [**ListDatasets200Response**](ListDatasets200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_decisions
+
+> <DecisionsPage> list_decisions(run_id, opts)
+
+The run's decision records, newest first
+
+Needs the `read` scope. 1.64.0. The decisions formyl's checks recorded on the run (the candidate each was made for), newest first, each as a summary: without its comparison's body or its policy files' text, which getDecision answers. A page holds at most `limit` records (default 20, at most 100), and fewer when they are large (always at least one); follow `nextCursor` until it is null. A run holds at most 100. It answers whether recording is on or off. A key limited to a project doesn't see records whose baseline run is in another project.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+run_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+opts = {} # Optional, by name: limit, cursor (see Parameters).
+
+begin
+  # The run's decision records, newest first
+  result = client.list_decisions(run_id, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_decisions: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_decisions_with_http_info variant
+
+`client.list_decisions_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<DecisionsPage>, Integer, Hash)> list_decisions_with_http_info(run_id, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **run_id** | **String** |  |  |
+| **limit** | **Integer** |  | [optional][default to 20] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**DecisionsPage**](DecisionsPage.md)
 
 ### Authorization
 

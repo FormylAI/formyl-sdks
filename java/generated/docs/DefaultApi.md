@@ -28,6 +28,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**createDatasetWithHttpInfo**](DefaultApi.md#createDatasetWithHttpInfo) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft |
 | [**createDatasetVersion**](DefaultApi.md#createDatasetVersion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
 | [**createDatasetVersionWithHttpInfo**](DefaultApi.md#createDatasetVersionWithHttpInfo) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases |
+| [**createDecision**](DefaultApi.md#createDecision) | **POST** /v1/runs/{runId}/decisions | Record a check&#39;s decision on the run, with what it was decided on |
+| [**createDecisionWithHttpInfo**](DefaultApi.md#createDecisionWithHttpInfo) | **POST** /v1/runs/{runId}/decisions | Record a check&#39;s decision on the run, with what it was decided on |
 | [**createOutputs**](DefaultApi.md#createOutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
 | [**createOutputsWithHttpInfo**](DefaultApi.md#createOutputsWithHttpInfo) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID |
 | [**createPairing**](DefaultApi.md#createPairing) | **POST** /v1/pairings | The pairing of two runs by a pairwise judge, made if there is none, and judged |
@@ -84,6 +86,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**getDailyTotalsWithHttpInfo**](DefaultApi.md#getDailyTotalsWithHttpInfo) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model |
 | [**getDataset**](DefaultApi.md#getDataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
 | [**getDatasetWithHttpInfo**](DefaultApi.md#getDatasetWithHttpInfo) | **GET** /v1/datasets/{datasetId} | One dataset and its versions |
+| [**getDecision**](DefaultApi.md#getDecision) | **GET** /v1/decisions/{decisionId} | One decision record, whole |
+| [**getDecisionWithHttpInfo**](DefaultApi.md#getDecisionWithHttpInfo) | **GET** /v1/decisions/{decisionId} | One decision record, whole |
 | [**getDeletion**](DefaultApi.md#getDeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**getDeletionWithHttpInfo**](DefaultApi.md#getDeletionWithHttpInfo) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**getEmailChoices**](DefaultApi.md#getEmailChoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
@@ -128,6 +132,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**listConversationsWithHttpInfo**](DefaultApi.md#listConversationsWithHttpInfo) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first |
 | [**listDatasets**](DefaultApi.md#listDatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
 | [**listDatasetsWithHttpInfo**](DefaultApi.md#listDatasetsWithHttpInfo) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions |
+| [**listDecisions**](DefaultApi.md#listDecisions) | **GET** /v1/runs/{runId}/decisions | The run&#39;s decision records, newest first |
+| [**listDecisionsWithHttpInfo**](DefaultApi.md#listDecisionsWithHttpInfo) | **GET** /v1/runs/{runId}/decisions | The run&#39;s decision records, newest first |
 | [**listMetrics**](DefaultApi.md#listMetrics) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions |
 | [**listMetricsWithHttpInfo**](DefaultApi.md#listMetricsWithHttpInfo) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions |
 | [**listOutputs**](DefaultApi.md#listOutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial |
@@ -1968,6 +1974,162 @@ ApiResponse<[**DatasetVersion**](DatasetVersion.md)>
 | ------------- | ------------- | ------------- | -------------|
 | **datasetId** | **UUID** |  | |
 | **createDatasetVersionRequest** | [**CreateDatasetVersionRequest**](CreateDatasetVersionRequest.md) |  | [optional] |
+
+
+
+## createDecision
+
+> DecisionRecordSummary createDecision(createDecisionRequest)
+
+Record a check&#39;s decision on the run, with what it was decided on
+
+Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.64.0. Records a decision a check made on the run, its candidate, with what it was decided on, so it can be read back and decided again: the colour and &#x60;why&#x60;, the decision itself (&#x60;result&#x60;), the comparison read (its body&#39;s text exactly as getComparison answered it, that text&#39;s SHA-256, the request and its &#x60;Formyl-Signature&#x60; header), the policy files, the other inputs, the pull request and the client. The record&#39;s format is &#x60;v&#x60; 1. While recording is off, the answer is 404 &#x60;decisions_off&#x60; and nothing is stored, so a client records an acceptance instead, as with an api that has no decision records. The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 records: past that, a new one is 409 &#x60;too_many_decisions&#x60;, while a repeat of a key already recorded still answers its record. A body is at most 4 MiB: a client whose comparison would pass that sends its SHA-256 without its text (&#x60;leftOut&#x60; &#x60;too_large&#x60;). A comparison recorded on the run already can be sent again by its SHA-256 alone (&#x60;leftOut&#x60; &#x60;from_record&#x60;): the newest such record of the run against the same baseline lends its comparison and its signature&#39;s state; with none, the SHA-256 and the request as sent are kept, without the comparison&#39;s body or signature. A record is deleted with its run; when its baseline run is deleted, the record keeps what was decided and loses its comparison (&#x60;stripped&#x60;). It answers the record&#39;s summary, as listDecisions lists it. For a key limited to a project, a baseline run in another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+        DecisionRecordInput decisionRecordInput = new DecisionRecordInput(); // DecisionRecordInput | 
+        try {
+            DecisionRecordSummary result = formyl.createDecision(runId, idempotencyKey, decisionRecordInput);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createDecision");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createDecisionRequest | [**APIcreateDecisionRequest**](DefaultApi.md#APIcreateDecisionRequest)|-|-|
+
+### Return type
+
+[**DecisionRecordSummary**](DecisionRecordSummary.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Recorded already under this key; the record&#39;s summary. |  -  |
+| **201** | Recorded; the record&#39;s summary. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a &#x60;v&#x60; other than 1, a client other than the four, a policy file&#39;s text over 65,536 bytes of UTF-8, a comparison whose &#x60;sha256&#x60; isn&#39;t its text&#39;s, or a comparison whose body or request names other runs than the record does), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The run, or the baseline run the record names, is none of the workspace&#39;s (&#x60;not_found&#x60;; a baseline deleted since is recorded, stripped); or recording is off (&#x60;decisions_off&#x60;), checked after the run: nothing was stored. |  -  |
+| **409** | The run holds 100 decision records already (&#x60;too_many_decisions&#x60;, with &#x60;limit&#x60;). Nothing was recorded. |  -  |
+| **413** | A body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
+
+## createDecisionWithHttpInfo
+
+> ApiResponse<DecisionRecordSummary> createDecisionWithHttpInfo(createDecisionRequest)
+
+Record a check&#39;s decision on the run, with what it was decided on
+
+Needs the &#x60;write&#x60; scope and an &#x60;Idempotency-Key&#x60;. 1.64.0. Records a decision a check made on the run, its candidate, with what it was decided on, so it can be read back and decided again: the colour and &#x60;why&#x60;, the decision itself (&#x60;result&#x60;), the comparison read (its body&#39;s text exactly as getComparison answered it, that text&#39;s SHA-256, the request and its &#x60;Formyl-Signature&#x60; header), the policy files, the other inputs, the pull request and the client. The record&#39;s format is &#x60;v&#x60; 1. While recording is off, the answer is 404 &#x60;decisions_off&#x60; and nothing is stored, so a client records an acceptance instead, as with an api that has no decision records. The first request with an &#x60;Idempotency-Key&#x60; records it, 201; one sent again with the same key on the same run answers that record, 200, and records nothing, whatever its body. A run holds at most 100 records: past that, a new one is 409 &#x60;too_many_decisions&#x60;, while a repeat of a key already recorded still answers its record. A body is at most 4 MiB: a client whose comparison would pass that sends its SHA-256 without its text (&#x60;leftOut&#x60; &#x60;too_large&#x60;). A comparison recorded on the run already can be sent again by its SHA-256 alone (&#x60;leftOut&#x60; &#x60;from_record&#x60;): the newest such record of the run against the same baseline lends its comparison and its signature&#39;s state; with none, the SHA-256 and the request as sent are kept, without the comparison&#39;s body or signature. A record is deleted with its run; when its baseline run is deleted, the record keeps what was decided and loses its comparison (&#x60;stripped&#x60;). It answers the record&#39;s summary, as listDecisions lists it. For a key limited to a project, a baseline run in another project is 403 &#x60;forbidden_project&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        String idempotencyKey = "idempotencyKey_example"; // String | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+        DecisionRecordInput decisionRecordInput = new DecisionRecordInput(); // DecisionRecordInput | 
+        try {
+            ApiResponse<DecisionRecordSummary> response = formyl.createDecisionWithHttpInfo(runId, idempotencyKey, decisionRecordInput);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling createDecision");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createDecisionRequest | [**APIcreateDecisionRequest**](DefaultApi.md#APIcreateDecisionRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**DecisionRecordSummary**](DecisionRecordSummary.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Recorded already under this key; the record&#39;s summary. |  -  |
+| **201** | Recorded; the record&#39;s summary. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;: also a &#x60;v&#x60; other than 1, a client other than the four, a policy file&#39;s text over 65,536 bytes of UTF-8, a comparison whose &#x60;sha256&#x60; isn&#39;t its text&#39;s, or a comparison whose body or request names other runs than the record does), or it has no &#x60;Idempotency-Key&#x60; (&#x60;idempotency_key_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | The run, or the baseline run the record names, is none of the workspace&#39;s (&#x60;not_found&#x60;; a baseline deleted since is recorded, stripped); or recording is off (&#x60;decisions_off&#x60;), checked after the run: nothing was stored. |  -  |
+| **409** | The run holds 100 decision records already (&#x60;too_many_decisions&#x60;, with &#x60;limit&#x60;). Nothing was recorded. |  -  |
+| **413** | A body over 4 MiB (&#x60;request_too_large&#x60;). |  -  |
+
+
+<a id="APIcreateDecisionRequest"></a>
+## APIcreateDecisionRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **idempotencyKey** | **String** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | |
+| **decisionRecordInput** | [**DecisionRecordInput**](DecisionRecordInput.md) |  | |
 
 
 
@@ -5464,7 +5626,7 @@ public class Example {
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | The comparison, a candidate at a time, in the order asked. |  -  |
+| **200** | The comparison, a candidate at a time, in the order asked. |  * Formyl-Signature - 1.64.0. Present when the api signs its comparisons: formyl&#39;s signature over the body exactly as sent, the runs, the request and when it was served. A client recording a decision keeps it with the body&#39;s text (createDecision&#39;s &#x60;comparison.signature&#x60;), and createDecision checks it. Absent otherwise. <br>  |
 | **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
@@ -5542,7 +5704,7 @@ ApiResponse<[**Comparison**](Comparison.md)>
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | The comparison, a candidate at a time, in the order asked. |  -  |
+| **200** | The comparison, a candidate at a time, in the order asked. |  * Formyl-Signature - 1.64.0. Present when the api signs its comparisons: formyl&#39;s signature over the body exactly as sent, the runs, the request and when it was served. A client recording a decision keeps it with the body&#39;s text (createDecision&#39;s &#x60;comparison.signature&#x60;), and createDecision checks it. Absent otherwise. <br>  |
 | **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
@@ -6161,6 +6323,148 @@ ApiResponse<[**Dataset**](Dataset.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **datasetId** | **UUID** |  | |
+
+
+
+## getDecision
+
+> DecisionRecord getDecision(getDecisionRequest)
+
+One decision record, whole
+
+Needs the &#x60;read&#x60; scope. 1.64.0. The record as createDecision stored it: the comparison&#39;s body as it was read (without each candidate&#39;s &#x60;breakdown&#x60;), each policy file&#39;s text, whether the comparison&#39;s signature checked out (&#x60;verification&#x60;), the runs as they were when it was recorded, and the api that stored it. It answers whether recording is on or off. A key limited to a project doesn&#39;t see records whose baseline run is in another project: such a record is 404 &#x60;not_found&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID decisionId = UUID.randomUUID(); // UUID | 
+        try {
+            DecisionRecord result = formyl.getDecision(decisionId);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getDecision");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getDecisionRequest | [**APIgetDecisionRequest**](DefaultApi.md#APIgetDecisionRequest)|-|-|
+
+### Return type
+
+[**DecisionRecord**](DecisionRecord.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The decision record. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+## getDecisionWithHttpInfo
+
+> ApiResponse<DecisionRecord> getDecisionWithHttpInfo(getDecisionRequest)
+
+One decision record, whole
+
+Needs the &#x60;read&#x60; scope. 1.64.0. The record as createDecision stored it: the comparison&#39;s body as it was read (without each candidate&#39;s &#x60;breakdown&#x60;), each policy file&#39;s text, whether the comparison&#39;s signature checked out (&#x60;verification&#x60;), the runs as they were when it was recorded, and the api that stored it. It answers whether recording is on or off. A key limited to a project doesn&#39;t see records whose baseline run is in another project: such a record is 404 &#x60;not_found&#x60;.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID decisionId = UUID.randomUUID(); // UUID | 
+        try {
+            ApiResponse<DecisionRecord> response = formyl.getDecisionWithHttpInfo(decisionId);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getDecision");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getDecisionRequest | [**APIgetDecisionRequest**](DefaultApi.md#APIgetDecisionRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**DecisionRecord**](DecisionRecord.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The decision record. |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+
+<a id="APIgetDecisionRequest"></a>
+## APIgetDecisionRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **decisionId** | **UUID** |  | |
 
 
 
@@ -8163,7 +8467,7 @@ ApiResponse<[**WorkspaceUsage**](WorkspaceUsage.md)>
 
 The run&#39;s acceptances, newest first
 
-Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100.
+Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100. It also answers (1.64.0) the run&#39;s decision records that let something pass (createDecision&#39;s gray &#x60;accepted&#x60;, &#x60;exception&#x60;, &#x60;no_baseline&#x60; and &#x60;warn_mode&#x60;), in this shape and merged newest first, the decision&#39;s ID as &#x60;id&#x60;; one that repeats an acceptance (the same baseline, &#x60;why&#x60;, &#x60;by&#x60; and head commit) is answered once, as the acceptance. A key limited to a project doesn&#39;t see decision records whose baseline run is in another project.
 
 ### Example
 
@@ -8230,7 +8534,7 @@ public class Example {
 
 The run&#39;s acceptances, newest first
 
-Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100.
+Needs the &#x60;read&#x60; scope. 1.38.0. Each result of the run that passed without being proven, and why, newest first. A page holds at most &#x60;limit&#x60; acceptances (default 50, at most 100), and fewer when their failures are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100. It also answers (1.64.0) the run&#39;s decision records that let something pass (createDecision&#39;s gray &#x60;accepted&#x60;, &#x60;exception&#x60;, &#x60;no_baseline&#x60; and &#x60;warn_mode&#x60;), in this shape and merged newest first, the decision&#39;s ID as &#x60;id&#x60;; one that repeats an acceptance (the same baseline, &#x60;why&#x60;, &#x60;by&#x60; and head commit) is answered once, as the acceptance. A key limited to a project doesn&#39;t see decision records whose baseline run is in another project.
 
 ### Example
 
@@ -9316,6 +9620,156 @@ ApiResponse<[**ListDatasets200Response**](ListDatasets200Response.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **project** | **String** | The project&#39;s slug or id. Required, except for a key limited to one project (then that one). | [optional] |
+
+
+
+## listDecisions
+
+> DecisionsPage listDecisions(listDecisionsRequest)
+
+The run&#39;s decision records, newest first
+
+Needs the &#x60;read&#x60; scope. 1.64.0. The decisions formyl&#39;s checks recorded on the run (the candidate each was made for), newest first, each as a summary: without its comparison&#39;s body or its policy files&#39; text, which getDecision answers. A page holds at most &#x60;limit&#x60; records (default 20, at most 100), and fewer when they are large (always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100. It answers whether recording is on or off. A key limited to a project doesn&#39;t see records whose baseline run is in another project.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Long limit = 20L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            DecisionsPage result = formyl.listDecisions(runId, limit, cursor);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listDecisions");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listDecisionsRequest | [**APIlistDecisionsRequest**](DefaultApi.md#APIlistDecisionsRequest)|-|-|
+
+### Return type
+
+[**DecisionsPage**](DecisionsPage.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s decision records. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+## listDecisionsWithHttpInfo
+
+> ApiResponse<DecisionsPage> listDecisionsWithHttpInfo(listDecisionsRequest)
+
+The run&#39;s decision records, newest first
+
+Needs the &#x60;read&#x60; scope. 1.64.0. The decisions formyl&#39;s checks recorded on the run (the candidate each was made for), newest first, each as a summary: without its comparison&#39;s body or its policy files&#39; text, which getDecision answers. A page holds at most &#x60;limit&#x60; records (default 20, at most 100), and fewer when they are large (always at least one); follow &#x60;nextCursor&#x60; until it is null. A run holds at most 100. It answers whether recording is on or off. A key limited to a project doesn&#39;t see records whose baseline run is in another project.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID runId = UUID.randomUUID(); // UUID | 
+        Long limit = 20L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ApiResponse<DecisionsPage> response = formyl.listDecisionsWithHttpInfo(runId, limit, cursor);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listDecisions");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listDecisionsRequest | [**APIlistDecisionsRequest**](DefaultApi.md#APIlistDecisionsRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**DecisionsPage**](DecisionsPage.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of the run&#39;s decision records. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | No such thing in this workspace. |  -  |
+
+
+<a id="APIlistDecisionsRequest"></a>
+## APIlistDecisionsRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **limit** | **Long** |  | [optional] [default to 20] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
 
 
 

@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.63.1
+  version: 1.64.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -4147,7 +4147,13 @@ paths:
         \ without being proven, and why, newest first. A page holds at most `limit`\
         \ acceptances (default 50, at most 100), and fewer when their failures are\
         \ large (about 8 MiB; always at least one); follow `nextCursor` until it is\
-        \ null. A run holds at most 100."
+        \ null. A run holds at most 100. It also answers (1.64.0) the run's decision\
+        \ records that let something pass (createDecision's gray `accepted`, `exception`,\
+        \ `no_baseline` and `warn_mode`), in this shape and merged newest first, the\
+        \ decision's ID as `id`; one that repeats an acceptance (the same baseline,\
+        \ `why`, `by` and head commit) is answered once, as the acceptance. A key\
+        \ limited to a project doesn't see decision records whose baseline run is\
+        \ in another project."
       operationId: listAcceptances
       parameters:
       - explode: false
@@ -4361,6 +4367,310 @@ paths:
                 $ref: "#/components/schemas/RunLimit"
           description: A body over 4 MiB (`request_too_large`).
       summary: "Record that a result of the run passed without being proven, and why"
+  /v1/runs/{runId}/decisions:
+    get:
+      description: "Needs the `read` scope. 1.64.0. The decisions formyl's checks\
+        \ recorded on the run (the candidate each was made for), newest first, each\
+        \ as a summary: without its comparison's body or its policy files' text, which\
+        \ getDecision answers. A page holds at most `limit` records (default 20, at\
+        \ most 100), and fewer when they are large (always at least one); follow `nextCursor`\
+        \ until it is null. A run holds at most 100. It answers whether recording\
+        \ is on or off. A key limited to a project doesn't see records whose baseline\
+        \ run is in another project."
+      operationId: listDecisions
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          format: int64
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: The previous page's nextCursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionsPage"
+          description: A page of the run's decision records.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: "The run's decision records, newest first"
+    post:
+      description: "Needs the `write` scope and an `Idempotency-Key`. 1.64.0. Records\
+        \ a decision a check made on the run, its candidate, with what it was decided\
+        \ on, so it can be read back and decided again: the colour and `why`, the\
+        \ decision itself (`result`), the comparison read (its body's text exactly\
+        \ as getComparison answered it, that text's SHA-256, the request and its `Formyl-Signature`\
+        \ header), the policy files, the other inputs, the pull request and the client.\
+        \ The record's format is `v` 1. While recording is off, the answer is 404\
+        \ `decisions_off` and nothing is stored, so a client records an acceptance\
+        \ instead, as with an api that has no decision records. The first request\
+        \ with an `Idempotency-Key` records it, 201; one sent again with the same\
+        \ key on the same run answers that record, 200, and records nothing, whatever\
+        \ its body. A run holds at most 100 records: past that, a new one is 409 `too_many_decisions`,\
+        \ while a repeat of a key already recorded still answers its record. A body\
+        \ is at most 4 MiB: a client whose comparison would pass that sends its SHA-256\
+        \ without its text (`leftOut` `too_large`). A comparison recorded on the run\
+        \ already can be sent again by its SHA-256 alone (`leftOut` `from_record`):\
+        \ the newest such record of the run against the same baseline lends its comparison\
+        \ and its signature's state; with none, the SHA-256 and the request as sent\
+        \ are kept, without the comparison's body or signature. A record is deleted\
+        \ with its run; when its baseline run is deleted, the record keeps what was\
+        \ decided and loses its comparison (`stripped`). It answers the record's summary,\
+        \ as listDecisions lists it. For a key limited to a project, a baseline run\
+        \ in another project is 403 `forbidden_project`."
+      operationId: createDecision
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "Chosen by the client for each request it may send again (a UUID\
+          \ will do), printable ASCII. Keys are kept per run."
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          maxLength: 255
+          minLength: 1
+          pattern: "^[\\x21-\\x7e]+$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRecordInput"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionRecordSummary"
+          description: Recorded already under this key; the record's summary.
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionRecordSummary"
+          description: Recorded; the record's summary.
+        "400":
+          content:
+            application/json:
+              example:
+                error: idempotency_key_required
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`: also a `v` other\
+            \ than 1, a client other than the four, a policy file's text over 65,536\
+            \ bytes of UTF-8, a comparison whose `sha256` isn't its text's, or a comparison\
+            \ whose body or request names other runs than the record does), or it\
+            \ has no `Idempotency-Key` (`idempotency_key_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: decisions_off
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The run, or the baseline run the record names, is none of\
+            \ the workspace's (`not_found`; a baseline deleted since is recorded,\
+            \ stripped); or recording is off (`decisions_off`), checked after the\
+            \ run: nothing was stored."
+        "409":
+          content:
+            application/json:
+              example:
+                error: too_many_decisions
+                limit: 100
+              schema:
+                $ref: "#/components/schemas/DecisionLimit"
+          description: "The run holds 100 decision records already (`too_many_decisions`,\
+            \ with `limit`). Nothing was recorded."
+        "413":
+          content:
+            application/json:
+              example:
+                error: request_too_large
+                limit: 4194304
+              schema:
+                $ref: "#/components/schemas/RunLimit"
+          description: A body over 4 MiB (`request_too_large`).
+      summary: "Record a check's decision on the run, with what it was decided on"
+  /v1/decisions/{decisionId}:
+    get:
+      description: "Needs the `read` scope. 1.64.0. The record as createDecision stored\
+        \ it: the comparison's body as it was read (without each candidate's `breakdown`),\
+        \ each policy file's text, whether the comparison's signature checked out\
+        \ (`verification`), the runs as they were when it was recorded, and the api\
+        \ that stored it. It answers whether recording is on or off. A key limited\
+        \ to a project doesn't see records whose baseline run is in another project:\
+        \ such a record is 404 `not_found`."
+      operationId: getDecision
+      parameters:
+      - explode: false
+        in: path
+        name: decisionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionRecord"
+          description: The decision record.
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such thing in this workspace.
+      summary: "One decision record, whole"
   /v1/comparisons:
     get:
       description: |-
@@ -4520,6 +4830,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/Comparison"
           description: "The comparison, a candidate at a time, in the order asked."
+          headers:
+            Formyl-Signature:
+              description: "1.64.0. Present when the api signs its comparisons: formyl's\
+                \ signature over the body exactly as sent, the runs, the request and\
+                \ when it was served. A client recording a decision keeps it with\
+                \ the body's text (createDecision's `comparison.signature`), and createDecision\
+                \ checks it. Absent otherwise."
+              explode: false
+              schema:
+                type: string
+              style: simple
         "400":
           content:
             application/json:
@@ -12524,6 +12845,1176 @@ components:
       required:
       - metric
       type: object
+    DecisionColour:
+      description: "1.64.0. The check's colour: green, gray or red as it decided,\
+        \ or `error` when it ended on an error before it could decide (`error` says\
+        \ where)."
+      enum:
+      - green
+      - gray
+      - red
+      - error
+      type: string
+    DecisionError:
+      description: "1.64.0. Where a check that couldn't decide ended, and what happened."
+      properties:
+        step:
+          description: "`scores`: the scores didn't arrive in time; `comparison`:\
+            \ the comparison was refused or failed; `api`: formyl didn't answer."
+          enum:
+          - scores
+          - comparison
+          - api
+          type: string
+        message:
+          description: "The error's message, as the client printed it."
+          maxLength: 1000
+          type: string
+      required:
+      - message
+      - step
+      type: object
+    DecisionComparisonRequest:
+      additionalProperties:
+        items:
+          type: string
+        type: array
+      description: "1.64.0. The getComparison request the comparison answered: each\
+        \ query parameter with its values in order (`baseline`, `candidate`, `scorer`,\
+        \ `metrics`, `level`, `over`, `under`)."
+      type: object
+    DecisionComparisonInput:
+      description: "1.64.0. The comparison a decision was made on, as the client read\
+        \ it. Its body and request must name the record's runs: the body's `baseline.id`\
+        \ the record's `baselineRunId`, its candidate the run."
+      properties:
+        text:
+          description: "The comparison's body, exactly as getComparison answered it;\
+            \ null when it was left out (`leftOut`, which is then set; it is null\
+            \ exactly when the text is sent)."
+          nullable: true
+          type: string
+        sha256:
+          description: "The body's SHA-256 (of its UTF-8), lowercase hex: kept when\
+            \ its text is left out."
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        request:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          description: "1.64.0. The getComparison request the comparison answered:\
+            \ each query parameter with its values in order (`baseline`, `candidate`,\
+            \ `scorer`, `metrics`, `level`, `over`, `under`)."
+          type: object
+        signature:
+          description: "The `Formyl-Signature` header getComparison answered with\
+            \ the body, as received; null without one."
+          maxLength: 1000
+          nullable: true
+          type: string
+        leftOut:
+          description: "`too_large`: the record would have passed 4 MiB with the comparison's\
+            \ text, so the text was left out and its SHA-256 kept. `from_record`:\
+            \ the comparison is the one already recorded on this run against the same\
+            \ baseline with this `sha256`; its text isn't sent again. Null when it\
+            \ is there."
+          enum:
+          - too_large
+          - from_record
+          - null
+          nullable: true
+          type: string
+      required:
+      - leftOut
+      - request
+      - sha256
+      - signature
+      - text
+      type: object
+    DecisionComparison:
+      description: "1.64.0. The comparison a recorded decision was made on: its body\
+        \ as stored, without each candidate's `breakdown` (its cost and time, which\
+        \ were never judged), and the SHA-256 of the whole body as it was read."
+      properties:
+        body:
+          additionalProperties: true
+          description: "The comparison as getComparison answered it (a `Comparison`),\
+            \ each candidate's `breakdown` left out; null when the client left its\
+            \ text out (`leftOut`)."
+          nullable: true
+          type: object
+        sha256:
+          description: "The SHA-256 of the whole body as the client read it, `breakdown`\
+            \ included, lowercase hex."
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        request:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          description: "1.64.0. The getComparison request the comparison answered:\
+            \ each query parameter with its values in order (`baseline`, `candidate`,\
+            \ `scorer`, `metrics`, `level`, `over`, `under`)."
+          type: object
+        signature:
+          description: "The `Formyl-Signature` header the body came with, as the client\
+            \ sent it; for `from_record`, the signature of the record that lent the\
+            \ comparison, or null when none did. Null without one."
+          nullable: true
+          type: string
+        leftOut:
+          description: "`too_large` when the client left the comparison's text out;\
+            \ `from_record` when the comparison is the one already recorded on this\
+            \ run with this `sha256`, its text not sent again (its body is that record's,\
+            \ or null when there was none); null otherwise."
+          enum:
+          - too_large
+          - from_record
+          - null
+          nullable: true
+          type: string
+      required:
+      - body
+      - leftOut
+      - request
+      - sha256
+      - signature
+      type: object
+    DecisionComparisonSummary:
+      description: "1.64.0. A recorded comparison without its body: getDecision answers\
+        \ it whole."
+      properties:
+        sha256:
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        request:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          description: "1.64.0. The getComparison request the comparison answered:\
+            \ each query parameter with its values in order (`baseline`, `candidate`,\
+            \ `scorer`, `metrics`, `level`, `over`, `under`)."
+          type: object
+        signature:
+          nullable: true
+          type: string
+        leftOut:
+          enum:
+          - too_large
+          - from_record
+          - null
+          nullable: true
+          type: string
+      required:
+      - leftOut
+      - request
+      - sha256
+      - signature
+      type: object
+    DecisionPolicyFileRole:
+      description: "1.64.0. Which policy file it is: `base`, the pull request's base\
+        \ commit's, whose limits and mode decide; `own`, the pull request's own, whose\
+        \ exceptions apply; `local`, the file a run off a pull request read."
+      enum:
+      - base
+      - own
+      - local
+      type: string
+    DecisionPolicyFile:
+      description: "1.64.0. One policy file a decision read, with its text."
+      example:
+        role: base
+        path: path
+        commit: commit
+        sha256: sha256
+        text: text
+        error: error
+      properties:
+        role:
+          $ref: "#/components/schemas/DecisionPolicyFileRole"
+        path:
+          description: The file's path in the repository.
+          maxLength: 1000
+          minLength: 1
+          type: string
+        commit:
+          description: "The commit it was read at, when known."
+          maxLength: 100
+          nullable: true
+          type: string
+        sha256:
+          description: "The SHA-256 of its text (one leading byte order mark dropped,\
+            \ CRLF read as LF), lowercase hex; null when it couldn't be read."
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        text:
+          description: "The file's text, at most 65,536 bytes of UTF-8 (else 400);\
+            \ null when it couldn't be read, or the client was asked to leave it out\
+            \ (its SHA-256 kept)."
+          nullable: true
+          type: string
+        error:
+          description: Why it couldn't be read; null when it was.
+          maxLength: 1000
+          nullable: true
+          type: string
+      required:
+      - commit
+      - error
+      - path
+      - role
+      - sha256
+      - text
+      type: object
+    DecisionPolicyFileSummary:
+      description: "1.64.0. A policy file without its text: getDecision answers it\
+        \ whole."
+      example:
+        role: base
+        path: path
+        commit: commit
+        sha256: sha256
+        error: error
+      properties:
+        role:
+          $ref: "#/components/schemas/DecisionPolicyFileRole"
+        path:
+          type: string
+        commit:
+          nullable: true
+          type: string
+        sha256:
+          nullable: true
+          type: string
+        error:
+          nullable: true
+          type: string
+      required:
+      - commit
+      - error
+      - path
+      - role
+      - sha256
+      type: object
+    DecisionPolicy:
+      description: "1.64.0. The policy a decision applied, and the files it came from\
+        \ (none without a policy file)."
+      example:
+        sha256: sha256
+        parsed:
+          key: ""
+        error:
+          key: ""
+        files:
+        - role: base
+          path: path
+          commit: commit
+          sha256: sha256
+          text: text
+          error: error
+        - role: base
+          path: path
+          commit: commit
+          sha256: sha256
+          text: text
+          error: error
+      properties:
+        sha256:
+          description: "The SHA-256 of the policy as applied (`parsed`), or of its\
+            \ error, lowercase hex; null with no policy file."
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        parsed:
+          additionalProperties: true
+          description: "The policy as applied, parsed (in the GitHub Action, the base\
+            \ commit's limits and mode with the pull request's exceptions); null with\
+            \ no policy file, or an error."
+          nullable: true
+          type: object
+        error:
+          additionalProperties: true
+          description: "The policy file's error (`message`, `path`, `line`); null\
+            \ when it had none."
+          nullable: true
+          type: object
+        files:
+          items:
+            $ref: "#/components/schemas/DecisionPolicyFile"
+          maxItems: 2
+          type: array
+      required:
+      - error
+      - files
+      - parsed
+      - sha256
+      type: object
+    DecisionPolicySummary:
+      description: "1.64.0. The policy a decision applied, its files without their\
+        \ text."
+      example:
+        sha256: sha256
+        parsed:
+          key: ""
+        error:
+          key: ""
+        files:
+        - role: base
+          path: path
+          commit: commit
+          sha256: sha256
+          error: error
+        - role: base
+          path: path
+          commit: commit
+          sha256: sha256
+          error: error
+      properties:
+        sha256:
+          nullable: true
+          type: string
+        parsed:
+          additionalProperties: true
+          nullable: true
+          type: object
+        error:
+          additionalProperties: true
+          nullable: true
+          type: object
+        files:
+          items:
+            $ref: "#/components/schemas/DecisionPolicyFileSummary"
+          type: array
+      required:
+      - error
+      - files
+      - parsed
+      - sha256
+      type: object
+    DecisionPullRequest:
+      description: "1.64.0. The pull request a decision was made for, and its head\
+        \ and base commits."
+      properties:
+        repository:
+          description: '`owner/name`.'
+          maxLength: 200
+          minLength: 1
+          type: string
+        number:
+          format: int64
+          maximum: 2147483647
+          minimum: 1
+          type: integer
+        headSha:
+          description: The pull request's head commit.
+          maxLength: 100
+          minLength: 1
+          type: string
+        baseSha:
+          description: The pull request's base commit.
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+      - baseSha
+      - headSha
+      - number
+      - repository
+      type: object
+    DecisionClient:
+      description: "1.64.0. The client that decided, so a later client can tell whether\
+        \ it decides the same way."
+      example:
+        name: cli
+        version: version
+        rulesHash: rulesHash
+      properties:
+        name:
+          description: "The CLI, the GitHub Action, the TypeScript SDK or the Python\
+            \ SDK."
+          enum:
+          - cli
+          - action
+          - sdk-ts
+          - sdk-py
+          type: string
+        version:
+          description: The client's own version.
+          maxLength: 100
+          minLength: 1
+          type: string
+        rulesHash:
+          description: "The SHA-256 of the decision rules the client was built with,\
+            \ lowercase hex: two clients with the same hash decide alike. Null from\
+            \ the Python SDK, whose version says it, and from a client run unbundled."
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+      required:
+      - name
+      - rulesHash
+      - version
+      type: object
+    DecisionRecordInput:
+      description: "1.64.0. A decision, as createDecision takes it, in the record's\
+        \ format `v` 1. `result`, `inputs` and the policy's `parsed` and `error` are\
+        \ open objects in the shape the format gives them: a later client may add\
+        \ to them, and a record is read back whole."
+      example:
+        v: 1
+        colour: green
+        why: why
+        by:
+          kind: label
+          login: login
+        result:
+          key: ""
+        error: {}
+        comparison: {}
+        policy:
+          sha256: sha256
+          parsed:
+            key: ""
+          error:
+            key: ""
+          files:
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            text: text
+            error: error
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            text: text
+            error: error
+        inputs:
+          key: ""
+        pullRequest: {}
+        baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        client:
+          name: cli
+          version: version
+          rulesHash: rulesHash
+      properties:
+        v:
+          description: "The record's format: 1 (any other is 400)."
+          format: int64
+          minimum: 1
+          type: integer
+        colour:
+          $ref: "#/components/schemas/DecisionColour"
+        why:
+          description: "Why it is that colour: `passed`, `no_baseline`, `accepted`,\
+            \ `exception`, `warn_mode`, `failed`, `policy_error` or `not_provable`;\
+            \ for an `error`, its step. A documented string, not an enum."
+          maxLength: 100
+          minLength: 1
+          type: string
+        by:
+          $ref: "#/components/schemas/DecisionRecordInput_by"
+        result:
+          additionalProperties: true
+          description: "The decision as the client's rules made it: its colour, `why`,\
+            \ gate, limits, failures, what exceptions let pass, expired and unused\
+            \ exceptions, `acceptedBy`, the policy's error and path, and its notes,\
+            \ with their text. Null for an `error`."
+          nullable: true
+          type: object
+        error:
+          allOf:
+          - $ref: "#/components/schemas/DecisionError"
+          description: "Where the check ended, for an `error`; null otherwise."
+          nullable: true
+          type: object
+        comparison:
+          allOf:
+          - $ref: "#/components/schemas/DecisionComparisonInput"
+          description: The comparison it was decided on; null for an `error` before
+            one was read.
+          nullable: true
+          type: object
+        policy:
+          $ref: "#/components/schemas/DecisionPolicy"
+        inputs:
+          additionalProperties: true
+          description: "What else the decision was made on, so it can be made again:\
+            \ the scorers named, the missing scores, the day exceptions were dated\
+            \ by, a sequential run's look and why it stopped, and the like. Null for\
+            \ an `error`."
+          nullable: true
+          type: object
+        pullRequest:
+          allOf:
+          - $ref: "#/components/schemas/DecisionPullRequest"
+          description: "The pull request and its commits, when there is one."
+          nullable: true
+          type: object
+        baselineRunId:
+          description: "The run it was compared with, if any; a run of the workspace's.\
+            \ Kept, and answered, in lowercase."
+          format: uuid
+          nullable: true
+          type: string
+        client:
+          $ref: "#/components/schemas/DecisionClient"
+      required:
+      - baselineRunId
+      - by
+      - client
+      - colour
+      - comparison
+      - error
+      - inputs
+      - policy
+      - pullRequest
+      - result
+      - v
+      - why
+      type: object
+    RunIdentity:
+      description: "1.64.0. A run as it was when a decision was recorded, filled in\
+        \ by the api: its name, git commit and branch, dataset version, and scorers."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        git:
+          commit: commit
+          branch: branch
+        dataset:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          version: 1
+        scorers:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          configHash: configHash
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          configHash: configHash
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        git:
+          $ref: "#/components/schemas/Run_git"
+        dataset:
+          $ref: "#/components/schemas/Run_dataset"
+        scorers:
+          items:
+            $ref: "#/components/schemas/RunIdentity_scorers_inner"
+          type: array
+      required:
+      - dataset
+      - git
+      - id
+      - name
+      - scorers
+      type: object
+    DecisionRuns:
+      description: "1.64.0. The record's runs, as they were when it was recorded."
+      example:
+        candidate:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          git:
+            commit: commit
+            branch: branch
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 1
+          scorers:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            configHash: configHash
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            configHash: configHash
+        baseline: {}
+      properties:
+        candidate:
+          $ref: "#/components/schemas/RunIdentity"
+        baseline:
+          allOf:
+          - $ref: "#/components/schemas/RunIdentity"
+          description: "The baseline run; null without one, or once it is deleted."
+          nullable: true
+          type: object
+      required:
+      - baseline
+      - candidate
+      type: object
+    DecisionVerification:
+      description: "1.64.0. Whether the comparison's `Formyl-Signature` checked out\
+        \ when the record was stored: `verified`, served by formyl for these runs\
+        \ and this request at `servedAt`, unchanged (not that it was the latest);\
+        \ `unsigned`, it had no signature (or no comparison); `failed`, its signature\
+        \ didn't match (`reason`)."
+      example:
+        state: verified
+        servedAt: 2000-01-23T04:56:07.000+00:00
+        reason: bad_signature
+      properties:
+        state:
+          enum:
+          - verified
+          - unsigned
+          - failed
+          type: string
+        servedAt:
+          description: "When formyl served the comparison, for `verified`; null otherwise."
+          format: date-time
+          nullable: true
+          type: string
+        reason:
+          description: Why it `failed`; null otherwise.
+          enum:
+          - bad_signature
+          - unknown_key
+          - null
+          nullable: true
+          type: string
+      required:
+      - reason
+      - servedAt
+      - state
+      type: object
+    DecisionApi:
+      description: 1.64.0. The public API version and the build that stored the record.
+      example:
+        version: version
+        build: build
+      properties:
+        version:
+          type: string
+        build:
+          type: string
+      required:
+      - build
+      - version
+      type: object
+    DecisionRecord:
+      description: "1.64.0. A decision record, whole: what createDecision took (the\
+        \ comparison's body stored parsed, without each candidate's `breakdown`),\
+        \ and what the api added."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        v: 1
+        colour: green
+        why: why
+        by:
+          kind: label
+          login: login
+        result:
+          key: ""
+        error: {}
+        comparison: {}
+        policy:
+          sha256: sha256
+          parsed:
+            key: ""
+          error:
+            key: ""
+          files:
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            text: text
+            error: error
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            text: text
+            error: error
+        inputs:
+          key: ""
+        pullRequest: {}
+        baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        client:
+          name: cli
+          version: version
+          rulesHash: rulesHash
+        keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        verification:
+          state: verified
+          servedAt: 2000-01-23T04:56:07.000+00:00
+          reason: bad_signature
+        runs:
+          candidate:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            git:
+              commit: commit
+              branch: branch
+            dataset:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              version: 1
+            scorers:
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              configHash: configHash
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              configHash: configHash
+          baseline: {}
+        api:
+          version: version
+          build: build
+        stripped: true
+        strippedAt: 2000-01-23T04:56:07.000+00:00
+        createdAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        runId:
+          description: The candidate run it was recorded on.
+          format: uuid
+          type: string
+        v:
+          description: The record's format. A client refuses to replay one it doesn't
+            know.
+          format: int64
+          minimum: 1
+          type: integer
+        colour:
+          $ref: "#/components/schemas/DecisionColour"
+        why:
+          description: As createDecision took it.
+          type: string
+        by:
+          $ref: "#/components/schemas/DecisionRecord_by"
+        result:
+          additionalProperties: true
+          description: As createDecision took it.
+          nullable: true
+          type: object
+        error:
+          allOf:
+          - $ref: "#/components/schemas/DecisionError"
+          nullable: true
+          type: object
+        comparison:
+          allOf:
+          - $ref: "#/components/schemas/DecisionComparison"
+          description: "The comparison it was decided on; null for an `error` before\
+            \ one was read, or once stripped."
+          nullable: true
+          type: object
+        policy:
+          $ref: "#/components/schemas/DecisionPolicy"
+        inputs:
+          additionalProperties: true
+          description: As createDecision took it.
+          nullable: true
+          type: object
+        pullRequest:
+          allOf:
+          - $ref: "#/components/schemas/DecisionPullRequest"
+          nullable: true
+          type: object
+        baselineRunId:
+          description: "The run it was compared with, in lowercase; null without one,\
+            \ or once stripped."
+          format: uuid
+          nullable: true
+          type: string
+        client:
+          $ref: "#/components/schemas/DecisionClient"
+        keyId:
+          description: The API key that recorded it; null when a person did.
+          format: uuid
+          nullable: true
+          type: string
+        verification:
+          $ref: "#/components/schemas/DecisionVerification"
+        runs:
+          $ref: "#/components/schemas/DecisionRuns"
+        api:
+          $ref: "#/components/schemas/DecisionApi"
+        stripped:
+          description: "Whether its baseline run has been deleted since: then its\
+            \ comparison, its baseline and `runs.baseline` are null, and what was\
+            \ decided stays."
+          type: boolean
+        strippedAt:
+          description: When it was stripped; null when it wasn't.
+          format: date-time
+          nullable: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - api
+      - baselineRunId
+      - by
+      - client
+      - colour
+      - comparison
+      - createdAt
+      - error
+      - id
+      - inputs
+      - keyId
+      - policy
+      - pullRequest
+      - result
+      - runId
+      - runs
+      - stripped
+      - strippedAt
+      - v
+      - verification
+      - why
+      type: object
+    DecisionRecordSummary:
+      description: "1.64.0. A decision record without its comparison's body or its\
+        \ policy files' text, as listDecisions lists it and createDecision answers\
+        \ it: getDecision answers the rest."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        v: 1
+        colour: green
+        why: why
+        by:
+          kind: label
+          login: login
+        result:
+          key: ""
+        error: {}
+        comparison: {}
+        policy:
+          sha256: sha256
+          parsed:
+            key: ""
+          error:
+            key: ""
+          files:
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            error: error
+          - role: base
+            path: path
+            commit: commit
+            sha256: sha256
+            error: error
+        inputs:
+          key: ""
+        pullRequest: {}
+        baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        client:
+          name: cli
+          version: version
+          rulesHash: rulesHash
+        keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        verification:
+          state: verified
+          servedAt: 2000-01-23T04:56:07.000+00:00
+          reason: bad_signature
+        runs:
+          candidate:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            git:
+              commit: commit
+              branch: branch
+            dataset:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              version: 1
+            scorers:
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              configHash: configHash
+            - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              configHash: configHash
+          baseline: {}
+        api:
+          version: version
+          build: build
+        stripped: true
+        strippedAt: 2000-01-23T04:56:07.000+00:00
+        createdAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        runId:
+          format: uuid
+          type: string
+        v:
+          format: int64
+          minimum: 1
+          type: integer
+        colour:
+          $ref: "#/components/schemas/DecisionColour"
+        why:
+          type: string
+        by:
+          $ref: "#/components/schemas/DecisionRecord_by"
+        result:
+          additionalProperties: true
+          nullable: true
+          type: object
+        error:
+          allOf:
+          - $ref: "#/components/schemas/DecisionError"
+          nullable: true
+          type: object
+        comparison:
+          allOf:
+          - $ref: "#/components/schemas/DecisionComparisonSummary"
+          nullable: true
+          type: object
+        policy:
+          $ref: "#/components/schemas/DecisionPolicySummary"
+        inputs:
+          additionalProperties: true
+          nullable: true
+          type: object
+        pullRequest:
+          allOf:
+          - $ref: "#/components/schemas/DecisionPullRequest"
+          nullable: true
+          type: object
+        baselineRunId:
+          format: uuid
+          nullable: true
+          type: string
+        client:
+          $ref: "#/components/schemas/DecisionClient"
+        keyId:
+          format: uuid
+          nullable: true
+          type: string
+        verification:
+          $ref: "#/components/schemas/DecisionVerification"
+        runs:
+          $ref: "#/components/schemas/DecisionRuns"
+        api:
+          $ref: "#/components/schemas/DecisionApi"
+        stripped:
+          type: boolean
+        strippedAt:
+          format: date-time
+          nullable: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - api
+      - baselineRunId
+      - by
+      - client
+      - colour
+      - comparison
+      - createdAt
+      - error
+      - id
+      - inputs
+      - keyId
+      - policy
+      - pullRequest
+      - result
+      - runId
+      - runs
+      - stripped
+      - strippedAt
+      - v
+      - verification
+      - why
+      type: object
+    DecisionsPage:
+      description: "1.64.0. A page of a run's decision records, newest first."
+      example:
+        decisions:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          v: 1
+          colour: green
+          why: why
+          by:
+            kind: label
+            login: login
+          result:
+            key: ""
+          error: {}
+          comparison: {}
+          policy:
+            sha256: sha256
+            parsed:
+              key: ""
+            error:
+              key: ""
+            files:
+            - role: base
+              path: path
+              commit: commit
+              sha256: sha256
+              error: error
+            - role: base
+              path: path
+              commit: commit
+              sha256: sha256
+              error: error
+          inputs:
+            key: ""
+          pullRequest: {}
+          baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          client:
+            name: cli
+            version: version
+            rulesHash: rulesHash
+          keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          verification:
+            state: verified
+            servedAt: 2000-01-23T04:56:07.000+00:00
+            reason: bad_signature
+          runs:
+            candidate:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              git:
+                commit: commit
+                branch: branch
+              dataset:
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                version: 1
+              scorers:
+              - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                configHash: configHash
+              - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                configHash: configHash
+            baseline: {}
+          api:
+            version: version
+            build: build
+          stripped: true
+          strippedAt: 2000-01-23T04:56:07.000+00:00
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          runId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          v: 1
+          colour: green
+          why: why
+          by:
+            kind: label
+            login: login
+          result:
+            key: ""
+          error: {}
+          comparison: {}
+          policy:
+            sha256: sha256
+            parsed:
+              key: ""
+            error:
+              key: ""
+            files:
+            - role: base
+              path: path
+              commit: commit
+              sha256: sha256
+              error: error
+            - role: base
+              path: path
+              commit: commit
+              sha256: sha256
+              error: error
+          inputs:
+            key: ""
+          pullRequest: {}
+          baselineRunId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          client:
+            name: cli
+            version: version
+            rulesHash: rulesHash
+          keyId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          verification:
+            state: verified
+            servedAt: 2000-01-23T04:56:07.000+00:00
+            reason: bad_signature
+          runs:
+            candidate:
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              name: name
+              git:
+                commit: commit
+                branch: branch
+              dataset:
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                version: 1
+              scorers:
+              - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                configHash: configHash
+              - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                name: name
+                configHash: configHash
+            baseline: {}
+          api:
+            version: version
+            build: build
+          stripped: true
+          strippedAt: 2000-01-23T04:56:07.000+00:00
+          createdAt: 2000-01-23T04:56:07.000+00:00
+        nextCursor: nextCursor
+      properties:
+        decisions:
+          items:
+            $ref: "#/components/schemas/DecisionRecordSummary"
+          type: array
+        nextCursor:
+          description: The next page's `cursor`; null on the last page.
+          nullable: true
+          type: string
+      required:
+      - decisions
+      - nextCursor
+      type: object
+    DecisionLimit:
+      description: 1.64.0. createDecision's refusal on a run that holds the most decision
+        records it may.
+      example:
+        error: too_many_decisions
+        limit: 0
+      properties:
+        error:
+          enum:
+          - too_many_decisions
+          type: string
+        limit:
+          description: The most decision records a run holds.
+          format: int64
+          type: integer
+      required:
+      - error
+      - limit
+      type: object
     RunLimit:
       example:
         error: config_too_large
@@ -19910,6 +21401,37 @@ components:
       oneOf:
       - $ref: "#/components/schemas/AcceptanceScorer"
       - $ref: "#/components/schemas/AcceptanceMetric"
+    DecisionRecordInput_by:
+      description: "Who or what let it pass, as an acceptance names it: the `formyl:\
+        \ accept` label's login, or the policy file's exception; null otherwise."
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AcceptanceByLabel"
+      - $ref: "#/components/schemas/AcceptanceByException"
+    RunIdentity_scorers_inner:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        configHash: configHash
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        configHash:
+          description: "The scorer's `configHash`: its definition's identity."
+          type: string
+      required:
+      - configHash
+      - id
+      - name
+      type: object
+    DecisionRecord_by:
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AcceptanceByLabel"
+      - $ref: "#/components/schemas/AcceptanceByException"
     OutputsRefused_outputs_inner:
       example:
         caseKey: caseKey

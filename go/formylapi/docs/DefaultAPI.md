@@ -16,6 +16,7 @@ Method | HTTP request | Description
 [**CreateComputeMachine**](DefaultAPI.md#CreateComputeMachine) | **Post** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period
 [**CreateDataset**](DefaultAPI.md#CreateDataset) | **Post** /v1/datasets | Make a dataset, with version 1, an empty draft
 [**CreateDatasetVersion**](DefaultAPI.md#CreateDatasetVersion) | **Post** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
+[**CreateDecision**](DefaultAPI.md#CreateDecision) | **Post** /v1/runs/{runId}/decisions | Record a check&#39;s decision on the run, with what it was decided on
 [**CreateOutputs**](DefaultAPI.md#CreateOutputs) | **Post** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
 [**CreatePairing**](DefaultAPI.md#CreatePairing) | **Post** /v1/pairings | The pairing of two runs by a pairwise judge, made if there is none, and judged
 [**CreatePlaygroundEvaluation**](DefaultAPI.md#CreatePlaygroundEvaluation) | **Post** /v1/playground/evaluations | Evaluate a prompt version over a dataset, its outputs generated with the team&#39;s own key
@@ -44,6 +45,7 @@ Method | HTTP request | Description
 [**GetConversation**](DefaultAPI.md#GetConversation) | **Get** /v1/conversations/{conversationId} | One conversation and its traces, oldest first
 [**GetDailyTotals**](DefaultAPI.md#GetDailyTotals) | **Get** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model
 [**GetDataset**](DefaultAPI.md#GetDataset) | **Get** /v1/datasets/{datasetId} | One dataset and its versions
+[**GetDecision**](DefaultAPI.md#GetDecision) | **Get** /v1/decisions/{decisionId} | One decision record, whole
 [**GetDeletion**](DefaultAPI.md#GetDeletion) | **Get** /v1/deletions/{deletionId} | The status of a deletion
 [**GetEmailChoices**](DefaultAPI.md#GetEmailChoices) | **Get** /v1/email/choices | The caller&#39;s email choices in the workspace
 [**GetMe**](DefaultAPI.md#GetMe) | **Get** /v1/me | The caller&#39;s workspace and role
@@ -66,6 +68,7 @@ Method | HTTP request | Description
 [**ListComputePeriods**](DefaultAPI.md#ListComputePeriods) | **Get** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 [**ListConversations**](DefaultAPI.md#ListConversations) | **Get** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 [**ListDatasets**](DefaultAPI.md#ListDatasets) | **Get** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
+[**ListDecisions**](DefaultAPI.md#ListDecisions) | **Get** /v1/runs/{runId}/decisions | The run&#39;s decision records, newest first
 [**ListMetrics**](DefaultAPI.md#ListMetrics) | **Get** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions
 [**ListOutputs**](DefaultAPI.md#ListOutputs) | **Get** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
 [**ListPairings**](DefaultAPI.md#ListPairings) | **Get** /v1/pairings | The project&#39;s pairings, newest first
@@ -935,6 +938,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**DatasetVersion**](DatasetVersion.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateDecision
+
+> DecisionRecordSummary CreateDecision(ctx, runId).IdempotencyKey(idempotencyKey).DecisionRecordInput(decisionRecordInput).Execute()
+
+Record a check's decision on the run, with what it was decided on
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	idempotencyKey := "idempotencyKey_example" // string | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run.
+	decisionRecordInput := *openapiclient.NewDecisionRecordInput(int64(123), openapiclient.DecisionColour("green"), "Why_example", "TODO", map[string]interface{}{"key": interface{}(123)}, "TODO", "TODO", *openapiclient.NewDecisionPolicy("Sha256_example", map[string]interface{}{"key": interface{}(123)}, map[string]interface{}{"key": interface{}(123)}, []openapiclient.DecisionPolicyFile{*openapiclient.NewDecisionPolicyFile(openapiclient.DecisionPolicyFileRole("base"), "Path_example", "Commit_example", "Sha256_example", "Text_example", "Error_example")}), map[string]interface{}{"key": interface{}(123)}, "TODO", "BaselineRunId_example", *openapiclient.NewDecisionClient("Name_example", "Version_example", "RulesHash_example")) // DecisionRecordInput | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.CreateDecision(context.Background(), runId).IdempotencyKey(idempotencyKey).DecisionRecordInput(decisionRecordInput).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateDecision``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateDecision`: DecisionRecordSummary
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.CreateDecision`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateDecisionRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **idempotencyKey** | **string** | Chosen by the client for each request it may send again (a UUID will do), printable ASCII. Keys are kept per run. | 
+ **decisionRecordInput** | [**DecisionRecordInput**](DecisionRecordInput.md) |  | 
+
+### Return type
+
+[**DecisionRecordSummary**](DecisionRecordSummary.md)
 
 ### Authorization
 
@@ -2941,6 +3018,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetDecision
+
+> DecisionRecord GetDecision(ctx, decisionId).Execute()
+
+One decision record, whole
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	decisionId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetDecision(context.Background(), decisionId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetDecision``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetDecision`: DecisionRecord
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetDecision`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**decisionId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetDecisionRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**DecisionRecord**](DecisionRecord.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetDeletion
 
 > Deletion GetDeletion(ctx, deletionId).Execute()
@@ -4468,6 +4615,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ListDatasets200Response**](ListDatasets200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListDecisions
+
+> DecisionsPage ListDecisions(ctx, runId).Limit(limit).Cursor(cursor).Execute()
+
+The run's decision records, newest first
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	limit := int64(789) // int64 |  (optional) (default to 20)
+	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListDecisions(context.Background(), runId).Limit(limit).Cursor(cursor).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListDecisions``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListDecisions`: DecisionsPage
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListDecisions`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListDecisionsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **limit** | **int64** |  | [default to 20]
+ **cursor** | **string** | The previous page&#39;s nextCursor. | 
+
+### Return type
+
+[**DecisionsPage**](DecisionsPage.md)
 
 ### Authorization
 

@@ -69,6 +69,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**createComputeMachine**](docs/Api/DefaultApi.md#createcomputemachine) | **POST** /v1/compute/machines | Add a machine the workspace rents by the hour, with its first running period
 *DefaultApi* | [**createDataset**](docs/Api/DefaultApi.md#createdataset) | **POST** /v1/datasets | Make a dataset, with version 1, an empty draft
 *DefaultApi* | [**createDatasetVersion**](docs/Api/DefaultApi.md#createdatasetversion) | **POST** /v1/datasets/{datasetId}/versions | Make the dataset&#39;s next version, a draft, empty or a copy of another version&#39;s cases
+*DefaultApi* | [**createDecision**](docs/Api/DefaultApi.md#createdecision) | **POST** /v1/runs/{runId}/decisions | Record a check&#39;s decision on the run, with what it was decided on
 *DefaultApi* | [**createOutputs**](docs/Api/DefaultApi.md#createoutputs) | **POST** /v1/runs/{runId}/outputs | Reserve outputs before running them, so each has an ID
 *DefaultApi* | [**createPairing**](docs/Api/DefaultApi.md#createpairing) | **POST** /v1/pairings | The pairing of two runs by a pairwise judge, made if there is none, and judged
 *DefaultApi* | [**createPlaygroundEvaluation**](docs/Api/DefaultApi.md#createplaygroundevaluation) | **POST** /v1/playground/evaluations | Evaluate a prompt version over a dataset, its outputs generated with the team&#39;s own key
@@ -97,6 +98,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**getConversation**](docs/Api/DefaultApi.md#getconversation) | **GET** /v1/conversations/{conversationId} | One conversation and its traces, oldest first
 *DefaultApi* | [**getDailyTotals**](docs/Api/DefaultApi.md#getdailytotals) | **GET** /v1/projects/{project}/daily-totals | A project&#39;s daily totals, summed by day or by model
 *DefaultApi* | [**getDataset**](docs/Api/DefaultApi.md#getdataset) | **GET** /v1/datasets/{datasetId} | One dataset and its versions
+*DefaultApi* | [**getDecision**](docs/Api/DefaultApi.md#getdecision) | **GET** /v1/decisions/{decisionId} | One decision record, whole
 *DefaultApi* | [**getDeletion**](docs/Api/DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion
 *DefaultApi* | [**getEmailChoices**](docs/Api/DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace
 *DefaultApi* | [**getMe**](docs/Api/DefaultApi.md#getme) | **GET** /v1/me | The caller&#39;s workspace and role
@@ -119,6 +121,7 @@ Class | Method | HTTP request | Description
 *DefaultApi* | [**listComputePeriods**](docs/Api/DefaultApi.md#listcomputeperiods) | **GET** /v1/compute/machines/{machineId}/periods | A machine&#39;s running periods, newest first
 *DefaultApi* | [**listConversations**](docs/Api/DefaultApi.md#listconversations) | **GET** /v1/conversations | The project&#39;s conversations in the window, latest activity first
 *DefaultApi* | [**listDatasets**](docs/Api/DefaultApi.md#listdatasets) | **GET** /v1/datasets | The project&#39;s datasets, oldest first, each with its versions
+*DefaultApi* | [**listDecisions**](docs/Api/DefaultApi.md#listdecisions) | **GET** /v1/runs/{runId}/decisions | The run&#39;s decision records, newest first
 *DefaultApi* | [**listMetrics**](docs/Api/DefaultApi.md#listmetrics) | **GET** /v1/projects/{project}/metrics | A project&#39;s metrics and their directions
 *DefaultApi* | [**listOutputs**](docs/Api/DefaultApi.md#listoutputs) | **GET** /v1/runs/{runId}/outputs | The run&#39;s outputs, by case key and trial
 *DefaultApi* | [**listPairings**](docs/Api/DefaultApi.md#listpairings) | **GET** /v1/pairings | The project&#39;s pairings, newest first
@@ -237,6 +240,28 @@ Class | Method | HTTP request | Description
 - [DailyTotalsRow](docs/Model/DailyTotalsRow.md)
 - [Dataset](docs/Model/Dataset.md)
 - [DatasetVersion](docs/Model/DatasetVersion.md)
+- [DecisionApi](docs/Model/DecisionApi.md)
+- [DecisionClient](docs/Model/DecisionClient.md)
+- [DecisionColour](docs/Model/DecisionColour.md)
+- [DecisionComparison](docs/Model/DecisionComparison.md)
+- [DecisionComparisonInput](docs/Model/DecisionComparisonInput.md)
+- [DecisionComparisonSummary](docs/Model/DecisionComparisonSummary.md)
+- [DecisionError](docs/Model/DecisionError.md)
+- [DecisionLimit](docs/Model/DecisionLimit.md)
+- [DecisionPolicy](docs/Model/DecisionPolicy.md)
+- [DecisionPolicyFile](docs/Model/DecisionPolicyFile.md)
+- [DecisionPolicyFileRole](docs/Model/DecisionPolicyFileRole.md)
+- [DecisionPolicyFileSummary](docs/Model/DecisionPolicyFileSummary.md)
+- [DecisionPolicySummary](docs/Model/DecisionPolicySummary.md)
+- [DecisionPullRequest](docs/Model/DecisionPullRequest.md)
+- [DecisionRecord](docs/Model/DecisionRecord.md)
+- [DecisionRecordBy](docs/Model/DecisionRecordBy.md)
+- [DecisionRecordInput](docs/Model/DecisionRecordInput.md)
+- [DecisionRecordInputBy](docs/Model/DecisionRecordInputBy.md)
+- [DecisionRecordSummary](docs/Model/DecisionRecordSummary.md)
+- [DecisionRuns](docs/Model/DecisionRuns.md)
+- [DecisionVerification](docs/Model/DecisionVerification.md)
+- [DecisionsPage](docs/Model/DecisionsPage.md)
 - [Deletion](docs/Model/Deletion.md)
 - [DeletionStep](docs/Model/DeletionStep.md)
 - [DeletionSteps](docs/Model/DeletionSteps.md)
@@ -389,6 +414,8 @@ Class | Method | HTTP request | Description
 - [RunEnvironment](docs/Model/RunEnvironment.md)
 - [RunFlag](docs/Model/RunFlag.md)
 - [RunGit](docs/Model/RunGit.md)
+- [RunIdentity](docs/Model/RunIdentity.md)
+- [RunIdentityScorersInner](docs/Model/RunIdentityScorersInner.md)
 - [RunLimit](docs/Model/RunLimit.md)
 - [RunRef](docs/Model/RunRef.md)
 - [RunRefused](docs/Model/RunRefused.md)
@@ -451,7 +478,7 @@ support@formyl.ai
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `1.63.1`
+- API version: `1.64.0`
     - Package version: `0.1.0`
     - Generator version: `7.28.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`
