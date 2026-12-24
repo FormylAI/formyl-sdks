@@ -3015,7 +3015,7 @@ end
 
 One run, with how many outputs it has
 
-Needs the `read` scope. Since 1.17.0 it also answers the run's `judgeCost`.
+Needs the `read` scope. Since 1.17.0 it also answers the run's `judgeCost`, and since 1.66.0 its `traceLinks`.
 
 ### Examples
 

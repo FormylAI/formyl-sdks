@@ -304,6 +304,7 @@ docs/Model/Thinking.md
 docs/Model/ThresholdRefusal.md
 docs/Model/ToolBreakdown.md
 docs/Model/ToolTotals.md
+docs/Model/TraceLinks.md
 docs/Model/TraceMetric.md
 docs/Model/TraceNotFound.md
 docs/Model/TraceSummary.md
@@ -628,6 +629,7 @@ lib/Model/Thinking.php
 lib/Model/ThresholdRefusal.php
 lib/Model/ToolBreakdown.php
 lib/Model/ToolTotals.php
+lib/Model/TraceLinks.php
 lib/Model/TraceMetric.php
 lib/Model/TraceNotFound.php
 lib/Model/TraceSummary.php

@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.65.0
+  version: 1.66.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -3275,8 +3275,8 @@ paths:
           description: No such thing in this workspace.
       summary: "Delete a run, its outputs and their scores"
     get:
-      description: Needs the `read` scope. Since 1.17.0 it also answers the run's
-        `judgeCost`.
+      description: "Needs the `read` scope. Since 1.17.0 it also answers the run's\
+        \ `judgeCost`, and since 1.66.0 its `traceLinks`."
       operationId: getRun
       parameters:
       - explode: false
@@ -12536,6 +12536,8 @@ components:
             $ref: "#/components/schemas/RunDetail_allOf_outputs"
           judgeCost:
             $ref: "#/components/schemas/JudgeCost"
+          traceLinks:
+            $ref: "#/components/schemas/TraceLinks"
         required:
         - outputs
         type: object
@@ -12569,6 +12571,38 @@ components:
           micros: 0
           calls: 0
           unpriced: 0
+        traceLinks:
+          linkedThrough: 2000-01-23T04:56:07.000+00:00
+          nextPassAt: 2000-01-23T04:56:07.000+00:00
+    TraceLinks:
+      description: "1.66.0. How far a run's outputs are linked to their traces. A\
+        \ linking pass runs at the run's finish, 5 minutes and an hour later, and\
+        \ 5 minutes and (at least) an hour after outputs are completed. Every 1.66.0\
+        \ api answers it; absent from an older api, which a client reads as unknown."
+      example:
+        linkedThrough: 2000-01-23T04:56:07.000+00:00
+        nextPassAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        linkedThrough:
+          description: "Links are complete through at least this time: every trace\
+            \ stored by then is linked. It is the start of the latest linking pass\
+            \ that succeeded, or, for a run finished over an hour ago with no pass\
+            \ left, at least its finish plus an hour. Null before either. A run finished\
+            \ before trace links were made (1.9.0) had no pass and never will: its\
+            \ outputs stay unlinked, and the value is only the time past which no\
+            \ pass comes."
+          format: date-time
+          nullable: true
+          type: string
+        nextPassAt:
+          description: When the next linking pass is due; null when none is.
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - linkedThrough
+      - nextPassAt
+      type: object
     JudgeCost:
       description: "1.17.0. What a run's judges spent, from its judge scores (counted,\
         \ never billed by formyl). Every 1.17.0 api answers it, zeros for a run with\

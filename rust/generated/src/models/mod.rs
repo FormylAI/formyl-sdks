@@ -612,6 +612,8 @@ pub mod tool_breakdown;
 pub use self::tool_breakdown::ToolBreakdown;
 pub mod tool_totals;
 pub use self::tool_totals::ToolTotals;
+pub mod trace_links;
+pub use self::trace_links::TraceLinks;
 pub mod trace_metric;
 pub use self::trace_metric::TraceMetric;
 pub mod trace_not_found;

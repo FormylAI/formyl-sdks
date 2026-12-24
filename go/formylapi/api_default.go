@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.65.0
+API version: 1.66.0
 Contact: support@formyl.ai
 */
 
@@ -9009,7 +9009,7 @@ func (r ApiGetRunRequest) Execute() (*RunDetail, *http.Response, error) {
 /*
 GetRun One run, with how many outputs it has
 
-Needs the `read` scope. Since 1.17.0 it also answers the run's `judgeCost`.
+Needs the `read` scope. Since 1.17.0 it also answers the run's `judgeCost`, and since 1.66.0 its `traceLinks`.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param runId

@@ -307,6 +307,7 @@ docs/models/Thinking.md
 docs/models/ThresholdRefusal.md
 docs/models/ToolBreakdown.md
 docs/models/ToolTotals.md
+docs/models/TraceLinks.md
 docs/models/TraceMetric.md
 docs/models/TraceNotFound.md
 docs/models/TraceSummary.md
@@ -646,6 +647,7 @@ src/Formyl/Model/Thinking.cs
 src/Formyl/Model/ThresholdRefusal.cs
 src/Formyl/Model/ToolBreakdown.cs
 src/Formyl/Model/ToolTotals.cs
+src/Formyl/Model/TraceLinks.cs
 src/Formyl/Model/TraceMetric.cs
 src/Formyl/Model/TraceNotFound.cs
 src/Formyl/Model/TraceSummary.cs

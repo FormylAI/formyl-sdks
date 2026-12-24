@@ -377,6 +377,7 @@ docs/Thinking.md
 docs/ThresholdRefusal.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
+docs/TraceLinks.md
 docs/TraceMetric.md
 docs/TraceMetricDirection.md
 docs/TraceNotFound.md
@@ -780,6 +781,7 @@ lib/formyl/models/thinking.rb
 lib/formyl/models/threshold_refusal.rb
 lib/formyl/models/tool_breakdown.rb
 lib/formyl/models/tool_totals.rb
+lib/formyl/models/trace_links.rb
 lib/formyl/models/trace_metric.rb
 lib/formyl/models/trace_metric_direction.rb
 lib/formyl/models/trace_not_found.rb

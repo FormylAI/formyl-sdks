@@ -8075,7 +8075,7 @@ ApiResponse<[**ReviewQueue**](ReviewQueue.md)>
 
 One run, with how many outputs it has
 
-Needs the &#x60;read&#x60; scope. Since 1.17.0 it also answers the run&#39;s &#x60;judgeCost&#x60;.
+Needs the &#x60;read&#x60; scope. Since 1.17.0 it also answers the run&#39;s &#x60;judgeCost&#x60;, and since 1.66.0 its &#x60;traceLinks&#x60;.
 
 ### Example
 
@@ -8139,7 +8139,7 @@ public class Example {
 
 One run, with how many outputs it has
 
-Needs the &#x60;read&#x60; scope. Since 1.17.0 it also answers the run&#39;s &#x60;judgeCost&#x60;.
+Needs the &#x60;read&#x60; scope. Since 1.17.0 it also answers the run&#39;s &#x60;judgeCost&#x60;, and since 1.66.0 its &#x60;traceLinks&#x60;.
 
 ### Example
 

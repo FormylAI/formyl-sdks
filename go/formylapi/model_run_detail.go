@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.65.0
+API version: 1.66.0
 Contact: support@formyl.ai
 */
 
@@ -39,6 +39,7 @@ type RunDetail struct {
 	PromptVersionId NullableString `json:"promptVersionId,omitempty"`
 	Outputs RunDetailAllOfOutputs `json:"outputs"`
 	JudgeCost *JudgeCost `json:"judgeCost,omitempty"`
+	TraceLinks *TraceLinks `json:"traceLinks,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -462,6 +463,38 @@ func (o *RunDetail) SetJudgeCost(v JudgeCost) {
 	o.JudgeCost = &v
 }
 
+// GetTraceLinks returns the TraceLinks field value if set, zero value otherwise.
+func (o *RunDetail) GetTraceLinks() TraceLinks {
+	if o == nil || IsNil(o.TraceLinks) {
+		var ret TraceLinks
+		return ret
+	}
+	return *o.TraceLinks
+}
+
+// GetTraceLinksOk returns a tuple with the TraceLinks field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RunDetail) GetTraceLinksOk() (*TraceLinks, bool) {
+	if o == nil || IsNil(o.TraceLinks) {
+		return nil, false
+	}
+	return o.TraceLinks, true
+}
+
+// HasTraceLinks returns a boolean if a field has been set.
+func (o *RunDetail) HasTraceLinks() bool {
+	if o != nil && !IsNil(o.TraceLinks) {
+		return true
+	}
+
+	return false
+}
+
+// SetTraceLinks gets a reference to the given TraceLinks and assigns it to the TraceLinks field.
+func (o *RunDetail) SetTraceLinks(v TraceLinks) {
+	o.TraceLinks = &v
+}
+
 func (o RunDetail) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -490,6 +523,9 @@ func (o RunDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize["outputs"] = o.Outputs
 	if !IsNil(o.JudgeCost) {
 		toSerialize["judgeCost"] = o.JudgeCost
+	}
+	if !IsNil(o.TraceLinks) {
+		toSerialize["traceLinks"] = o.TraceLinks
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -561,6 +597,7 @@ func (o *RunDetail) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "promptVersionId")
 		delete(additionalProperties, "outputs")
 		delete(additionalProperties, "judgeCost")
+		delete(additionalProperties, "traceLinks")
 		o.AdditionalProperties = additionalProperties
 	}
 

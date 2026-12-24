@@ -307,6 +307,7 @@ docs/Thinking.md
 docs/ThresholdRefusal.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
+docs/TraceLinks.md
 docs/TraceMetric.md
 docs/TraceNotFound.md
 docs/TraceSummary.md
@@ -641,6 +642,7 @@ src/main/java/ai/formyl/model/Thinking.java
 src/main/java/ai/formyl/model/ThresholdRefusal.java
 src/main/java/ai/formyl/model/ToolBreakdown.java
 src/main/java/ai/formyl/model/ToolTotals.java
+src/main/java/ai/formyl/model/TraceLinks.java
 src/main/java/ai/formyl/model/TraceMetric.java
 src/main/java/ai/formyl/model/TraceNotFound.java
 src/main/java/ai/formyl/model/TraceSummary.java

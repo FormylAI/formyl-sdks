@@ -307,6 +307,7 @@ docs/Thinking.md
 docs/ThresholdRefusal.md
 docs/ToolBreakdown.md
 docs/ToolTotals.md
+docs/TraceLinks.md
 docs/TraceMetric.md
 docs/TraceNotFound.md
 docs/TraceSummary.md
@@ -632,6 +633,7 @@ src/models/thinking.rs
 src/models/threshold_refusal.rs
 src/models/tool_breakdown.rs
 src/models/tool_totals.rs
+src/models/trace_links.rs
 src/models/trace_metric.rs
 src/models/trace_not_found.rs
 src/models/trace_summary.rs
