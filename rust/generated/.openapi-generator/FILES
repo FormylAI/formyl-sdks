@@ -163,6 +163,13 @@ docs/Me.md
 docs/MeKey.md
 docs/MeSignIn.md
 docs/MeWorkspace.md
+docs/MetricCaseComparison.md
+docs/MetricCaseComparisonPage.md
+docs/MetricCaseComparisonPageMetric.md
+docs/MetricCaseComparisonPageShare.md
+docs/MetricCaseRefused.md
+docs/MetricCaseSide.md
+docs/MetricCaseSideTrialsInner.md
 docs/MetricComparison.md
 docs/MetricDeclaration.md
 docs/MetricDifference.md
@@ -480,6 +487,13 @@ src/models/me.rs
 src/models/me_key.rs
 src/models/me_sign_in.rs
 src/models/me_workspace.rs
+src/models/metric_case_comparison.rs
+src/models/metric_case_comparison_page.rs
+src/models/metric_case_comparison_page_metric.rs
+src/models/metric_case_comparison_page_share.rs
+src/models/metric_case_refused.rs
+src/models/metric_case_side.rs
+src/models/metric_case_side_trials_inner.rs
 src/models/metric_comparison.rs
 src/models/metric_declaration.rs
 src/models/metric_difference.rs

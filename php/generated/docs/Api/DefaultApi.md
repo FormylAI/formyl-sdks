@@ -52,6 +52,7 @@
 | [**getDeletion()**](DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**getEmailChoices()**](DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
 | [**getMe()**](DefaultApi.md#getme) | **GET** /v1/me | The caller&#39;s workspace and role |
+| [**getMetricCaseComparison()**](DefaultApi.md#getmetriccasecomparison) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed |
 | [**getOverview()**](DefaultApi.md#getoverview) | **GET** /v1/overview | Cost and latency over the window |
 | [**getPairing()**](DefaultApi.md#getpairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost |
 | [**getProject()**](DefaultApi.md#getproject) | **GET** /v1/projects/{projectId} | One project |
@@ -2459,6 +2460,67 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**\Formyl\Model\Me**](../Model/Me.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `getMetricCaseComparison()`
+
+> `getMetricCaseComparison($baseline, $candidate, $metric, $over, $under, $order, $limit, $cursor): \Formyl\Model\MetricCaseComparisonPage`
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$baseline = 'baseline_example'; // string
+$candidate = 'candidate_example'; // string
+$metric = 'metric_example'; // string | `agent_error_rate`, or a metric both runs' outputs carry, by name.
+// Optional, by name: over, under, order, limit, cursor (see Parameters).
+
+try {
+    $result = $client->getMetricCaseComparison($baseline, $candidate, $metric);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'getMetricCaseComparison: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->getMetricCaseComparisonWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->getMetricCaseComparisonAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **baseline** | **string**|  | |
+| **candidate** | **string**|  | |
+| **metric** | **string**| &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. | |
+| **over** | **string**| A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;. | [optional] |
+| **under** | **string**| A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;. | [optional] |
+| **order** | **string**|  | [optional] [default to &#39;change&#39;] |
+| **limit** | **int**|  | [optional] [default to 50] |
+| **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\MetricCaseComparisonPage**](../Model/MetricCaseComparisonPage.md)
 
 ### Authorization
 

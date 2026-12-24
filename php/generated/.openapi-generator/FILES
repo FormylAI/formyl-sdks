@@ -162,6 +162,13 @@ docs/Model/Me.md
 docs/Model/MeKey.md
 docs/Model/MeSignIn.md
 docs/Model/MeWorkspace.md
+docs/Model/MetricCaseComparison.md
+docs/Model/MetricCaseComparisonPage.md
+docs/Model/MetricCaseComparisonPageMetric.md
+docs/Model/MetricCaseComparisonPageShare.md
+docs/Model/MetricCaseRefused.md
+docs/Model/MetricCaseSide.md
+docs/Model/MetricCaseSideTrialsInner.md
 docs/Model/MetricComparison.md
 docs/Model/MetricDeclaration.md
 docs/Model/MetricDifference.md
@@ -478,6 +485,13 @@ lib/Model/Me.php
 lib/Model/MeKey.php
 lib/Model/MeSignIn.php
 lib/Model/MeWorkspace.php
+lib/Model/MetricCaseComparison.php
+lib/Model/MetricCaseComparisonPage.php
+lib/Model/MetricCaseComparisonPageMetric.php
+lib/Model/MetricCaseComparisonPageShare.php
+lib/Model/MetricCaseRefused.php
+lib/Model/MetricCaseSide.php
+lib/Model/MetricCaseSideTrialsInner.php
 lib/Model/MetricComparison.php
 lib/Model/MetricDeclaration.php
 lib/Model/MetricDifference.php

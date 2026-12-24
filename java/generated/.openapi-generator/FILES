@@ -162,6 +162,13 @@ docs/Me.md
 docs/MeKey.md
 docs/MeSignIn.md
 docs/MeWorkspace.md
+docs/MetricCaseComparison.md
+docs/MetricCaseComparisonPage.md
+docs/MetricCaseComparisonPageMetric.md
+docs/MetricCaseComparisonPageShare.md
+docs/MetricCaseRefused.md
+docs/MetricCaseSide.md
+docs/MetricCaseSideTrialsInner.md
 docs/MetricComparison.md
 docs/MetricDeclaration.md
 docs/MetricDifference.md
@@ -489,6 +496,13 @@ src/main/java/ai/formyl/model/Me.java
 src/main/java/ai/formyl/model/MeKey.java
 src/main/java/ai/formyl/model/MeSignIn.java
 src/main/java/ai/formyl/model/MeWorkspace.java
+src/main/java/ai/formyl/model/MetricCaseComparison.java
+src/main/java/ai/formyl/model/MetricCaseComparisonPage.java
+src/main/java/ai/formyl/model/MetricCaseComparisonPageMetric.java
+src/main/java/ai/formyl/model/MetricCaseComparisonPageShare.java
+src/main/java/ai/formyl/model/MetricCaseRefused.java
+src/main/java/ai/formyl/model/MetricCaseSide.java
+src/main/java/ai/formyl/model/MetricCaseSideTrialsInner.java
 src/main/java/ai/formyl/model/MetricComparison.java
 src/main/java/ai/formyl/model/MetricDeclaration.java
 src/main/java/ai/formyl/model/MetricDifference.java

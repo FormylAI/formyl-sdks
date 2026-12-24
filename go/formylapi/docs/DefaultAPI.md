@@ -49,6 +49,7 @@ Method | HTTP request | Description
 [**GetDeletion**](DefaultAPI.md#GetDeletion) | **Get** /v1/deletions/{deletionId} | The status of a deletion
 [**GetEmailChoices**](DefaultAPI.md#GetEmailChoices) | **Get** /v1/email/choices | The caller&#39;s email choices in the workspace
 [**GetMe**](DefaultAPI.md#GetMe) | **Get** /v1/me | The caller&#39;s workspace and role
+[**GetMetricCaseComparison**](DefaultAPI.md#GetMetricCaseComparison) | **Get** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 [**GetOverview**](DefaultAPI.md#GetOverview) | **Get** /v1/overview | Cost and latency over the window
 [**GetPairing**](DefaultAPI.md#GetPairing) | **Get** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost
 [**GetProject**](DefaultAPI.md#GetProject) | **Get** /v1/projects/{projectId} | One project
@@ -3265,6 +3266,86 @@ Other parameters are passed through a pointer to a apiGetMeRequest struct via th
 ### Return type
 
 [**Me**](Me.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetMetricCaseComparison
+
+> MetricCaseComparisonPage GetMetricCaseComparison(ctx).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Execute()
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	baseline := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	candidate := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	metric := "metric_example" // string | `agent_error_rate`, or a metric both runs' outputs carry, by name.
+	over := "over_example" // string | A share of the trials whose values are above this threshold, a decimal number; not with `under`. (optional)
+	under := "under_example" // string | A share of the trials whose values are below this threshold, a decimal number; not with `over`. (optional)
+	order := "order_example" // string |  (optional) (default to "change")
+	limit := int64(789) // int64 |  (optional) (default to 50)
+	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetMetricCaseComparison(context.Background()).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetMetricCaseComparison``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetMetricCaseComparison`: MetricCaseComparisonPage
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetMetricCaseComparison`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetMetricCaseComparisonRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **baseline** | **string** |  | 
+ **candidate** | **string** |  | 
+ **metric** | **string** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. | 
+ **over** | **string** | A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;. | 
+ **under** | **string** | A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;. | 
+ **order** | **string** |  | [default to &quot;change&quot;]
+ **limit** | **int64** |  | [default to 50]
+ **cursor** | **string** | The previous page&#39;s nextCursor. | 
+
+### Return type
+
+[**MetricCaseComparisonPage**](MetricCaseComparisonPage.md)
 
 ### Authorization
 

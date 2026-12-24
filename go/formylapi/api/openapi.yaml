@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.64.0
+  version: 1.65.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -5090,6 +5090,195 @@ paths:
               style: simple
       summary: "One scorer's cases in a baseline and a candidate run, by how much\
         \ they changed"
+  /v1/comparisons/metric-cases:
+    get:
+      description: "Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`,\
+        \ a metric both runs' outputs carry, or a declared ratio's derived row, as\
+        \ `getComparison` lists them), each case of either run: its value in each\
+        \ run as the metric's verdict computes it (`agent_error_rate`: the share of\
+        \ its completed trials whose agent failed; a metric: the mean of its `ok`\
+        \ trials that carry it; null with none), each completed trial's status, outcome,\
+        \ error, trace and value, and `change`, candidate minus baseline (null unless\
+        \ both runs have a value), the differences the verdict is computed from. With\
+        \ `over` or `under` (at most one), the share of each case's `ok` trials with\
+        \ the metric whose values are past the threshold (strictly), each trial marked\
+        \ `past`, and `crossed` when none was past it in one run and some is in the\
+        \ other; a share needs a metric of both runs' outputs. `order=change` (the\
+        \ default) lists the cases that changed most first (by size, then worse before\
+        \ better: a rise first for a lower-is-better metric and any share, a drop\
+        \ first otherwise, then case key), and those without a change after, by key;\
+        \ `order=key` by case key. A page holds at most `limit` cases, and fewer when\
+        \ their outcomes are large (about 8 MiB; always at least one); follow `nextCursor`\
+        \ until it is null. Nothing is stored."
+      operationId: getMetricCaseComparison
+      parameters:
+      - explode: true
+        in: query
+        name: baseline
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: candidate
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: "`agent_error_rate`, or a metric both runs' outputs carry, by\
+          \ name."
+        explode: true
+        in: query
+        name: metric
+        required: true
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "A share of the trials whose values are above this threshold,\
+          \ a decimal number; not with `under`."
+        explode: true
+        in: query
+        name: over
+        required: false
+        schema:
+          maxLength: 32
+          type: string
+        style: form
+      - description: "A share of the trials whose values are below this threshold,\
+          \ a decimal number; not with `over`."
+        explode: true
+        in: query
+        name: under
+        required: false
+        schema:
+          maxLength: 32
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: change
+          enum:
+          - change
+          - key
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          format: int64
+          maximum: 200
+          minimum: 1
+          type: integer
+        style: form
+      - description: The previous page's nextCursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricCaseComparisonPage"
+          description: A page of cases.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: A run named is none of the workspace's (or was deleted).
+        "422":
+          content:
+            application/json:
+              example:
+                error: metric_not_compared
+                metric: latency_ms
+              schema:
+                $ref: "#/components/schemas/MetricCaseRefused"
+          description: "The runs don't share a dataset version (`dataset_versions_differ`,\
+            \ as for `getComparison`); neither run's outputs carry the metric, or\
+            \ a share was asked of one that isn't an output's (`unknown_metric`);\
+            \ only one run's outputs carry it (`metric_not_compared`); a threshold\
+            \ isn't a decimal number (`invalid_threshold`, with `parameter`); or the\
+            \ runs are over `comparison_too_large`'s trial values."
+        "503":
+          content:
+            application/json:
+              example:
+                error: busy
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Other comparisons fill the pool that computes verdicts; try
+            again after Retry-After seconds (`busy`).
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again.
+              explode: false
+              schema:
+                format: int64
+                type: integer
+              style: simple
+      summary: "The cases behind a metric or a share in a baseline and a candidate\
+        \ run, by how much they changed"
   /v1/comparisons/estimate:
     get:
       description: |-
@@ -17055,6 +17244,190 @@ components:
       - score
       - trials
       type: object
+    MetricCaseComparisonPage:
+      description: 1.65.0. A page of the cases behind a metric or a share (`getMetricCaseComparison`).
+      example:
+        metric:
+          name: name
+          builtIn: true
+          direction: higher_is_better
+          directionSource: directionSource
+          unit: unit
+        share:
+          side: over
+          threshold: 0.8008281904610115
+        cases:
+        - caseKey: caseKey
+          change: 6.027456183070403
+          crossed: crossed
+          baseline: {}
+          candidate: {}
+        - caseKey: caseKey
+          change: 6.027456183070403
+          crossed: crossed
+          baseline: {}
+          candidate: {}
+        nextCursor: nextCursor
+      properties:
+        metric:
+          $ref: "#/components/schemas/MetricCaseComparisonPage_metric"
+        share:
+          $ref: "#/components/schemas/MetricCaseComparisonPage_share"
+        cases:
+          items:
+            $ref: "#/components/schemas/MetricCaseComparison"
+          type: array
+        nextCursor:
+          nullable: true
+          type: string
+      required:
+      - cases
+      - metric
+      - nextCursor
+      - share
+      type: object
+    MetricCaseComparison:
+      description: 1.65.0. One case behind a metric or a share.
+      example:
+        caseKey: caseKey
+        change: 6.027456183070403
+        crossed: crossed
+        baseline: {}
+        candidate: {}
+      properties:
+        caseKey:
+          type: string
+        change:
+          description: "The candidate's value minus the baseline's, as the verdict\
+            \ differences them; null unless both have one."
+          format: double
+          nullable: true
+          type: number
+        crossed:
+          description: "For a share: `now_past` when none of the case's trials was\
+            \ past the threshold in the baseline and some is in the candidate, `no_longer_past`\
+            \ the other way; null otherwise, and for a metric. A plain string, not\
+            \ an enum."
+          nullable: true
+          type: string
+        baseline:
+          allOf:
+          - $ref: "#/components/schemas/MetricCaseSide"
+          description: The case in the baseline run; null when the run has no completed
+            output of it.
+          nullable: true
+          type: object
+        candidate:
+          allOf:
+          - $ref: "#/components/schemas/MetricCaseSide"
+          description: The case in the candidate run; null when the run has no completed
+            output of it.
+          nullable: true
+          type: object
+      required:
+      - baseline
+      - candidate
+      - caseKey
+      - change
+      - crossed
+      type: object
+    MetricCaseSide:
+      description: "1.65.0. A case in one run, for a metric or a share."
+      properties:
+        value:
+          description: The case's value as its verdict computes it; null with no usable
+            trial.
+          format: double
+          nullable: true
+          type: number
+        trials:
+          description: "Each completed trial, by trial."
+          items:
+            $ref: "#/components/schemas/MetricCaseSide_trials_inner"
+          type: array
+      required:
+      - trials
+      - value
+      type: object
+    MetricCaseRefused:
+      description: "1.65.0. Why `getMetricCaseComparison` can't list the cases: `dataset_versions_differ`,\
+        \ `unknown_metric`, `metric_not_compared`, `invalid_threshold` or `comparison_too_large`.\
+        \ `error` is a plain string, not an enum, so it can gain values."
+      example:
+        error: error
+        metric: metric
+        parameter: parameter
+        candidates:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runs:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
+        limit: 1
+        size: 5
+        unit: unit
+        narrowWith:
+        - narrowWith
+        - narrowWith
+      properties:
+        error:
+          type: string
+        metric:
+          description: "For `unknown_metric` and `metric_not_compared`, the metric\
+            \ asked."
+          type: string
+        parameter:
+          description: "For `invalid_threshold`, `over` or `under`."
+          type: string
+        candidates:
+          description: "For `dataset_versions_differ`, as `ComparisonRefused.candidates`."
+          items:
+            format: uuid
+            type: string
+          type: array
+        runs:
+          description: "For `dataset_versions_differ`, as `ComparisonRefused.runs`."
+          items:
+            $ref: "#/components/schemas/RefusedRun"
+          type: array
+        limit:
+          description: "For `comparison_too_large`, the limit."
+          format: int64
+          type: integer
+        size:
+          description: "For `comparison_too_large`, what was asked."
+          format: int64
+          type: integer
+        unit:
+          description: "For `comparison_too_large`, what `limit` and `size` count."
+          type: string
+        narrowWith:
+          description: "For `comparison_too_large`, always empty here: a metric's\
+            \ cases can't be narrowed."
+          items:
+            type: string
+          type: array
+      required:
+      - error
+      type: object
     ComparableRuns:
       description: "1.58.0. The runs of a run's dataset, and whether each can be compared\
         \ with it (`listComparableRuns`)."
@@ -21829,6 +22202,101 @@ components:
       - scores
       - status
       - trial
+      type: object
+    MetricCaseComparisonPage_metric:
+      example:
+        name: name
+        builtIn: true
+        direction: higher_is_better
+        directionSource: directionSource
+        unit: unit
+      properties:
+        name:
+          type: string
+        builtIn:
+          description: "True for `agent_error_rate`, formyl's own."
+          type: boolean
+        direction:
+          description: "Which way is better, as the comparison's `MetricComparison.direction`\
+            \ gives it."
+          enum:
+          - higher_is_better
+          - lower_is_better
+          type: string
+        directionSource:
+          description: "As `MetricComparison.directionSource`. A plain string, not\
+            \ an enum, so it can gain values."
+          type: string
+        unit:
+          nullable: true
+          type: string
+      required:
+      - builtIn
+      - direction
+      - directionSource
+      - name
+      - unit
+      type: object
+    MetricCaseComparisonPage_share:
+      description: The share's side and threshold (the threshold as a number); null
+        for a metric.
+      example:
+        side: over
+        threshold: 0.8008281904610115
+      nullable: true
+      properties:
+        side:
+          enum:
+          - over
+          - under
+          type: string
+        threshold:
+          format: double
+          type: number
+      required:
+      - side
+      - threshold
+      type: object
+    MetricCaseSide_trials_inner:
+      properties:
+        trial:
+          format: int64
+          minimum: 1
+          type: integer
+        status:
+          enum:
+          - ok
+          - error
+          type: string
+        outcome:
+          description: "What the agent answered: any JSON value, or null."
+        error:
+          description: "The agent's error, with status `error`."
+          nullable: true
+          type: string
+        traceId:
+          description: "The trial's trace, as `listOutputs`' `traceId`."
+          nullable: true
+          type: string
+        value:
+          description: "The trial's value of the metric; null for `agent_error_rate`,\
+            \ a failed trial, or an `ok` one without the metric."
+          format: double
+          nullable: true
+          type: number
+        past:
+          description: "For a share, whether the value is past the threshold; null\
+            \ without a value, and for a metric."
+          nullable: true
+          type: boolean
+      required:
+      - error
+      - outcome
+      - past
+      - status
+      - traceId
+      - trial
+      - value
       type: object
     ComparableRuns_run:
       description: The run asked about.

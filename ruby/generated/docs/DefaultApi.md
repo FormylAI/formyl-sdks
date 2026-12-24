@@ -49,6 +49,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_deletion**](DefaultApi.md#get_deletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**get_email_choices**](DefaultApi.md#get_email_choices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
 | [**get_me**](DefaultApi.md#get_me) | **GET** /v1/me | The caller&#39;s workspace and role |
+| [**get_metric_case_comparison**](DefaultApi.md#get_metric_case_comparison) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed |
 | [**get_overview**](DefaultApi.md#get_overview) | **GET** /v1/overview | Cost and latency over the window |
 | [**get_pairing**](DefaultApi.md#get_pairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost |
 | [**get_project**](DefaultApi.md#get_project) | **GET** /v1/projects/{projectId} | One project |
@@ -2549,6 +2550,69 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**Me**](Me.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_metric_case_comparison
+
+> <MetricCaseComparisonPage> get_metric_case_comparison(baseline, candidate, metric, opts)
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+candidate = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+metric = 'metric_example' # String | `agent_error_rate`, or a metric both runs' outputs carry, by name.
+opts = {} # Optional, by name: over, under, order, limit, cursor (see Parameters).
+
+begin
+  # The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+  result = client.get_metric_case_comparison(baseline, candidate, metric, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "get_metric_case_comparison: #{e.code} #{e.response_body}"
+end
+```
+
+#### The get_metric_case_comparison_with_http_info variant
+
+`client.get_metric_case_comparison_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<MetricCaseComparisonPage>, Integer, Hash)> get_metric_case_comparison_with_http_info(baseline, candidate, metric, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **baseline** | **String** |  |  |
+| **candidate** | **String** |  |  |
+| **metric** | **String** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. |  |
+| **over** | **String** | A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;. | [optional] |
+| **under** | **String** | A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;. | [optional] |
+| **order** | [**GetCaseComparisonOrderParameter**](.md) |  | [optional][default to &#39;change&#39;] |
+| **limit** | **Integer** |  | [optional][default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
+### Return type
+
+[**MetricCaseComparisonPage**](MetricCaseComparisonPage.md)
 
 ### Authorization
 

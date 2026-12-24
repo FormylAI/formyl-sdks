@@ -163,6 +163,13 @@ docs/models/Me.md
 docs/models/MeKey.md
 docs/models/MeSignIn.md
 docs/models/MeWorkspace.md
+docs/models/MetricCaseComparison.md
+docs/models/MetricCaseComparisonPage.md
+docs/models/MetricCaseComparisonPageMetric.md
+docs/models/MetricCaseComparisonPageShare.md
+docs/models/MetricCaseRefused.md
+docs/models/MetricCaseSide.md
+docs/models/MetricCaseSideTrialsInner.md
 docs/models/MetricComparison.md
 docs/models/MetricDeclaration.md
 docs/models/MetricDifference.md
@@ -495,6 +502,13 @@ src/Formyl/Model/Me.cs
 src/Formyl/Model/MeKey.cs
 src/Formyl/Model/MeSignIn.cs
 src/Formyl/Model/MeWorkspace.cs
+src/Formyl/Model/MetricCaseComparison.cs
+src/Formyl/Model/MetricCaseComparisonPage.cs
+src/Formyl/Model/MetricCaseComparisonPageMetric.cs
+src/Formyl/Model/MetricCaseComparisonPageShare.cs
+src/Formyl/Model/MetricCaseRefused.cs
+src/Formyl/Model/MetricCaseSide.cs
+src/Formyl/Model/MetricCaseSideTrialsInner.cs
 src/Formyl/Model/MetricComparison.cs
 src/Formyl/Model/MetricDeclaration.cs
 src/Formyl/Model/MetricDifference.cs

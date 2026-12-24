@@ -94,6 +94,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**getEmailChoicesWithHttpInfo**](DefaultApi.md#getEmailChoicesWithHttpInfo) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
 | [**getMe**](DefaultApi.md#getMe) | **GET** /v1/me | The caller&#39;s workspace and role |
 | [**getMeWithHttpInfo**](DefaultApi.md#getMeWithHttpInfo) | **GET** /v1/me | The caller&#39;s workspace and role |
+| [**getMetricCaseComparison**](DefaultApi.md#getMetricCaseComparison) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed |
+| [**getMetricCaseComparisonWithHttpInfo**](DefaultApi.md#getMetricCaseComparisonWithHttpInfo) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed |
 | [**getOverview**](DefaultApi.md#getOverview) | **GET** /v1/overview | Cost and latency over the window |
 | [**getOverviewWithHttpInfo**](DefaultApi.md#getOverviewWithHttpInfo) | **GET** /v1/overview | Cost and latency over the window |
 | [**getPairing**](DefaultApi.md#getPairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost |
@@ -6858,6 +6860,175 @@ ApiResponse<[**Me**](Me.md)>
 | **200** | The workspace and the caller&#39;s role in it. |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | The session has no active organization (&#x60;no_workspace&#x60;); or (1.34.0) a CLI sign-in&#39;s person isn&#39;t a member of the workspace its header names, or it doesn&#39;t exist (&#x60;not_member&#x60;, one body for both). |  -  |
+
+
+## getMetricCaseComparison
+
+> MetricCaseComparisonPage getMetricCaseComparison(getMetricCaseComparisonRequest)
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the &#x60;read&#x60; scope. 1.65.0. For &#x60;metric&#x60; (&#x60;agent_error_rate&#x60;, a metric both runs&#39; outputs carry, or a declared ratio&#39;s derived row, as &#x60;getComparison&#x60; lists them), each case of either run: its value in each run as the metric&#39;s verdict computes it (&#x60;agent_error_rate&#x60;: the share of its completed trials whose agent failed; a metric: the mean of its &#x60;ok&#x60; trials that carry it; null with none), each completed trial&#39;s status, outcome, error, trace and value, and &#x60;change&#x60;, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With &#x60;over&#x60; or &#x60;under&#x60; (at most one), the share of each case&#39;s &#x60;ok&#x60; trials with the metric whose values are past the threshold (strictly), each trial marked &#x60;past&#x60;, and &#x60;crossed&#x60; when none was past it in one run and some is in the other; a share needs a metric of both runs&#39; outputs. &#x60;order&#x3D;change&#x60; (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; &#x60;order&#x3D;key&#x60; by case key. A page holds at most &#x60;limit&#x60; cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. Nothing is stored.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | 
+        UUID candidate = UUID.randomUUID(); // UUID | 
+        String metric = "metric_example"; // String | `agent_error_rate`, or a metric both runs' outputs carry, by name.
+        String over = "over_example"; // String | A share of the trials whose values are above this threshold, a decimal number; not with `under`.
+        String under = "under_example"; // String | A share of the trials whose values are below this threshold, a decimal number; not with `over`.
+        String order = "change"; // String | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            MetricCaseComparisonPage result = formyl.getMetricCaseComparison(baseline, candidate, metric, over, under, order, limit, cursor);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getMetricCaseComparison");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getMetricCaseComparisonRequest | [**APIgetMetricCaseComparisonRequest**](DefaultApi.md#APIgetMetricCaseComparisonRequest)|-|-|
+
+### Return type
+
+[**MetricCaseComparisonPage**](MetricCaseComparisonPage.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, as for &#x60;getComparison&#x60;); neither run&#39;s outputs carry the metric, or a share was asked of one that isn&#39;t an output&#39;s (&#x60;unknown_metric&#x60;); only one run&#39;s outputs carry it (&#x60;metric_not_compared&#x60;); a threshold isn&#39;t a decimal number (&#x60;invalid_threshold&#x60;, with &#x60;parameter&#x60;); or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+## getMetricCaseComparisonWithHttpInfo
+
+> ApiResponse<MetricCaseComparisonPage> getMetricCaseComparisonWithHttpInfo(getMetricCaseComparisonRequest)
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the &#x60;read&#x60; scope. 1.65.0. For &#x60;metric&#x60; (&#x60;agent_error_rate&#x60;, a metric both runs&#39; outputs carry, or a declared ratio&#39;s derived row, as &#x60;getComparison&#x60; lists them), each case of either run: its value in each run as the metric&#39;s verdict computes it (&#x60;agent_error_rate&#x60;: the share of its completed trials whose agent failed; a metric: the mean of its &#x60;ok&#x60; trials that carry it; null with none), each completed trial&#39;s status, outcome, error, trace and value, and &#x60;change&#x60;, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With &#x60;over&#x60; or &#x60;under&#x60; (at most one), the share of each case&#39;s &#x60;ok&#x60; trials with the metric whose values are past the threshold (strictly), each trial marked &#x60;past&#x60;, and &#x60;crossed&#x60; when none was past it in one run and some is in the other; a share needs a metric of both runs&#39; outputs. &#x60;order&#x3D;change&#x60; (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; &#x60;order&#x3D;key&#x60; by case key. A page holds at most &#x60;limit&#x60; cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow &#x60;nextCursor&#x60; until it is null. Nothing is stored.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | 
+        UUID candidate = UUID.randomUUID(); // UUID | 
+        String metric = "metric_example"; // String | `agent_error_rate`, or a metric both runs' outputs carry, by name.
+        String over = "over_example"; // String | A share of the trials whose values are above this threshold, a decimal number; not with `under`.
+        String under = "under_example"; // String | A share of the trials whose values are below this threshold, a decimal number; not with `over`.
+        String order = "change"; // String | 
+        Long limit = 50L; // Long | 
+        String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        try {
+            ApiResponse<MetricCaseComparisonPage> response = formyl.getMetricCaseComparisonWithHttpInfo(baseline, candidate, metric, over, under, order, limit, cursor);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling getMetricCaseComparison");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| getMetricCaseComparisonRequest | [**APIgetMetricCaseComparisonRequest**](DefaultApi.md#APIgetMetricCaseComparisonRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**MetricCaseComparisonPage**](MetricCaseComparisonPage.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, as for &#x60;getComparison&#x60;); neither run&#39;s outputs carry the metric, or a share was asked of one that isn&#39;t an output&#39;s (&#x60;unknown_metric&#x60;); only one run&#39;s outputs carry it (&#x60;metric_not_compared&#x60;); a threshold isn&#39;t a decimal number (&#x60;invalid_threshold&#x60;, with &#x60;parameter&#x60;); or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+
+<a id="APIgetMetricCaseComparisonRequest"></a>
+## APIgetMetricCaseComparisonRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **baseline** | **UUID** |  | |
+| **candidate** | **UUID** |  | |
+| **metric** | **String** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. | |
+| **over** | **String** | A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;. | [optional] |
+| **under** | **String** | A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;. | [optional] |
+| **order** | **String** |  | [optional] [default to change] [enum: change, key] |
+| **limit** | **Long** |  | [optional] [default to 50] |
+| **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+
 
 
 ## getOverview

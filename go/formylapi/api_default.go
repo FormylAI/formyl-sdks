@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.64.0
+API version: 1.65.0
 Contact: support@formyl.ai
 */
 
@@ -7595,6 +7595,263 @@ func (a *DefaultAPIService) GetMeExecute(r ApiGetMeRequest) (*Me, *http.Response
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetMetricCaseComparisonRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	baseline *string
+	candidate *string
+	metric *string
+	over *string
+	under *string
+	order *string
+	limit *int64
+	cursor *string
+}
+
+func (r ApiGetMetricCaseComparisonRequest) Baseline(baseline string) ApiGetMetricCaseComparisonRequest {
+	r.baseline = &baseline
+	return r
+}
+
+func (r ApiGetMetricCaseComparisonRequest) Candidate(candidate string) ApiGetMetricCaseComparisonRequest {
+	r.candidate = &candidate
+	return r
+}
+
+// &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name.
+func (r ApiGetMetricCaseComparisonRequest) Metric(metric string) ApiGetMetricCaseComparisonRequest {
+	r.metric = &metric
+	return r
+}
+
+// A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;.
+func (r ApiGetMetricCaseComparisonRequest) Over(over string) ApiGetMetricCaseComparisonRequest {
+	r.over = &over
+	return r
+}
+
+// A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;.
+func (r ApiGetMetricCaseComparisonRequest) Under(under string) ApiGetMetricCaseComparisonRequest {
+	r.under = &under
+	return r
+}
+
+func (r ApiGetMetricCaseComparisonRequest) Order(order string) ApiGetMetricCaseComparisonRequest {
+	r.order = &order
+	return r
+}
+
+func (r ApiGetMetricCaseComparisonRequest) Limit(limit int64) ApiGetMetricCaseComparisonRequest {
+	r.limit = &limit
+	return r
+}
+
+// The previous page&#39;s nextCursor.
+func (r ApiGetMetricCaseComparisonRequest) Cursor(cursor string) ApiGetMetricCaseComparisonRequest {
+	r.cursor = &cursor
+	return r
+}
+
+func (r ApiGetMetricCaseComparisonRequest) Execute() (*MetricCaseComparisonPage, *http.Response, error) {
+	return r.ApiService.GetMetricCaseComparisonExecute(r)
+}
+
+/*
+GetMetricCaseComparison The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetMetricCaseComparisonRequest
+*/
+func (a *DefaultAPIService) GetMetricCaseComparison(ctx context.Context) ApiGetMetricCaseComparisonRequest {
+	return ApiGetMetricCaseComparisonRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return MetricCaseComparisonPage
+func (a *DefaultAPIService) GetMetricCaseComparisonExecute(r ApiGetMetricCaseComparisonRequest) (*MetricCaseComparisonPage, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *MetricCaseComparisonPage
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.GetMetricCaseComparison")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/comparisons/metric-cases"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.baseline == nil {
+		return localVarReturnValue, nil, reportError("baseline is required and must be specified")
+	}
+	if r.candidate == nil {
+		return localVarReturnValue, nil, reportError("candidate is required and must be specified")
+	}
+	if r.metric == nil {
+		return localVarReturnValue, nil, reportError("metric is required and must be specified")
+	}
+	if strlen(*r.metric) < 1 {
+		return localVarReturnValue, nil, reportError("metric must have at least 1 elements")
+	}
+	if strlen(*r.metric) > 200 {
+		return localVarReturnValue, nil, reportError("metric must have less than 200 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "baseline", r.baseline, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "candidate", r.candidate, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "metric", r.metric, "form", "")
+	if r.over != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "over", r.over, "form", "")
+	}
+	if r.under != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "under", r.under, "form", "")
+	}
+	if r.order != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
+	} else {
+		var defaultValue string = "change"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", defaultValue, "form", "")
+		r.order = &defaultValue
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	} else {
+		var defaultValue int64 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
+		r.limit = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v MetricCaseRefused
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

@@ -49,6 +49,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**GetDeletion**](DefaultApi.md#getdeletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion |
 | [**GetEmailChoices**](DefaultApi.md#getemailchoices) | **GET** /v1/email/choices | The caller&#39;s email choices in the workspace |
 | [**GetMe**](DefaultApi.md#getme) | **GET** /v1/me | The caller&#39;s workspace and role |
+| [**GetMetricCaseComparison**](DefaultApi.md#getmetriccasecomparison) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed |
 | [**GetOverview**](DefaultApi.md#getoverview) | **GET** /v1/overview | Cost and latency over the window |
 | [**GetPairing**](DefaultApi.md#getpairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost |
 | [**GetProject**](DefaultApi.md#getproject) | **GET** /v1/projects/{projectId} | One project |
@@ -3231,6 +3232,83 @@ This endpoint does not need any parameter.
 | **200** | The workspace and the caller&#39;s role in it. |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | The session has no active organization (&#x60;no_workspace&#x60;); or (1.34.0) a CLI sign-in&#39;s person isn&#39;t a member of the workspace its header names, or it doesn&#39;t exist (&#x60;not_member&#x60;, one body for both). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getmetriccasecomparison"></a>
+# **GetMetricCaseComparison**
+> Task&lt;IGetMetricCaseComparisonApiResponse&gt; GetMetricCaseComparisonAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class GetMetricCaseComparisonExample
+{
+    public static async Task RunAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IGetMetricCaseComparisonApiResponse response = await formyl.GetMetricCaseComparisonAsync(baseline, candidate, metric, over, under, order, limit, cursor, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **baseline** | **Guid** |  |  |
+| **candidate** | **Guid** |  |  |
+| **metric** | **string** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. |  |
+| **over** | **string** | A share of the trials whose values are above this threshold, a decimal number; not with &#x60;under&#x60;. | [optional]  |
+| **under** | **string** | A share of the trials whose values are below this threshold, a decimal number; not with &#x60;over&#x60;. | [optional]  |
+| **order** | **string** |  | [optional] [default to change] |
+| **limit** | **long** |  | [optional] [default to 50] |
+| **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+
+### Return type
+
+[**MetricCaseComparisonPage**](../models/MetricCaseComparisonPage.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | A page of cases. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | The runs don&#39;t share a dataset version (&#x60;dataset_versions_differ&#x60;, as for &#x60;getComparison&#x60;); neither run&#39;s outputs carry the metric, or a share was asked of one that isn&#39;t an output&#39;s (&#x60;unknown_metric&#x60;); only one run&#39;s outputs carry it (&#x60;metric_not_compared&#x60;); a threshold isn&#39;t a decimal number (&#x60;invalid_threshold&#x60;, with &#x60;parameter&#x60;); or the runs are over &#x60;comparison_too_large&#x60;&#39;s trial values. |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

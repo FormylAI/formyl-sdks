@@ -49,6 +49,7 @@ Method | HTTP request | Description
 [**get_deletion**](DefaultApi.md#get_deletion) | **GET** /v1/deletions/{deletionId} | The status of a deletion
 [**get_email_choices**](DefaultApi.md#get_email_choices) | **GET** /v1/email/choices | The caller's email choices in the workspace
 [**get_me**](DefaultApi.md#get_me) | **GET** /v1/me | The caller's workspace and role
+[**get_metric_case_comparison**](DefaultApi.md#get_metric_case_comparison) | **GET** /v1/comparisons/metric-cases | The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 [**get_overview**](DefaultApi.md#get_overview) | **GET** /v1/overview | Cost and latency over the window
 [**get_pairing**](DefaultApi.md#get_pairing) | **GET** /v1/pairings/{pairingId} | One pairing, with its counts, status and judge cost
 [**get_project**](DefaultApi.md#get_project) | **GET** /v1/projects/{projectId} | One project
@@ -1487,6 +1488,43 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**models::Me**](Me.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## get_metric_case_comparison
+
+> models::MetricCaseComparisonPage get_metric_case_comparison(baseline, candidate, metric, over, under, order, limit, cursor)
+The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
+
+Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**baseline** | **uuid::Uuid** |  | [required] |
+**candidate** | **uuid::Uuid** |  | [required] |
+**metric** | **String** | `agent_error_rate`, or a metric both runs' outputs carry, by name. | [required] |
+**over** | Option<**String**> | A share of the trials whose values are above this threshold, a decimal number; not with `under`. |  |
+**under** | Option<**String**> | A share of the trials whose values are below this threshold, a decimal number; not with `over`. |  |
+**order** | Option<**String**> |  |  |[default to change]
+**limit** | Option<**i64**> |  |  |[default to 50]
+**cursor** | Option<**String**> | The previous page's nextCursor. |  |
+
+### Return type
+
+[**models::MetricCaseComparisonPage**](MetricCaseComparisonPage.md)
 
 ### Authorization
 
