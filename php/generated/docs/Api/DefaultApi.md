@@ -66,6 +66,7 @@
 | [**getWorkspaceUsage()**](DefaultApi.md#getworkspaceusage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**listAcceptances()**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys()**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
+| [**listCaseChanges()**](DefaultApi.md#listcasechanges) | **GET** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read |
 | [**listCases()**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**listComparableRuns()**](DefaultApi.md#listcomparableruns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**listComputeMachines()**](DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
@@ -1945,7 +1946,7 @@ try {
 
 ## `getCaseComparison()`
 
-> `getCaseComparison($baseline, $candidate, $scorer, $order, $limit, $cursor): \Formyl\Model\CaseComparisonPage`
+> `getCaseComparison($baseline, $candidate, $scorer, $order, $limit, $cursor, $side): \Formyl\Model\CaseComparisonPage`
 
 One scorer's cases in a baseline and a candidate run, by how much they changed
 
@@ -1961,7 +1962,7 @@ $client = Formyl\Client::fromEnv();
 $baseline = 'baseline_example'; // string
 $candidate = 'candidate_example'; // string
 $scorer = 'scorer_example'; // string | A scorer both runs are scored by, by ID or name.
-// Optional, by name: order, limit, cursor (see Parameters).
+// Optional, by name: order, limit, cursor, side (see Parameters).
 
 try {
     $result = $client->getCaseComparison($baseline, $candidate, $scorer);
@@ -1984,6 +1985,7 @@ try {
 | **order** | **string**|  | [optional] [default to &#39;change&#39;] |
 | **limit** | **int**|  | [optional] [default to 50] |
 | **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+| **side** | **string**| 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400. | [optional] |
 
 ### Return type
 
@@ -2476,7 +2478,7 @@ This endpoint does not need any parameter.
 
 ## `getMetricCaseComparison()`
 
-> `getMetricCaseComparison($baseline, $candidate, $metric, $over, $under, $order, $limit, $cursor): \Formyl\Model\MetricCaseComparisonPage`
+> `getMetricCaseComparison($baseline, $candidate, $metric, $over, $under, $order, $limit, $cursor, $side): \Formyl\Model\MetricCaseComparisonPage`
 
 The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 
@@ -2492,7 +2494,7 @@ $client = Formyl\Client::fromEnv();
 $baseline = 'baseline_example'; // string
 $candidate = 'candidate_example'; // string
 $metric = 'metric_example'; // string | `agent_error_rate`, or a metric both runs' outputs carry, by name.
-// Optional, by name: over, under, order, limit, cursor (see Parameters).
+// Optional, by name: over, under, order, limit, cursor, side (see Parameters).
 
 try {
     $result = $client->getMetricCaseComparison($baseline, $candidate, $metric);
@@ -2517,6 +2519,7 @@ try {
 | **order** | **string**|  | [optional] [default to &#39;change&#39;] |
 | **limit** | **int**|  | [optional] [default to 50] |
 | **cursor** | **string**| The previous page&#39;s nextCursor. | [optional] |
+| **side** | **string**| 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it. | [optional] |
 
 ### Return type
 
@@ -3199,6 +3202,66 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**\Formyl\Model\ListApiKeys200Response**](../Model/ListApiKeys200Response.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `listCaseChanges()`
+
+> `listCaseChanges($baseline, $candidate, $scorer, $metric, $over, $under, $order, $side): \Formyl\Model\CaseChangeList`
+
+Every case's change and side for one scorer, metric or share, in one light read
+
+Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison` takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison` takes them), every case of either run with its `change` and its `side`, in the order those case lists answer them with the same `order` and `side`: a case's place here is its row there. A case's side is `worse`, `better` or `same`: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and `side` with a label scorer is 400. `counts` counts every case of each side, and `none` those with no side, whatever `side` asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`. Nothing is stored.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$client = Formyl\Client::fromEnv();
+$baseline = 'baseline_example'; // string
+$candidate = 'candidate_example'; // string
+// Optional, by name: scorer, metric, over, under, order, side (see Parameters).
+
+try {
+    $result = $client->listCaseChanges($baseline, $candidate);
+    print_r($result);
+} catch (Formyl\ApiException $e) {
+    // An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+    echo 'listCaseChanges: ', $e->getCode(), ' ', $e->getResponseBody(), PHP_EOL;
+}
+```
+
+`$client->listCaseChangesWithHttpInfo()` takes the same parameters and returns an array: the answer, its HTTP status and its headers. `$client->listCaseChangesAsync()` returns a Guzzle promise of the answer.
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **baseline** | **string**|  | |
+| **candidate** | **string**|  | |
+| **scorer** | **string**| A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **metric** | **string**| &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **over** | **string**| With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;. | [optional] |
+| **under** | **string**| With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;. | [optional] |
+| **order** | **string**|  | [optional] [default to &#39;change&#39;] |
+| **side** | **string**| Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case. | [optional] |
+
+### Return type
+
+[**\Formyl\Model\CaseChangeList**](../Model/CaseChangeList.md)
 
 ### Authorization
 

@@ -63,6 +63,7 @@ Method | HTTP request | Description
 [**GetWorkspaceUsage**](DefaultAPI.md#GetWorkspaceUsage) | **Get** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage
 [**ListAcceptances**](DefaultAPI.md#ListAcceptances) | **Get** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first
 [**ListApiKeys**](DefaultAPI.md#ListApiKeys) | **Get** /v1/api-keys | The workspace&#39;s API keys, never their secrets
+[**ListCaseChanges**](DefaultAPI.md#ListCaseChanges) | **Get** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read
 [**ListCases**](DefaultAPI.md#ListCases) | **Get** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key
 [**ListComparableRuns**](DefaultAPI.md#ListComparableRuns) | **Get** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it
 [**ListComputeMachines**](DefaultAPI.md#ListComputeMachines) | **Get** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods
@@ -2570,7 +2571,7 @@ Name | Type | Description  | Notes
 
 ## GetCaseComparison
 
-> CaseComparisonPage GetCaseComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Order(order).Limit(limit).Cursor(cursor).Execute()
+> CaseComparisonPage GetCaseComparison(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Order(order).Limit(limit).Cursor(cursor).Side(side).Execute()
 
 One scorer's cases in a baseline and a candidate run, by how much they changed
 
@@ -2595,10 +2596,11 @@ func main() {
 	order := "order_example" // string |  (optional) (default to "change")
 	limit := int64(789) // int64 |  (optional) (default to 50)
 	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+	side := "side_example" // string | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. A label scorer's cases have none: `side` with one is 400. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.GetCaseComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Order(order).Limit(limit).Cursor(cursor).Execute()
+	resp, r, err := apiClient.DefaultAPI.GetCaseComparison(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Order(order).Limit(limit).Cursor(cursor).Side(side).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetCaseComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2625,6 +2627,7 @@ Name | Type | Description  | Notes
  **order** | **string** |  | [default to &quot;change&quot;]
  **limit** | **int64** |  | [default to 50]
  **cursor** | **string** | The previous page&#39;s nextCursor. | 
+ **side** | **string** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400. | 
 
 ### Return type
 
@@ -3283,7 +3286,7 @@ Other parameters are passed through a pointer to a apiGetMeRequest struct via th
 
 ## GetMetricCaseComparison
 
-> MetricCaseComparisonPage GetMetricCaseComparison(ctx).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Execute()
+> MetricCaseComparisonPage GetMetricCaseComparison(ctx).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Side(side).Execute()
 
 The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 
@@ -3310,10 +3313,11 @@ func main() {
 	order := "order_example" // string |  (optional) (default to "change")
 	limit := int64(789) // int64 |  (optional) (default to 50)
 	cursor := "cursor_example" // string | The previous page's nextCursor. (optional)
+	side := "side_example" // string | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. For a share, `worse` is a case now past the threshold and `better` one no longer past it. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.GetMetricCaseComparison(context.Background()).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Execute()
+	resp, r, err := apiClient.DefaultAPI.GetMetricCaseComparison(context.Background()).Baseline(baseline).Candidate(candidate).Metric(metric).Over(over).Under(under).Order(order).Limit(limit).Cursor(cursor).Side(side).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetMetricCaseComparison``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -3342,6 +3346,7 @@ Name | Type | Description  | Notes
  **order** | **string** |  | [default to &quot;change&quot;]
  **limit** | **int64** |  | [default to 50]
  **cursor** | **string** | The previous page&#39;s nextCursor. | 
+ **side** | **string** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it. | 
 
 ### Return type
 
@@ -4263,6 +4268,86 @@ Other parameters are passed through a pointer to a apiListApiKeysRequest struct 
 ### Return type
 
 [**ListApiKeys200Response**](ListApiKeys200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListCaseChanges
+
+> CaseChangeList ListCaseChanges(ctx).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metric(metric).Over(over).Under(under).Order(order).Side(side).Execute()
+
+Every case's change and side for one scorer, metric or share, in one light read
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/FormylAI/formyl-sdks/go/formylapi"
+)
+
+func main() {
+	baseline := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	candidate := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	scorer := "scorer_example" // string | A scorer both runs are scored by, by ID or name. Exactly one of `scorer` and `metric`. (optional)
+	metric := "metric_example" // string | `agent_error_rate`, or a metric both runs' outputs carry, by name. Exactly one of `scorer` and `metric`. (optional)
+	over := "over_example" // string | With `metric`, a share of the trials whose values are above this threshold; not with `under`. (optional)
+	under := "under_example" // string | With `metric`, a share of the trials whose values are below this threshold; not with `over`. (optional)
+	order := "order_example" // string |  (optional) (default to "change")
+	side := "side_example" // string | Only the cases of this side, in the same order; `counts` still counts every case. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListCaseChanges(context.Background()).Baseline(baseline).Candidate(candidate).Scorer(scorer).Metric(metric).Over(over).Under(under).Order(order).Side(side).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListCaseChanges``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListCaseChanges`: CaseChangeList
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListCaseChanges`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListCaseChangesRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **baseline** | **string** |  | 
+ **candidate** | **string** |  | 
+ **scorer** | **string** | A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | 
+ **metric** | **string** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | 
+ **over** | **string** | With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;. | 
+ **under** | **string** | With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;. | 
+ **order** | **string** |  | [default to &quot;change&quot;]
+ **side** | **string** | Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case. | 
+
+### Return type
+
+[**CaseChangeList**](CaseChangeList.md)
 
 ### Authorization
 

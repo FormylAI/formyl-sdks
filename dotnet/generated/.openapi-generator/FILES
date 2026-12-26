@@ -29,6 +29,13 @@ docs/models/CandidateComparison.md
 docs/models/CandidateComparisonAgentErrors.md
 docs/models/CandidateComparisonCases.md
 docs/models/Case.md
+docs/models/CaseChange.md
+docs/models/CaseChangeList.md
+docs/models/CaseChangeListCounts.md
+docs/models/CaseChangeListMetric.md
+docs/models/CaseChangeListScorer.md
+docs/models/CaseChangeListShare.md
+docs/models/CaseChangesRefused.md
 docs/models/CaseComparison.md
 docs/models/CaseComparisonPage.md
 docs/models/CaseConflict.md
@@ -369,6 +376,13 @@ src/Formyl/Model/CandidateComparison.cs
 src/Formyl/Model/CandidateComparisonAgentErrors.cs
 src/Formyl/Model/CandidateComparisonCases.cs
 src/Formyl/Model/Case.cs
+src/Formyl/Model/CaseChange.cs
+src/Formyl/Model/CaseChangeList.cs
+src/Formyl/Model/CaseChangeListCounts.cs
+src/Formyl/Model/CaseChangeListMetric.cs
+src/Formyl/Model/CaseChangeListScorer.cs
+src/Formyl/Model/CaseChangeListShare.cs
+src/Formyl/Model/CaseChangesRefused.cs
 src/Formyl/Model/CaseComparison.cs
 src/Formyl/Model/CaseComparisonPage.cs
 src/Formyl/Model/CaseConflict.cs

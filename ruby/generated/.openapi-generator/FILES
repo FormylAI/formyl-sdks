@@ -34,6 +34,14 @@ docs/CandidateComparison.md
 docs/CandidateComparisonAgentErrors.md
 docs/CandidateComparisonBreakdownReason.md
 docs/CandidateComparisonCases.md
+docs/CaseChange.md
+docs/CaseChangeList.md
+docs/CaseChangeListCounts.md
+docs/CaseChangeListMetric.md
+docs/CaseChangeListMetricDirection.md
+docs/CaseChangeListScorer.md
+docs/CaseChangeListShare.md
+docs/CaseChangesRefused.md
 docs/CaseComparison.md
 docs/CaseComparisonPage.md
 docs/CaseConflict.md
@@ -160,6 +168,7 @@ docs/EstimateScorer.md
 docs/FinishRunRequest.md
 docs/FinishRunRequestStatus.md
 docs/GetCaseComparisonOrderParameter.md
+docs/GetCaseComparisonSideParameter.md
 docs/GetComparison422Response.md
 docs/GetComparisonMetricsParameter.md
 docs/GetConversation200Response.md
@@ -439,6 +448,14 @@ lib/formyl/models/candidate_comparison.rb
 lib/formyl/models/candidate_comparison_agent_errors.rb
 lib/formyl/models/candidate_comparison_breakdown_reason.rb
 lib/formyl/models/candidate_comparison_cases.rb
+lib/formyl/models/case_change.rb
+lib/formyl/models/case_change_list.rb
+lib/formyl/models/case_change_list_counts.rb
+lib/formyl/models/case_change_list_metric.rb
+lib/formyl/models/case_change_list_metric_direction.rb
+lib/formyl/models/case_change_list_scorer.rb
+lib/formyl/models/case_change_list_share.rb
+lib/formyl/models/case_changes_refused.rb
 lib/formyl/models/case_comparison.rb
 lib/formyl/models/case_comparison_page.rb
 lib/formyl/models/case_conflict.rb
@@ -564,6 +581,7 @@ lib/formyl/models/estimate_scorer.rb
 lib/formyl/models/finish_run_request.rb
 lib/formyl/models/finish_run_request_status.rb
 lib/formyl/models/get_case_comparison_order_parameter.rb
+lib/formyl/models/get_case_comparison_side_parameter.rb
 lib/formyl/models/get_comparison422_response.rb
 lib/formyl/models/get_comparison_metrics_parameter.rb
 lib/formyl/models/get_conversation200_response.rb

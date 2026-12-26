@@ -27,6 +27,13 @@ docs/BreakdownTraces.md
 docs/CandidateComparison.md
 docs/CandidateComparisonAgentErrors.md
 docs/CandidateComparisonCases.md
+docs/CaseChange.md
+docs/CaseChangeList.md
+docs/CaseChangeListCounts.md
+docs/CaseChangeListMetric.md
+docs/CaseChangeListScorer.md
+docs/CaseChangeListShare.md
+docs/CaseChangesRefused.md
 docs/CaseComparison.md
 docs/CaseComparisonPage.md
 docs/CaseConflict.md
@@ -363,6 +370,13 @@ src/main/java/ai/formyl/model/BreakdownTraces.java
 src/main/java/ai/formyl/model/CandidateComparison.java
 src/main/java/ai/formyl/model/CandidateComparisonAgentErrors.java
 src/main/java/ai/formyl/model/CandidateComparisonCases.java
+src/main/java/ai/formyl/model/CaseChange.java
+src/main/java/ai/formyl/model/CaseChangeList.java
+src/main/java/ai/formyl/model/CaseChangeListCounts.java
+src/main/java/ai/formyl/model/CaseChangeListMetric.java
+src/main/java/ai/formyl/model/CaseChangeListScorer.java
+src/main/java/ai/formyl/model/CaseChangeListShare.java
+src/main/java/ai/formyl/model/CaseChangesRefused.java
 src/main/java/ai/formyl/model/CaseComparison.java
 src/main/java/ai/formyl/model/CaseComparisonPage.java
 src/main/java/ai/formyl/model/CaseConflict.java

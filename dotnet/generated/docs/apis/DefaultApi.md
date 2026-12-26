@@ -63,6 +63,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**GetWorkspaceUsage**](DefaultApi.md#getworkspaceusage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**ListAcceptances**](DefaultApi.md#listacceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**ListApiKeys**](DefaultApi.md#listapikeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
+| [**ListCaseChanges**](DefaultApi.md#listcasechanges) | **GET** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read |
 | [**ListCases**](DefaultApi.md#listcases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**ListComparableRuns**](DefaultApi.md#listcomparableruns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**ListComputeMachines**](DefaultApi.md#listcomputemachines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
@@ -2547,7 +2548,7 @@ public static class FinishRunExample
 
 <a id="getcasecomparison"></a>
 # **GetCaseComparison**
-> Task&lt;IGetCaseComparisonApiResponse&gt; GetCaseComparisonAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+> Task&lt;IGetCaseComparisonApiResponse&gt; GetCaseComparisonAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
 
 One scorer's cases in a baseline and a candidate run, by how much they changed
 
@@ -2565,11 +2566,11 @@ using Formyl.Model;
 
 public static class GetCaseComparisonExample
 {
-    public static async Task RunAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    public static async Task RunAsync(Guid baseline, Guid candidate, string scorer, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
     {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         using FormylClient formyl = FormylClient.FromEnvironment();
-        IGetCaseComparisonApiResponse response = await formyl.GetCaseComparisonAsync(baseline, candidate, scorer, order, limit, cursor, cancellationToken);
+        IGetCaseComparisonApiResponse response = await formyl.GetCaseComparisonAsync(baseline, candidate, scorer, order, limit, cursor, side, cancellationToken);
         if (response.TryOk(out var result200))
         {
             Console.WriteLine(result200);
@@ -2592,6 +2593,7 @@ public static class GetCaseComparisonExample
 | **order** | **string** |  | [optional] [default to change] |
 | **limit** | **long** |  | [optional] [default to 50] |
 | **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+| **side** | **string** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400. | [optional]  |
 
 ### Return type
 
@@ -3237,7 +3239,7 @@ This endpoint does not need any parameter.
 
 <a id="getmetriccasecomparison"></a>
 # **GetMetricCaseComparison**
-> Task&lt;IGetMetricCaseComparisonApiResponse&gt; GetMetricCaseComparisonAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+> Task&lt;IGetMetricCaseComparisonApiResponse&gt; GetMetricCaseComparisonAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
 
 The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 
@@ -3255,11 +3257,11 @@ using Formyl.Model;
 
 public static class GetMetricCaseComparisonExample
 {
-    public static async Task RunAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, System.Threading.CancellationToken cancellationToken = default)
+    public static async Task RunAsync(Guid baseline, Guid candidate, string metric, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<long> limit = default, Option<string> cursor = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
     {
         // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
         using FormylClient formyl = FormylClient.FromEnvironment();
-        IGetMetricCaseComparisonApiResponse response = await formyl.GetMetricCaseComparisonAsync(baseline, candidate, metric, over, under, order, limit, cursor, cancellationToken);
+        IGetMetricCaseComparisonApiResponse response = await formyl.GetMetricCaseComparisonAsync(baseline, candidate, metric, over, under, order, limit, cursor, side, cancellationToken);
         if (response.TryOk(out var result200))
         {
             Console.WriteLine(result200);
@@ -3284,6 +3286,7 @@ public static class GetMetricCaseComparisonExample
 | **order** | **string** |  | [optional] [default to change] |
 | **limit** | **long** |  | [optional] [default to 50] |
 | **cursor** | **string** | The previous page&#39;s nextCursor. | [optional]  |
+| **side** | **string** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it. | [optional]  |
 
 ### Return type
 
@@ -4195,6 +4198,83 @@ This endpoint does not need any parameter.
 | **200** | The keys, newest first. |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="listcasechanges"></a>
+# **ListCaseChanges**
+> Task&lt;IListCaseChangesApiResponse&gt; ListCaseChangesAsync(Guid baseline, Guid candidate, Option<string> scorer = default, Option<string> metric = default, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
+
+Every case's change and side for one scorer, metric or share, in one light read
+
+Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison` takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison` takes them), every case of either run with its `change` and its `side`, in the order those case lists answer them with the same `order` and `side`: a case's place here is its row there. A case's side is `worse`, `better` or `same`: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and `side` with a label scorer is 400. `counts` counts every case of each side, and `none` those with no side, whatever `side` asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`. Nothing is stored.
+
+### Example
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Formyl;
+using Formyl.Api;
+using Formyl.Client;
+using Formyl.Model;
+
+public static class ListCaseChangesExample
+{
+    public static async Task RunAsync(Guid baseline, Guid candidate, Option<string> scorer = default, Option<string> metric = default, Option<string> over = default, Option<string> under = default, Option<string> order = default, Option<string> side = default, System.Threading.CancellationToken cancellationToken = default)
+    {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        using FormylClient formyl = FormylClient.FromEnvironment();
+        IListCaseChangesApiResponse response = await formyl.ListCaseChangesAsync(baseline, candidate, scorer, metric, over, under, order, side, cancellationToken);
+        if (response.TryOk(out var result200))
+        {
+            Console.WriteLine(result200);
+            return;
+        }
+        // Any other status: Is<Status> says which, <Status>() reads its body as the type documented for it.
+        Console.WriteLine($"{(int)response.StatusCode}: {response.RawContent}");
+    }
+}
+```
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **baseline** | **Guid** |  |  |
+| **candidate** | **Guid** |  |  |
+| **scorer** | **string** | A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional]  |
+| **metric** | **string** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional]  |
+| **over** | **string** | With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;. | [optional]  |
+| **under** | **string** | With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;. | [optional]  |
+| **order** | **string** |  | [optional] [default to change] |
+| **side** | **string** | Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case. | [optional]  |
+
+### Return type
+
+[**CaseChangeList**](../models/CaseChangeList.md)
+
+### Authorization
+
+[bearer](../../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Every case, or every case of &#x60;side&#x60;. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | As &#x60;getCaseComparison&#x60; refuses a scorer&#39;s cases and &#x60;getMetricCaseComparison&#x60; a metric&#39;s or a share&#39;s (&#x60;dataset_versions_differ&#x60;, &#x60;unknown_scorer&#x60;, &#x60;scorer_not_compared&#x60;, &#x60;unknown_metric&#x60;, &#x60;metric_not_compared&#x60;, &#x60;invalid_threshold&#x60;, &#x60;comparison_too_large&#x60; of trial values); or the answer is over its byte budget (&#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_changes_bytes&#x60;, with &#x60;limit&#x60; and &#x60;size&#x60; in bytes). |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

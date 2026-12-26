@@ -28,6 +28,13 @@ docs/Model/BreakdownTraces.md
 docs/Model/CandidateComparison.md
 docs/Model/CandidateComparisonAgentErrors.md
 docs/Model/CandidateComparisonCases.md
+docs/Model/CaseChange.md
+docs/Model/CaseChangeList.md
+docs/Model/CaseChangeListCounts.md
+docs/Model/CaseChangeListMetric.md
+docs/Model/CaseChangeListScorer.md
+docs/Model/CaseChangeListShare.md
+docs/Model/CaseChangesRefused.md
 docs/Model/CaseComparison.md
 docs/Model/CaseComparisonPage.md
 docs/Model/CaseConflict.md
@@ -352,6 +359,13 @@ lib/Model/BreakdownTraces.php
 lib/Model/CandidateComparison.php
 lib/Model/CandidateComparisonAgentErrors.php
 lib/Model/CandidateComparisonCases.php
+lib/Model/CaseChange.php
+lib/Model/CaseChangeList.php
+lib/Model/CaseChangeListCounts.php
+lib/Model/CaseChangeListMetric.php
+lib/Model/CaseChangeListScorer.php
+lib/Model/CaseChangeListShare.php
+lib/Model/CaseChangesRefused.php
 lib/Model/CaseComparison.php
 lib/Model/CaseComparisonPage.php
 lib/Model/CaseConflict.php

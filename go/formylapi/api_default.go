@@ -3,7 +3,7 @@ formyl public API
 
 formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace. Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
 
-API version: 1.66.0
+API version: 1.67.0
 Contact: support@formyl.ai
 */
 
@@ -5888,6 +5888,7 @@ type ApiGetCaseComparisonRequest struct {
 	order *string
 	limit *int64
 	cursor *string
+	side *string
 }
 
 func (r ApiGetCaseComparisonRequest) Baseline(baseline string) ApiGetCaseComparisonRequest {
@@ -5919,6 +5920,12 @@ func (r ApiGetCaseComparisonRequest) Limit(limit int64) ApiGetCaseComparisonRequ
 // The previous page&#39;s nextCursor.
 func (r ApiGetCaseComparisonRequest) Cursor(cursor string) ApiGetCaseComparisonRequest {
 	r.cursor = &cursor
+	return r
+}
+
+// 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400.
+func (r ApiGetCaseComparisonRequest) Side(side string) ApiGetCaseComparisonRequest {
+	r.side = &side
 	return r
 }
 
@@ -5996,6 +6003,9 @@ func (a *DefaultAPIService) GetCaseComparisonExecute(r ApiGetCaseComparisonReque
 	}
 	if r.cursor != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
+	if r.side != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "side", r.side, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -7630,6 +7640,7 @@ type ApiGetMetricCaseComparisonRequest struct {
 	order *string
 	limit *int64
 	cursor *string
+	side *string
 }
 
 func (r ApiGetMetricCaseComparisonRequest) Baseline(baseline string) ApiGetMetricCaseComparisonRequest {
@@ -7673,6 +7684,12 @@ func (r ApiGetMetricCaseComparisonRequest) Limit(limit int64) ApiGetMetricCaseCo
 // The previous page&#39;s nextCursor.
 func (r ApiGetMetricCaseComparisonRequest) Cursor(cursor string) ApiGetMetricCaseComparisonRequest {
 	r.cursor = &cursor
+	return r
+}
+
+// 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it.
+func (r ApiGetMetricCaseComparisonRequest) Side(side string) ApiGetMetricCaseComparisonRequest {
+	r.side = &side
 	return r
 }
 
@@ -7756,6 +7773,9 @@ func (a *DefaultAPIService) GetMetricCaseComparisonExecute(r ApiGetMetricCaseCom
 	}
 	if r.cursor != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
+	if r.side != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "side", r.side, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -9844,6 +9864,253 @@ func (a *DefaultAPIService) ListApiKeysExecute(r ApiListApiKeysRequest) (*ListAp
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListCaseChangesRequest struct {
+	ctx context.Context
+	ApiService *DefaultAPIService
+	baseline *string
+	candidate *string
+	scorer *string
+	metric *string
+	over *string
+	under *string
+	order *string
+	side *string
+}
+
+func (r ApiListCaseChangesRequest) Baseline(baseline string) ApiListCaseChangesRequest {
+	r.baseline = &baseline
+	return r
+}
+
+func (r ApiListCaseChangesRequest) Candidate(candidate string) ApiListCaseChangesRequest {
+	r.candidate = &candidate
+	return r
+}
+
+// A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;.
+func (r ApiListCaseChangesRequest) Scorer(scorer string) ApiListCaseChangesRequest {
+	r.scorer = &scorer
+	return r
+}
+
+// &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;.
+func (r ApiListCaseChangesRequest) Metric(metric string) ApiListCaseChangesRequest {
+	r.metric = &metric
+	return r
+}
+
+// With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;.
+func (r ApiListCaseChangesRequest) Over(over string) ApiListCaseChangesRequest {
+	r.over = &over
+	return r
+}
+
+// With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;.
+func (r ApiListCaseChangesRequest) Under(under string) ApiListCaseChangesRequest {
+	r.under = &under
+	return r
+}
+
+func (r ApiListCaseChangesRequest) Order(order string) ApiListCaseChangesRequest {
+	r.order = &order
+	return r
+}
+
+// Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case.
+func (r ApiListCaseChangesRequest) Side(side string) ApiListCaseChangesRequest {
+	r.side = &side
+	return r
+}
+
+func (r ApiListCaseChangesRequest) Execute() (*CaseChangeList, *http.Response, error) {
+	return r.ApiService.ListCaseChangesExecute(r)
+}
+
+/*
+ListCaseChanges Every case's change and side for one scorer, metric or share, in one light read
+
+Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison` takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison` takes them), every case of either run with its `change` and its `side`, in the order those case lists answer them with the same `order` and `side`: a case's place here is its row there. A case's side is `worse`, `better` or `same`: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and `side` with a label scorer is 400. `counts` counts every case of each side, and `none` those with no side, whatever `side` asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`. Nothing is stored.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiListCaseChangesRequest
+*/
+func (a *DefaultAPIService) ListCaseChanges(ctx context.Context) ApiListCaseChangesRequest {
+	return ApiListCaseChangesRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return CaseChangeList
+func (a *DefaultAPIService) ListCaseChangesExecute(r ApiListCaseChangesRequest) (*CaseChangeList, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *CaseChangeList
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.ListCaseChanges")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/comparisons/case-changes"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.baseline == nil {
+		return localVarReturnValue, nil, reportError("baseline is required and must be specified")
+	}
+	if r.candidate == nil {
+		return localVarReturnValue, nil, reportError("candidate is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "baseline", r.baseline, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "candidate", r.candidate, "form", "")
+	if r.scorer != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "scorer", r.scorer, "form", "")
+	}
+	if r.metric != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "metric", r.metric, "form", "")
+	}
+	if r.over != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "over", r.over, "form", "")
+	}
+	if r.under != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "under", r.under, "form", "")
+	}
+	if r.order != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
+	} else {
+		var defaultValue string = "change"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", defaultValue, "form", "")
+		r.order = &defaultValue
+	}
+	if r.side != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "side", r.side, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v CaseChangesRefused
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

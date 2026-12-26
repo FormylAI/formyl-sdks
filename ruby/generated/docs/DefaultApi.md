@@ -63,6 +63,7 @@ All URIs are relative to *https://api.formyl.ai*
 | [**get_workspace_usage**](DefaultApi.md#get_workspace_usage) | **GET** /v1/workspace/usage | The workspace&#39;s plan, its limits and its usage |
 | [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
+| [**list_case_changes**](DefaultApi.md#list_case_changes) | **GET** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read |
 | [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**list_comparable_runs**](DefaultApi.md#list_comparable_runs) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
 | [**list_compute_machines**](DefaultApi.md#list_compute_machines) | **GET** /v1/compute/machines | The workspace&#39;s machines rented by the hour, each with its models and latest periods |
@@ -2028,7 +2029,7 @@ client = Formyl.client
 baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
 candidate = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
 scorer = 'scorer_example' # String | A scorer both runs are scored by, by ID or name.
-opts = {} # Optional, by name: order, limit, cursor (see Parameters).
+opts = {} # Optional, by name: order, limit, cursor, side (see Parameters).
 
 begin
   # One scorer's cases in a baseline and a candidate run, by how much they changed
@@ -2056,6 +2057,7 @@ end
 | **order** | [**GetCaseComparisonOrderParameter**](.md) |  | [optional][default to &#39;change&#39;] |
 | **limit** | **Integer** |  | [optional][default to 50] |
 | **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+| **side** | [**GetCaseComparisonSideParameter**](.md) | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400. | [optional] |
 
 ### Return type
 
@@ -2579,7 +2581,7 @@ client = Formyl.client
 baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
 candidate = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
 metric = 'metric_example' # String | `agent_error_rate`, or a metric both runs' outputs carry, by name.
-opts = {} # Optional, by name: over, under, order, limit, cursor (see Parameters).
+opts = {} # Optional, by name: over, under, order, limit, cursor, side (see Parameters).
 
 begin
   # The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
@@ -2609,6 +2611,7 @@ end
 | **order** | [**GetCaseComparisonOrderParameter**](.md) |  | [optional][default to &#39;change&#39;] |
 | **limit** | **Integer** |  | [optional][default to 50] |
 | **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+| **side** | [**GetCaseComparisonSideParameter**](.md) | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it. | [optional] |
 
 ### Return type
 
@@ -3317,6 +3320,68 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**ListApiKeys200Response**](ListApiKeys200Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_case_changes
+
+> <CaseChangeList> list_case_changes(baseline, candidate, opts)
+
+Every case's change and side for one scorer, metric or share, in one light read
+
+Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison` takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison` takes them), every case of either run with its `change` and its `side`, in the order those case lists answer them with the same `order` and `side`: a case's place here is its row there. A case's side is `worse`, `better` or `same`: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and `side` with a label scorer is 400. `counts` counts every case of each side, and `none` those with no side, whatever `side` asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`. Nothing is stored.
+
+### Examples
+
+```ruby
+require 'time'
+require 'formyl'
+
+client = Formyl.client
+baseline = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+candidate = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | 
+opts = {} # Optional, by name: scorer, metric, over, under, order, side (see Parameters).
+
+begin
+  # Every case's change and side for one scorer, metric or share, in one light read
+  result = client.list_case_changes(baseline, candidate, opts)
+  p result
+rescue Formyl::ApiError => e
+  # An answer that isn't a success: its HTTP status, and its body (the API's JSON error).
+  puts "list_case_changes: #{e.code} #{e.response_body}"
+end
+```
+
+#### The list_case_changes_with_http_info variant
+
+`client.list_case_changes_with_http_info` takes the same parameters and returns an Array: the answer, its HTTP status and its headers.
+
+> <Array(<CaseChangeList>, Integer, Hash)> list_case_changes_with_http_info(baseline, candidate, opts)
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **baseline** | **String** |  |  |
+| **candidate** | **String** |  |  |
+| **scorer** | **String** | A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **metric** | **String** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **over** | **String** | With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;. | [optional] |
+| **under** | **String** | With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;. | [optional] |
+| **order** | [**GetCaseComparisonOrderParameter**](.md) |  | [optional][default to &#39;change&#39;] |
+| **side** | [**GetCaseComparisonSideParameter**](.md) | Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case. | [optional] |
+
+### Return type
+
+[**CaseChangeList**](CaseChangeList.md)
 
 ### Authorization
 

@@ -122,6 +122,8 @@ All URIs are relative to *https://api.formyl.ai*
 | [**listAcceptancesWithHttpInfo**](DefaultApi.md#listAcceptancesWithHttpInfo) | **GET** /v1/runs/{runId}/acceptances | The run&#39;s acceptances, newest first |
 | [**listApiKeys**](DefaultApi.md#listApiKeys) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
 | [**listApiKeysWithHttpInfo**](DefaultApi.md#listApiKeysWithHttpInfo) | **GET** /v1/api-keys | The workspace&#39;s API keys, never their secrets |
+| [**listCaseChanges**](DefaultApi.md#listCaseChanges) | **GET** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read |
+| [**listCaseChangesWithHttpInfo**](DefaultApi.md#listCaseChangesWithHttpInfo) | **GET** /v1/comparisons/case-changes | Every case&#39;s change and side for one scorer, metric or share, in one light read |
 | [**listCases**](DefaultApi.md#listCases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**listCasesWithHttpInfo**](DefaultApi.md#listCasesWithHttpInfo) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version&#39;s cases, by key |
 | [**listComparableRuns**](DefaultApi.md#listComparableRuns) | **GET** /v1/runs/{runId}/comparable | The runs of the run&#39;s dataset, and whether each can be compared with it |
@@ -5427,8 +5429,9 @@ public class Example {
         String order = "change"; // String | 
         Long limit = 50L; // Long | 
         String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        String side = "worse"; // String | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. A label scorer's cases have none: `side` with one is 400.
         try {
-            CaseComparisonPage result = formyl.getCaseComparison(baseline, candidate, scorer, order, limit, cursor);
+            CaseComparisonPage result = formyl.getCaseComparison(baseline, candidate, scorer, order, limit, cursor, side);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling getCaseComparison");
@@ -5500,8 +5503,9 @@ public class Example {
         String order = "change"; // String | 
         Long limit = 50L; // Long | 
         String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        String side = "worse"; // String | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. A label scorer's cases have none: `side` with one is 400.
         try {
-            ApiResponse<CaseComparisonPage> response = formyl.getCaseComparisonWithHttpInfo(baseline, candidate, scorer, order, limit, cursor);
+            ApiResponse<CaseComparisonPage> response = formyl.getCaseComparisonWithHttpInfo(baseline, candidate, scorer, order, limit, cursor, side);
             System.out.println("Status code: " + response.getStatusCode());
             System.out.println("Response headers: " + response.getHeaders());
             System.out.println("Response body: " + response.getData());
@@ -5558,6 +5562,7 @@ ApiResponse<[**CaseComparisonPage**](CaseComparisonPage.md)>
 | **order** | **String** |  | [optional] [default to change] [enum: change, key] |
 | **limit** | **Long** |  | [optional] [default to 50] |
 | **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+| **side** | **String** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. A label scorer&#39;s cases have none: &#x60;side&#x60; with one is 400. | [optional] [enum: worse, better, same] |
 
 
 
@@ -6893,8 +6898,9 @@ public class Example {
         String order = "change"; // String | 
         Long limit = 50L; // Long | 
         String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        String side = "worse"; // String | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. For a share, `worse` is a case now past the threshold and `better` one no longer past it.
         try {
-            MetricCaseComparisonPage result = formyl.getMetricCaseComparison(baseline, candidate, metric, over, under, order, limit, cursor);
+            MetricCaseComparisonPage result = formyl.getMetricCaseComparison(baseline, candidate, metric, over, under, order, limit, cursor, side);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling getMetricCaseComparison");
@@ -6968,8 +6974,9 @@ public class Example {
         String order = "change"; // String | 
         Long limit = 50L; // Long | 
         String cursor = "cursor_example"; // String | The previous page's nextCursor.
+        String side = "worse"; // String | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. For a share, `worse` is a case now past the threshold and `better` one no longer past it.
         try {
-            ApiResponse<MetricCaseComparisonPage> response = formyl.getMetricCaseComparisonWithHttpInfo(baseline, candidate, metric, over, under, order, limit, cursor);
+            ApiResponse<MetricCaseComparisonPage> response = formyl.getMetricCaseComparisonWithHttpInfo(baseline, candidate, metric, over, under, order, limit, cursor, side);
             System.out.println("Status code: " + response.getStatusCode());
             System.out.println("Response headers: " + response.getHeaders());
             System.out.println("Response body: " + response.getData());
@@ -7028,6 +7035,7 @@ ApiResponse<[**MetricCaseComparisonPage**](MetricCaseComparisonPage.md)>
 | **order** | **String** |  | [optional] [default to change] [enum: change, key] |
 | **limit** | **Long** |  | [optional] [default to 50] |
 | **cursor** | **String** | The previous page&#39;s nextCursor. | [optional] |
+| **side** | **String** | 1.67.0. Only the cases of this side, in the same order and paged the same way: &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;, as &#x60;listCaseChanges&#x60; answers each case&#39;s side. A case without a change has no side and is in none. For a share, &#x60;worse&#x60; is a case now past the threshold and &#x60;better&#x60; one no longer past it. | [optional] [enum: worse, better, same] |
 
 
 
@@ -8904,6 +8912,175 @@ ApiResponse<[**ListApiKeys200Response**](ListApiKeys200Response.md)>
 | **200** | The keys, newest first. |  -  |
 | **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
 | **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+
+
+## listCaseChanges
+
+> CaseChangeList listCaseChanges(listCaseChangesRequest)
+
+Every case&#39;s change and side for one scorer, metric or share, in one light read
+
+Needs the &#x60;read&#x60; scope. 1.67.0. For a scorer (&#x60;scorer&#x60;, as &#x60;getCaseComparison&#x60; takes it) or a metric or a share (&#x60;metric&#x60;, with &#x60;over&#x60; or &#x60;under&#x60;, as &#x60;getMetricCaseComparison&#x60; takes them), every case of either run with its &#x60;change&#x60; and its &#x60;side&#x60;, in the order those case lists answer them with the same &#x60;order&#x60; and &#x60;side&#x60;: a case&#39;s place here is its row there. A case&#39;s side is &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and &#x60;side&#x60; with a label scorer is 400. &#x60;counts&#x60; counts every case of each side, and &#x60;none&#x60; those with no side, whatever &#x60;side&#x60; asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 &#x60;comparison_too_large&#x60; with &#x60;unit&#x60; &#x60;case_changes_bytes&#x60;. Nothing is stored.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | 
+        UUID candidate = UUID.randomUUID(); // UUID | 
+        String scorer = "scorer_example"; // String | A scorer both runs are scored by, by ID or name. Exactly one of `scorer` and `metric`.
+        String metric = "metric_example"; // String | `agent_error_rate`, or a metric both runs' outputs carry, by name. Exactly one of `scorer` and `metric`.
+        String over = "over_example"; // String | With `metric`, a share of the trials whose values are above this threshold; not with `under`.
+        String under = "under_example"; // String | With `metric`, a share of the trials whose values are below this threshold; not with `over`.
+        String order = "change"; // String | 
+        String side = "worse"; // String | Only the cases of this side, in the same order; `counts` still counts every case.
+        try {
+            CaseChangeList result = formyl.listCaseChanges(baseline, candidate, scorer, metric, over, under, order, side);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listCaseChanges");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listCaseChangesRequest | [**APIlistCaseChangesRequest**](DefaultApi.md#APIlistCaseChangesRequest)|-|-|
+
+### Return type
+
+[**CaseChangeList**](CaseChangeList.md)
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Every case, or every case of &#x60;side&#x60;. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | As &#x60;getCaseComparison&#x60; refuses a scorer&#39;s cases and &#x60;getMetricCaseComparison&#x60; a metric&#39;s or a share&#39;s (&#x60;dataset_versions_differ&#x60;, &#x60;unknown_scorer&#x60;, &#x60;scorer_not_compared&#x60;, &#x60;unknown_metric&#x60;, &#x60;metric_not_compared&#x60;, &#x60;invalid_threshold&#x60;, &#x60;comparison_too_large&#x60; of trial values); or the answer is over its byte budget (&#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_changes_bytes&#x60;, with &#x60;limit&#x60; and &#x60;size&#x60; in bytes). |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+## listCaseChangesWithHttpInfo
+
+> ApiResponse<CaseChangeList> listCaseChangesWithHttpInfo(listCaseChangesRequest)
+
+Every case&#39;s change and side for one scorer, metric or share, in one light read
+
+Needs the &#x60;read&#x60; scope. 1.67.0. For a scorer (&#x60;scorer&#x60;, as &#x60;getCaseComparison&#x60; takes it) or a metric or a share (&#x60;metric&#x60;, with &#x60;over&#x60; or &#x60;under&#x60;, as &#x60;getMetricCaseComparison&#x60; takes them), every case of either run with its &#x60;change&#x60; and its &#x60;side&#x60;, in the order those case lists answer them with the same &#x60;order&#x60; and &#x60;side&#x60;: a case&#39;s place here is its row there. A case&#39;s side is &#x60;worse&#x60;, &#x60;better&#x60; or &#x60;same&#x60;: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and &#x60;side&#x60; with a label scorer is 400. &#x60;counts&#x60; counts every case of each side, and &#x60;none&#x60; those with no side, whatever &#x60;side&#x60; asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 &#x60;comparison_too_large&#x60; with &#x60;unit&#x60; &#x60;case_changes_bytes&#x60;. Nothing is stored.
+
+### Example
+
+```java
+import ai.formyl.Formyl;
+import ai.formyl.client.ApiException;
+import ai.formyl.client.ApiResponse;
+import ai.formyl.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.*;
+
+public class Example {
+    public static void main(String[] args) {
+        // The key is FORMYL_API_KEY's; the API FORMYL_API_URL's, https://api.formyl.ai unless it is set.
+        Formyl formyl = Formyl.fromEnv();
+        UUID baseline = UUID.randomUUID(); // UUID | 
+        UUID candidate = UUID.randomUUID(); // UUID | 
+        String scorer = "scorer_example"; // String | A scorer both runs are scored by, by ID or name. Exactly one of `scorer` and `metric`.
+        String metric = "metric_example"; // String | `agent_error_rate`, or a metric both runs' outputs carry, by name. Exactly one of `scorer` and `metric`.
+        String over = "over_example"; // String | With `metric`, a share of the trials whose values are above this threshold; not with `under`.
+        String under = "under_example"; // String | With `metric`, a share of the trials whose values are below this threshold; not with `over`.
+        String order = "change"; // String | 
+        String side = "worse"; // String | Only the cases of this side, in the same order; `counts` still counts every case.
+        try {
+            ApiResponse<CaseChangeList> response = formyl.listCaseChangesWithHttpInfo(baseline, candidate, scorer, metric, over, under, order, side);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling listCaseChanges");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| listCaseChangesRequest | [**APIlistCaseChangesRequest**](DefaultApi.md#APIlistCaseChangesRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**CaseChangeList**](CaseChangeList.md)>
+
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Every case, or every case of &#x60;side&#x60;. |  -  |
+| **400** | The request is not valid (&#x60;bad_request&#x60;); the read names no project and the key is not limited to one (&#x60;project_required&#x60;); or the window is longer than 30 days and the workspace&#39;s retention (&#x60;range_too_long&#x60;). 1.34.0: a CLI sign-in&#39;s request names no workspace (&#x60;workspace_required&#x60;), or a key it makes names no project (&#x60;project_required&#x60;). |  -  |
+| **401** | No token, or a bad, expired or revoked one (&#x60;unauthorized&#x60;); a CLI sign-in past its time (&#x60;sign_in_expired&#x60;) or of a suspended account (&#x60;account_suspended&#x60;), 1.34.0. |  -  |
+| **403** | Refused: the session has no active organization (&#x60;no_workspace&#x60;); an API key lacks the scope the operation needs (&#x60;forbidden_scope&#x60;); an API key limited to one project names another project (&#x60;forbidden_project&#x60;); the caller may not do this to someone else&#39;s key (&#x60;forbidden&#x60;, revokeApiKey); or the operation is an owner&#39;s (&#x60;owner_required&#x60;: setPrice, deletePrice, archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey and, 1.48.0, the compute machines&#39; and periods&#39; changes take a signed-in owner or an &#x60;admin&#x60; key an owner made); or the caller is an API key where the operation is a person&#39;s (&#x60;person_required&#x60;: nextReviewItem, submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice). 1.34.0: a CLI sign-in is a person, but these and the operations kept to the console refuse it (&#x60;person_required&#x60;, or &#x60;session_required&#x60;: deleteProject, the device codes&#39; lookup, approval and denial, listCliSignIns, createApiKey asking for &#x60;admin&#x60;, createProviderKey and deleteProviderKey); its person isn&#39;t a member of the workspace its header names (&#x60;not_member&#x60;). |  -  |
+| **404** | A run named is none of the workspace&#39;s (or was deleted). |  -  |
+| **422** | As &#x60;getCaseComparison&#x60; refuses a scorer&#39;s cases and &#x60;getMetricCaseComparison&#x60; a metric&#39;s or a share&#39;s (&#x60;dataset_versions_differ&#x60;, &#x60;unknown_scorer&#x60;, &#x60;scorer_not_compared&#x60;, &#x60;unknown_metric&#x60;, &#x60;metric_not_compared&#x60;, &#x60;invalid_threshold&#x60;, &#x60;comparison_too_large&#x60; of trial values); or the answer is over its byte budget (&#x60;comparison_too_large&#x60;, &#x60;unit&#x60; &#x60;case_changes_bytes&#x60;, with &#x60;limit&#x60; and &#x60;size&#x60; in bytes). |  -  |
+| **503** | Other comparisons fill the pool that computes verdicts; try again after Retry-After seconds (&#x60;busy&#x60;). |  * Retry-After -  <br>  |
+
+
+<a id="APIlistCaseChangesRequest"></a>
+## APIlistCaseChangesRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **baseline** | **UUID** |  | |
+| **candidate** | **UUID** |  | |
+| **scorer** | **String** | A scorer both runs are scored by, by ID or name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **metric** | **String** | &#x60;agent_error_rate&#x60;, or a metric both runs&#39; outputs carry, by name. Exactly one of &#x60;scorer&#x60; and &#x60;metric&#x60;. | [optional] |
+| **over** | **String** | With &#x60;metric&#x60;, a share of the trials whose values are above this threshold; not with &#x60;under&#x60;. | [optional] |
+| **under** | **String** | With &#x60;metric&#x60;, a share of the trials whose values are below this threshold; not with &#x60;over&#x60;. | [optional] |
+| **order** | **String** |  | [optional] [default to change] [enum: change, key] |
+| **side** | **String** | Only the cases of this side, in the same order; &#x60;counts&#x60; still counts every case. | [optional] [enum: worse, better, same] |
+
 
 
 ## listCases

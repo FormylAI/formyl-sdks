@@ -8,7 +8,7 @@ info:
     formyl's public API: the API formyl's console, CLI, SDKs and MCP server use. Send an API key as `Authorization: Bearer <key>`; every operation is scoped to the key's workspace.
     Each operation's description names the scope it needs (`ingest`, `read`, `write` or `admin`) and how it fails. The guides are at https://formyl.ai/docs.
   title: formyl public API
-  version: 1.66.0
+  version: 1.67.0
 servers:
 - url: https://api.formyl.ai
 security:
@@ -5000,6 +5000,21 @@ paths:
         schema:
           type: string
         style: form
+      - description: "1.67.0. Only the cases of this side, in the same order and paged\
+          \ the same way: `worse`, `better` or `same`, as `listCaseChanges` answers\
+          \ each case's side. A case without a change has no side and is in none.\
+          \ A label scorer's cases have none: `side` with one is 400."
+        explode: true
+        in: query
+        name: side
+        required: false
+        schema:
+          enum:
+          - worse
+          - better
+          - same
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -5189,6 +5204,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: "1.67.0. Only the cases of this side, in the same order and paged\
+          \ the same way: `worse`, `better` or `same`, as `listCaseChanges` answers\
+          \ each case's side. A case without a change has no side and is in none.\
+          \ For a share, `worse` is a case now past the threshold and `better` one\
+          \ no longer past it."
+        explode: true
+        in: query
+        name: side
+        required: false
+        schema:
+          enum:
+          - worse
+          - better
+          - same
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -5279,6 +5310,199 @@ paths:
               style: simple
       summary: "The cases behind a metric or a share in a baseline and a candidate\
         \ run, by how much they changed"
+  /v1/comparisons/case-changes:
+    get:
+      description: "Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison`\
+        \ takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison`\
+        \ takes them), every case of either run with its `change` and its `side`,\
+        \ in the order those case lists answer them with the same `order` and `side`:\
+        \ a case's place here is its row there. A case's side is `worse`, `better`\
+        \ or `same`: for a scorer a drop is worse; for a metric a rise is worse when\
+        \ lower is better, a drop otherwise; for a share a case now past the threshold\
+        \ is worse, one no longer past it better, any other the same; a change of\
+        \ 0 is the same. A case without a change (in one run only, or of a label scorer)\
+        \ has no side, and `side` with a label scorer is 400. `counts` counts every\
+        \ case of each side, and `none` those with no side, whatever `side` asks for.\
+        \ Keys and numbers only: no outcomes, scores or traces, and no paging; over\
+        \ 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`.\
+        \ Nothing is stored."
+      operationId: listCaseChanges
+      parameters:
+      - explode: true
+        in: query
+        name: baseline
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: candidate
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: "A scorer both runs are scored by, by ID or name. Exactly one\
+          \ of `scorer` and `metric`."
+        explode: true
+        in: query
+        name: scorer
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "`agent_error_rate`, or a metric both runs' outputs carry, by\
+          \ name. Exactly one of `scorer` and `metric`."
+        explode: true
+        in: query
+        name: metric
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          type: string
+        style: form
+      - description: "With `metric`, a share of the trials whose values are above\
+          \ this threshold; not with `under`."
+        explode: true
+        in: query
+        name: over
+        required: false
+        schema:
+          maxLength: 32
+          type: string
+        style: form
+      - description: "With `metric`, a share of the trials whose values are below\
+          \ this threshold; not with `over`."
+        explode: true
+        in: query
+        name: under
+        required: false
+        schema:
+          maxLength: 32
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: change
+          enum:
+          - change
+          - key
+          type: string
+        style: form
+      - description: "Only the cases of this side, in the same order; `counts` still\
+          \ counts every case."
+        explode: true
+        in: query
+        name: side
+        required: false
+        schema:
+          enum:
+          - worse
+          - better
+          - same
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseChangeList"
+          description: "Every case, or every case of `side`."
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "The request is not valid (`bad_request`); the read names no\
+            \ project and the key is not limited to one (`project_required`); or the\
+            \ window is longer than 30 days and the workspace's retention (`range_too_long`).\
+            \ 1.34.0: a CLI sign-in's request names no workspace (`workspace_required`),\
+            \ or a key it makes names no project (`project_required`)."
+        "401":
+          content:
+            application/json:
+              example:
+                error: unauthorized
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "No token, or a bad, expired or revoked one (`unauthorized`);\
+            \ a CLI sign-in past its time (`sign_in_expired`) or of a suspended account\
+            \ (`account_suspended`), 1.34.0."
+        "403":
+          content:
+            application/json:
+              example:
+                error: forbidden_scope
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Refused: the session has no active organization (`no_workspace`);\
+            \ an API key lacks the scope the operation needs (`forbidden_scope`);\
+            \ an API key limited to one project names another project (`forbidden_project`);\
+            \ the caller may not do this to someone else's key (`forbidden`, revokeApiKey);\
+            \ or the operation is an owner's (`owner_required`: setPrice, deletePrice,\
+            \ archiveScorer, unarchiveScorer, createProviderKey, deleteProviderKey\
+            \ and, 1.48.0, the compute machines' and periods' changes take a signed-in\
+            \ owner or an `admin` key an owner made); or the caller is an API key\
+            \ where the operation is a person's (`person_required`: nextReviewItem,\
+            \ submitVerdict, skipReviewItem, getEmailChoices and setEmailChoice).\
+            \ 1.34.0: a CLI sign-in is a person, but these and the operations kept\
+            \ to the console refuse it (`person_required`, or `session_required`:\
+            \ deleteProject, the device codes' lookup, approval and denial, listCliSignIns,\
+            \ createApiKey asking for `admin`, createProviderKey and deleteProviderKey);\
+            \ its person isn't a member of the workspace its header names (`not_member`)."
+        "404":
+          content:
+            application/json:
+              example:
+                error: not_found
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: A run named is none of the workspace's (or was deleted).
+        "422":
+          content:
+            application/json:
+              example:
+                error: comparison_too_large
+                limit: 8388608
+                size: 9000000
+                unit: case_changes_bytes
+                narrowWith: []
+              schema:
+                $ref: "#/components/schemas/CaseChangesRefused"
+          description: "As `getCaseComparison` refuses a scorer's cases and `getMetricCaseComparison`\
+            \ a metric's or a share's (`dataset_versions_differ`, `unknown_scorer`,\
+            \ `scorer_not_compared`, `unknown_metric`, `metric_not_compared`, `invalid_threshold`,\
+            \ `comparison_too_large` of trial values); or the answer is over its byte\
+            \ budget (`comparison_too_large`, `unit` `case_changes_bytes`, with `limit`\
+            \ and `size` in bytes)."
+        "503":
+          content:
+            application/json:
+              example:
+                error: busy
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Other comparisons fill the pool that computes verdicts; try
+            again after Retry-After seconds (`busy`).
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again.
+              explode: false
+              schema:
+                format: int64
+                type: integer
+              style: simple
+      summary: "Every case's change and side for one scorer, metric or share, in one\
+        \ light read"
   /v1/comparisons/estimate:
     get:
       description: |-
@@ -17462,6 +17686,172 @@ components:
       required:
       - error
       type: object
+    CaseChangeList:
+      description: "1.67.0. Every case's change and side for one scorer, metric or\
+        \ share (`listCaseChanges`)."
+      example:
+        scorer:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+        metric:
+          name: name
+          direction: higher_is_better
+          unit: unit
+        share:
+          side: over
+          threshold: 0.8008281904610115
+        counts:
+          worse: 0
+          better: 0
+          same: 0
+          none: 0
+        cases:
+        - key: key
+          change: 2.3021358869347655
+          side: side
+        - key: key
+          change: 2.3021358869347655
+          side: side
+      properties:
+        scorer:
+          $ref: "#/components/schemas/CaseChangeList_scorer"
+        metric:
+          $ref: "#/components/schemas/CaseChangeList_metric"
+        share:
+          $ref: "#/components/schemas/CaseChangeList_share"
+        counts:
+          $ref: "#/components/schemas/CaseChangeList_counts"
+        cases:
+          description: "Every case (of `side`, when asked), in the case lists' order."
+          items:
+            $ref: "#/components/schemas/CaseChange"
+          type: array
+      required:
+      - cases
+      - counts
+      - metric
+      - scorer
+      - share
+      type: object
+    CaseChange:
+      description: 1.67.0. One case's change and side.
+      example:
+        key: key
+        change: 2.3021358869347655
+        side: side
+      properties:
+        key:
+          description: The case's key.
+          type: string
+        change:
+          description: "The candidate's value minus the baseline's, as `getCaseComparison`\
+            \ or `getMetricCaseComparison` answers it; null unless both runs have\
+            \ one, and for a label scorer."
+          format: double
+          nullable: true
+          type: number
+        side:
+          description: "`worse`, `better` or `same`, as `listCaseChanges` describes;\
+            \ null when the case has no change. A plain string, not an enum: show\
+            \ one you don't know as it is."
+          nullable: true
+          type: string
+      required:
+      - change
+      - key
+      - side
+      type: object
+    CaseChangesRefused:
+      description: "1.67.0. Why `listCaseChanges` can't list the cases: `dataset_versions_differ`,\
+        \ `unknown_scorer`, `scorer_not_compared`, `unknown_metric`, `metric_not_compared`,\
+        \ `invalid_threshold` or `comparison_too_large`. `error` is a plain string,\
+        \ not an enum, so it can gain values."
+      example:
+        error: error
+        scorers:
+        - scorers
+        - scorers
+        metric: metric
+        parameter: parameter
+        candidates:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runs:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          dataset:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            name: name
+            version: 0
+            caseCount: 6
+          reasons:
+          - reasons
+          - reasons
+        limit: 7
+        size: 9
+        unit: unit
+        narrowWith:
+        - narrowWith
+        - narrowWith
+      properties:
+        error:
+          type: string
+        scorers:
+          description: "For `unknown_scorer` and `scorer_not_compared`, the scorer\
+            \ as sent."
+          items:
+            type: string
+          type: array
+        metric:
+          description: "For `unknown_metric` and `metric_not_compared`, the metric\
+            \ asked."
+          type: string
+        parameter:
+          description: "For `invalid_threshold`, `over` or `under`."
+          type: string
+        candidates:
+          description: "For `dataset_versions_differ`, as `ComparisonRefused.candidates`."
+          items:
+            format: uuid
+            type: string
+          type: array
+        runs:
+          description: "For `dataset_versions_differ`, as `ComparisonRefused.runs`."
+          items:
+            $ref: "#/components/schemas/RefusedRun"
+          type: array
+        limit:
+          description: "For `comparison_too_large`, the limit."
+          format: int64
+          type: integer
+        size:
+          description: "For `comparison_too_large`, what was asked."
+          format: int64
+          type: integer
+        unit:
+          description: "For `comparison_too_large`, what `limit` and `size` count:\
+            \ `trial_values`, or `case_changes_bytes`, the answer's bytes. A plain\
+            \ string, not an enum."
+          type: string
+        narrowWith:
+          description: "For `comparison_too_large`, as `ComparisonRefused.narrowWith`;\
+            \ empty for a metric's cases or the byte budget."
+          items:
+            type: string
+          type: array
+      required:
+      - error
+      type: object
     ComparableRuns:
       description: "1.58.0. The runs of a run's dataset, and whether each can be compared\
         \ with it (`listComparableRuns`)."
@@ -22331,6 +22721,97 @@ components:
       - traceId
       - trial
       - value
+      type: object
+    CaseChangeList_scorer:
+      description: The scorer asked for; null for a metric or a share.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+      nullable: true
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+      type: object
+    CaseChangeList_metric:
+      description: "The metric asked for, a share's included; null for a scorer."
+      example:
+        name: name
+        direction: higher_is_better
+        unit: unit
+      nullable: true
+      properties:
+        name:
+          type: string
+        direction:
+          description: "Which way is better, as `MetricCaseComparisonPage.metric.direction`."
+          enum:
+          - higher_is_better
+          - lower_is_better
+          type: string
+        unit:
+          nullable: true
+          type: string
+      required:
+      - direction
+      - name
+      - unit
+      type: object
+    CaseChangeList_share:
+      description: The share's side and threshold (the threshold as a number); null
+        for a scorer or a metric.
+      example:
+        side: over
+        threshold: 0.8008281904610115
+      nullable: true
+      properties:
+        side:
+          enum:
+          - over
+          - under
+          type: string
+        threshold:
+          format: double
+          type: number
+      required:
+      - side
+      - threshold
+      type: object
+    CaseChangeList_counts:
+      description: "Every case of each side, and `none` those without one, whatever\
+        \ `side` asked for."
+      example:
+        worse: 0
+        better: 0
+        same: 0
+        none: 0
+      properties:
+        worse:
+          format: int64
+          minimum: 0
+          type: integer
+        better:
+          format: int64
+          minimum: 0
+          type: integer
+        same:
+          format: int64
+          minimum: 0
+          type: integer
+        none:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - better
+      - none
+      - same
+      - worse
       type: object
     ComparableRuns_run:
       description: The run asked about.

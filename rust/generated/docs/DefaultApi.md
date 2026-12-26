@@ -63,6 +63,7 @@ Method | HTTP request | Description
 [**get_workspace_usage**](DefaultApi.md#get_workspace_usage) | **GET** /v1/workspace/usage | The workspace's plan, its limits and its usage
 [**list_acceptances**](DefaultApi.md#list_acceptances) | **GET** /v1/runs/{runId}/acceptances | The run's acceptances, newest first
 [**list_api_keys**](DefaultApi.md#list_api_keys) | **GET** /v1/api-keys | The workspace's API keys, never their secrets
+[**list_case_changes**](DefaultApi.md#list_case_changes) | **GET** /v1/comparisons/case-changes | Every case's change and side for one scorer, metric or share, in one light read
 [**list_cases**](DefaultApi.md#list_cases) | **GET** /v1/datasets/{datasetId}/versions/{version}/cases | The version's cases, by key
 [**list_comparable_runs**](DefaultApi.md#list_comparable_runs) | **GET** /v1/runs/{runId}/comparable | The runs of the run's dataset, and whether each can be compared with it
 [**list_compute_machines**](DefaultApi.md#list_compute_machines) | **GET** /v1/compute/machines | The workspace's machines rented by the hour, each with its models and latest periods
@@ -1189,7 +1190,7 @@ Name | Type | Description  | Required | Notes
 
 ## get_case_comparison
 
-> models::CaseComparisonPage get_case_comparison(baseline, candidate, scorer, order, limit, cursor)
+> models::CaseComparisonPage get_case_comparison(baseline, candidate, scorer, order, limit, cursor, side)
 One scorer's cases in a baseline and a candidate run, by how much they changed
 
 Needs the `read` scope. For a scorer both runs are scored by (`scorer`, its ID or name; 422 `unknown_scorer` when neither run has it, `scorer_not_compared` when only one has), each case of either run: its score in each run (the mean of its usable trials; null for a label scorer or with none usable), each completed trial's status, outcome, the agent's error and the scorer's scores (value, reason, error), and `change`, candidate minus baseline (null unless both runs have a score). `order=change` (the default) lists the cases that changed most first (by size, then drops before rises, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. 422 `dataset_versions_differ` as for `getComparison`.
@@ -1205,6 +1206,7 @@ Name | Type | Description  | Required | Notes
 **order** | Option<**String**> |  |  |[default to change]
 **limit** | Option<**i64**> |  |  |[default to 50]
 **cursor** | Option<**String**> | The previous page's nextCursor. |  |
+**side** | Option<**String**> | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. A label scorer's cases have none: `side` with one is 400. |  |
 
 ### Return type
 
@@ -1503,7 +1505,7 @@ This endpoint does not need any parameter.
 
 ## get_metric_case_comparison
 
-> models::MetricCaseComparisonPage get_metric_case_comparison(baseline, candidate, metric, over, under, order, limit, cursor)
+> models::MetricCaseComparisonPage get_metric_case_comparison(baseline, candidate, metric, over, under, order, limit, cursor, side)
 The cases behind a metric or a share in a baseline and a candidate run, by how much they changed
 
 Needs the `read` scope. 1.65.0. For `metric` (`agent_error_rate`, a metric both runs' outputs carry, or a declared ratio's derived row, as `getComparison` lists them), each case of either run: its value in each run as the metric's verdict computes it (`agent_error_rate`: the share of its completed trials whose agent failed; a metric: the mean of its `ok` trials that carry it; null with none), each completed trial's status, outcome, error, trace and value, and `change`, candidate minus baseline (null unless both runs have a value), the differences the verdict is computed from. With `over` or `under` (at most one), the share of each case's `ok` trials with the metric whose values are past the threshold (strictly), each trial marked `past`, and `crossed` when none was past it in one run and some is in the other; a share needs a metric of both runs' outputs. `order=change` (the default) lists the cases that changed most first (by size, then worse before better: a rise first for a lower-is-better metric and any share, a drop first otherwise, then case key), and those without a change after, by key; `order=key` by case key. A page holds at most `limit` cases, and fewer when their outcomes are large (about 8 MiB; always at least one); follow `nextCursor` until it is null. Nothing is stored.
@@ -1521,6 +1523,7 @@ Name | Type | Description  | Required | Notes
 **order** | Option<**String**> |  |  |[default to change]
 **limit** | Option<**i64**> |  |  |[default to 50]
 **cursor** | Option<**String**> | The previous page's nextCursor. |  |
+**side** | Option<**String**> | 1.67.0. Only the cases of this side, in the same order and paged the same way: `worse`, `better` or `same`, as `listCaseChanges` answers each case's side. A case without a change has no side and is in none. For a share, `worse` is a case now past the threshold and `better` one no longer past it. |  |
 
 ### Return type
 
@@ -1924,6 +1927,43 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**models::ListApiKeys200Response**](listApiKeys_200_response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## list_case_changes
+
+> models::CaseChangeList list_case_changes(baseline, candidate, scorer, metric, over, under, order, side)
+Every case's change and side for one scorer, metric or share, in one light read
+
+Needs the `read` scope. 1.67.0. For a scorer (`scorer`, as `getCaseComparison` takes it) or a metric or a share (`metric`, with `over` or `under`, as `getMetricCaseComparison` takes them), every case of either run with its `change` and its `side`, in the order those case lists answer them with the same `order` and `side`: a case's place here is its row there. A case's side is `worse`, `better` or `same`: for a scorer a drop is worse; for a metric a rise is worse when lower is better, a drop otherwise; for a share a case now past the threshold is worse, one no longer past it better, any other the same; a change of 0 is the same. A case without a change (in one run only, or of a label scorer) has no side, and `side` with a label scorer is 400. `counts` counts every case of each side, and `none` those with no side, whatever `side` asks for. Keys and numbers only: no outcomes, scores or traces, and no paging; over 8 MiB of answer it is 422 `comparison_too_large` with `unit` `case_changes_bytes`. Nothing is stored.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**baseline** | **uuid::Uuid** |  | [required] |
+**candidate** | **uuid::Uuid** |  | [required] |
+**scorer** | Option<**String**> | A scorer both runs are scored by, by ID or name. Exactly one of `scorer` and `metric`. |  |
+**metric** | Option<**String**> | `agent_error_rate`, or a metric both runs' outputs carry, by name. Exactly one of `scorer` and `metric`. |  |
+**over** | Option<**String**> | With `metric`, a share of the trials whose values are above this threshold; not with `under`. |  |
+**under** | Option<**String**> | With `metric`, a share of the trials whose values are below this threshold; not with `over`. |  |
+**order** | Option<**String**> |  |  |[default to change]
+**side** | Option<**String**> | Only the cases of this side, in the same order; `counts` still counts every case. |  |
+
+### Return type
+
+[**models::CaseChangeList**](CaseChangeList.md)
 
 ### Authorization
 

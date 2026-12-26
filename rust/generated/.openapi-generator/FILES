@@ -28,6 +28,13 @@ docs/CandidateComparison.md
 docs/CandidateComparisonAgentErrors.md
 docs/CandidateComparisonCases.md
 docs/Case.md
+docs/CaseChange.md
+docs/CaseChangeList.md
+docs/CaseChangeListCounts.md
+docs/CaseChangeListMetric.md
+docs/CaseChangeListScorer.md
+docs/CaseChangeListShare.md
+docs/CaseChangesRefused.md
 docs/CaseComparison.md
 docs/CaseComparisonPage.md
 docs/CaseConflict.md
@@ -354,6 +361,13 @@ src/models/candidate_comparison.rs
 src/models/candidate_comparison_agent_errors.rs
 src/models/candidate_comparison_cases.rs
 src/models/case.rs
+src/models/case_change.rs
+src/models/case_change_list.rs
+src/models/case_change_list_counts.rs
+src/models/case_change_list_metric.rs
+src/models/case_change_list_scorer.rs
+src/models/case_change_list_share.rs
+src/models/case_changes_refused.rs
 src/models/case_comparison.rs
 src/models/case_comparison_page.rs
 src/models/case_conflict.rs
